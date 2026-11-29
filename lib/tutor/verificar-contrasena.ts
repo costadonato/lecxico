@@ -67,13 +67,13 @@ export async function verificarContrasenaTutor(password: unknown): Promise<Verif
  * niño de la sesión. Cualquier error inesperado (por ejemplo, que falte
  * SUPABASE_SERVICE_ROLE_KEY) se loguea en el servidor y se devuelve el
  * mensaje genérico. Lo reutilizan todas las acciones del tutor (y el
- * pedido del informe en S17).
+ * pedido del informe en S17, que devuelve además el aviso de envío).
  */
-export async function conContrasenaTutor(
+export async function conContrasenaTutor<R extends ResultadoAccion = ResultadoAccion>(
   password: unknown,
-  accion: (ninoId: string) => Promise<ResultadoAccion>,
+  accion: (ninoId: string) => Promise<R>,
   etiqueta: string,
-): Promise<ResultadoAccion> {
+): Promise<R | { ok: false; error: string }> {
   try {
     const verificacion = await verificarContrasenaTutor(password)
     if (!verificacion.ok) return verificacion

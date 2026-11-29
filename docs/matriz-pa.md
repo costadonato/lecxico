@@ -23,3 +23,12 @@ Matriz definida por el equipo a partir de la propuesta V6.1, sección 6.3. Cada 
 | PA-13 | Escrituras indebidas sobre el perfil (compromiso, rol, práctica registrada por un profesional) |
 | PA-14 | Uso indebido de las invitaciones |
 | PA-15 | Profesional que intenta modificar o borrar una evaluación o una partida registrada |
+
+## Escenarios del informe del tutor (S17b, migración 0010)
+
+En `supabase/tests/0010_informe_tutor.sql` (40 escenarios; 13 de acceso indebido):
+
+- **PA-03d** (2): la sesión del niño no puede pedir el informe sin la contraseña: no inserta un pedido directo en `informe_tutor` ni ejecuta `informe_tutor_registrar`, que solo ejecuta `service_role` después de que el servidor verifica la contraseña del tutor.
+- **PA-04** (11): la foto y los accesos no se leen desde el cliente (ni el niño, ni un profesional vinculado, ni `anon`), y el enlace se abre solo desde el servidor con la sesión de ese niño y antes de vencer: `informe_tutor_abrir` responde el mismo error ("Enlace no válido.") para otra cuenta, un enlace vencido, uno inexistente o sin sesión, y ninguno de esos intentos registra un acceso.
+
+Del lado de Next.js, `lib/informes/acciones-tutor.test.ts` prueba lo mismo con los clientes simulados: contraseña incorrecta, sin sesión, con la contraseña de otra cuenta y con el correo sin verificar.

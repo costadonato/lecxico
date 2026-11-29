@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MensajeAlerta } from "@/components/mensaje-alerta"
 import { Seccion } from "@/components/seccion"
 import { DialogoContrasenaTutor } from "@/components/tutor/dialogo-contrasena-tutor"
+import { InformeTutor } from "@/components/tutor/informe-tutor"
 import { cambiarEtapaTutor, eliminarCuentaNino } from "@/lib/tutor/acciones"
 import { avisoCambioNivel } from "@/lib/tutor/etapa"
 import { ETAPAS_ESCOLARES, NIVEL_LABEL, nivelParaEtapa, type EtapaEscolar } from "@/lib/test/bloques"
@@ -15,17 +16,19 @@ import { ETAPAS_ESCOLARES, NIVEL_LABEL, nivelParaEtapa, type EtapaEscolar } from
 const etiquetaEtapa = (etapa: EtapaEscolar) => ETAPAS_ESCOLARES.find((e) => e.valor === etapa)?.label ?? etapa
 
 /**
- * "Acciones del tutor" en /perfil (solo cuentas de niño): cambiar la etapa
- * escolar y eliminar la cuenta. Las dos piden la contraseña de la cuenta,
- * que el servidor verifica (lib/tutor/acciones.ts).
+ * "Acciones del tutor" en /perfil (solo cuentas de niño): pedir el informe
+ * (S17b), cambiar la etapa escolar y eliminar la cuenta. Las tres piden la
+ * contraseña de la cuenta, que el servidor verifica (lib/tutor/acciones.ts y
+ * lib/informes/acciones-tutor.ts).
  */
-export function AccionesTutor({ etapaInicial }: { etapaInicial: EtapaEscolar }) {
+export function AccionesTutor({ etapaInicial, nombre }: { etapaInicial: EtapaEscolar; nombre: string }) {
   return (
     <Seccion icono={<ShieldCheck />} tono="rojo" titulo="Acciones del tutor">
       <div className="space-y-6">
         <p className="text-base text-muted-foreground">
           Estas acciones las hace el tutor. Cada una pide la contraseña de la cuenta.
         </p>
+        <InformeTutor nombre={nombre} />
         <CambiarEtapa etapaInicial={etapaInicial} />
         <EliminarCuenta />
       </div>

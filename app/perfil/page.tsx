@@ -103,7 +103,7 @@ export default function PerfilPage() {
         <MensajeAlerta tipo="info" texto="Los resultados de las evaluaciones los ve el profesional que acompaña al niño." />
       )}
 
-      {profile?.rol === "nino" && nino && <AccionesTutor etapaInicial={nino.etapa_escolar} />}
+      {profile?.rol === "nino" && nino && <AccionesTutor etapaInicial={nino.etapa_escolar} nombre={firstName || "el niño"} />}
 
       {/* Volver */}
       <Button variant="outline" className="w-full" onClick={() => router.push("/dashboard")}>

@@ -26,6 +26,10 @@ export const COMPROMISO_PUNTOS: readonly { titulo: string; texto: string }[] = [
     texto: "No compartir los datos ni los resultados con personas ajenas al trabajo con el niño, salvo que el tutor lo autorice.",
   },
   {
+    titulo: "Cuidar los informes en PDF.",
+    texto: "Tratarlos como confidenciales y compartirlos solo con el tutor o con quien él autorice.",
+  },
+  {
     titulo: "Tomar las evaluaciones como corresponde.",
     texto: "Siempre en presencia del niño y desde tu propia cuenta.",
   },
