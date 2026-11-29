@@ -54,6 +54,7 @@ export default defineConfig({
         "lib/fechas.ts",
         "lib/auth/validaciones.ts",
         "lib/auth/rutas.ts",
+        "lib/tareas/tareas.ts",
       ],
       thresholds: {
         lines: 80,

@@ -7,6 +7,12 @@ describe("constantes de rutas", () => {
     expect(RUTAS_PROTEGIDAS).toContain(RUTA_INICIO)
   })
 
+  it("las tareas (S15a) piden sesión", () => {
+    expect(RUTAS_PROTEGIDAS).toContain("/tareas")
+    expect(RUTAS_PROTEGIDAS).toContain("/mis-tareas")
+    expect(RUTAS_PROTEGIDAS.some((base) => coincideRuta("/tareas/nueva", base))).toBe(true)
+  })
+
   it("ninguna ruta es a la vez protegida y solo para invitados", () => {
     for (const ruta of RUTAS_SOLO_INVITADOS) expect(RUTAS_PROTEGIDAS).not.toContain(ruta)
   })

@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/client"
+import { recomendacionParaNino, type DisponibilidadRecomendacion } from "@/lib/test/franjas"
 import type { EntrenamientoPartida, Nino, Profile, Test, TestBloqueResultado } from "@/lib/types/database"
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -176,6 +177,25 @@ export async function cargarNinoParaEntrenar(ninoId: string): Promise<ResultadoC
   return {
     estado: "listo",
     datos: { perfil: { id: perfil.id, nombre: perfil.nombre, apellido: perfil.apellido }, nino: ninoRes.data },
+  }
+}
+
+/** La recomendación de un niño, o "error" si no se pudieron leer sus evaluaciones. */
+export type RecomendacionNino = DisponibilidadRecomendacion<TestConBloques> | { estado: "error" }
+
+/**
+ * Evaluaciones visibles del niño (misma RLS que el detalle: las del
+ * profesional, o las de todos si el tutor compartió el historial) y la
+ * recomendación de la última (S11b; S15a la usa al armar tareas). Si
+ * falla, devuelve "error" y quien la usa sigue sin recomendación.
+ */
+export async function cargarRecomendacion(ninoId: string, etapa: Nino["etapa_escolar"]): Promise<RecomendacionNino> {
+  try {
+    const tests = await cargarTestsConBloques(createClient(), ninoId)
+    return recomendacionParaNino(tests, etapa)
+  } catch (e) {
+    console.error("recomendación:", e)
+    return { estado: "error" }
   }
 }
 

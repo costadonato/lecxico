@@ -73,6 +73,13 @@ export interface PropsMarcoJuego {
   volverA: string
   /** Quién tiene la sesión: el niño (con el tutor) o el profesional (en consulta). */
   modo: "nino" | "profesional"
+  /**
+   * Letra de la tarea (S15a): la partida se juega con esa letra, sin el
+   * switch "A a" y sin cambiar la preferencia guardada del niño.
+   */
+  letraFija?: LetraEntrenamiento | null
+  /** Texto del botón para volver en el final del niño (por defecto, "Volver al entrenamiento"). */
+  etiquetaVolver?: string
 }
 
 /**
@@ -84,13 +91,25 @@ export interface PropsMarcoJuego {
  */
 export function MarcoJuego(props: PropsMarcoJuego) {
   return (
-    <ProveedorLetra ninoId={props.nino.id} inicial={props.letraInicial}>
+    <ProveedorLetra ninoId={props.nino.id} inicial={props.letraInicial} fija={props.letraFija}>
       <MarcoInterno {...props} />
     </ProveedorLetra>
   )
 }
 
-function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitadoInicial, tareaId, volverA, modo }: PropsMarcoJuego) {
+function MarcoInterno({
+  juego,
+  nivel,
+  grado,
+  origen,
+  nino,
+  habilitado: habilitadoInicial,
+  tareaId,
+  volverA,
+  modo,
+  letraFija,
+  etiquetaVolver = "Volver al entrenamiento",
+}: PropsMarcoJuego) {
   const ficha = JUEGOS[juego]
   const nivelFicha = ficha.niveles[nivel]!
   const color = COLOR_BLOQUE[nivelFicha.bloque]
@@ -198,7 +217,7 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <SwitchLetra />
+            {!letraFija && <SwitchLetra />}
             <button
               type="button"
               onClick={() => salir(volverA)}
@@ -300,6 +319,7 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
               puedeRepetir={origen !== "tarea"}
               onOtraVez={empezar}
               volverA={volverA}
+              etiquetaVolver={etiquetaVolver}
             />
           ) : (
             <FinalProfesional
@@ -511,6 +531,7 @@ function FinalNino({
   puedeRepetir,
   onOtraVez,
   volverA,
+  etiquetaVolver,
 }: {
   personaje: "lex" | "lumo"
   final: FinalPartida
@@ -518,6 +539,7 @@ function FinalNino({
   puedeRepetir: boolean
   onOtraVez: () => void
   volverA: string
+  etiquetaVolver: string
 }) {
   return (
     <section aria-labelledby="titulo-final" className="relative flex flex-1 flex-col items-center justify-center gap-8 py-8 text-center">
@@ -548,7 +570,7 @@ function FinalNino({
         <Button asChild size="lg" variant="outline" className="min-h-14 rounded-full px-8 text-lg">
           <Link href={volverA}>
             <Home className="mr-2 size-5" aria-hidden="true" />
-            Volver al entrenamiento
+            {etiquetaVolver}
           </Link>
         </Button>
       </div>

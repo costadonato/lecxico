@@ -21,22 +21,29 @@ const Contexto = createContext<ContextoLetra | null>(null)
  * cambiar_letra_entrenamiento (lo puede cambiar el niño o un profesional con
  * vínculo activo). El cambio se ve enseguida; si no se pudo guardar, queda
  * `error` y la letra elegida sigue en esta pantalla.
+ *
+ * Con `fija` (una partida de una tarea, S15a) la letra es la de la tarea:
+ * no se puede cambiar y no toca la preferencia guardada del niño.
  */
 export function ProveedorLetra({
   ninoId,
   inicial,
+  fija,
   children,
 }: {
   ninoId: string
   inicial: LetraEntrenamiento
+  fija?: LetraEntrenamiento | null
   children: React.ReactNode
 }) {
-  const [letra, setLetra] = useState<LetraEntrenamiento>(inicial)
+  const [elegida, setLetra] = useState<LetraEntrenamiento>(inicial)
   const [error, setError] = useState<string | null>(null)
   const ultimo = useRef(0)
+  const letra = fija ?? elegida
 
   const cambiar = useCallback(
     (nueva: LetraEntrenamiento) => {
+      if (fija) return
       setLetra(nueva)
       setError(null)
       const turno = ++ultimo.current
@@ -45,7 +52,7 @@ export function ProveedorLetra({
         if (turno === ultimo.current) setError(e.message)
       })
     },
-    [ninoId],
+    [ninoId, fija],
   )
 
   const valor = useMemo(() => ({ letra, cambiar, error }), [letra, cambiar, error])

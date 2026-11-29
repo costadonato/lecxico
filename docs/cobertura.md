@@ -15,7 +15,7 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 
 ## Módulos medidos
 
-35 módulos.
+36 módulos.
 
 | Área | Módulo | Qué tiene |
 | --- | --- | --- |
@@ -50,28 +50,31 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 | Seguimiento | `lib/seguimiento/evaluaciones.ts` | Evolución por bloque para los gráficos |
 | Seguimiento | `lib/seguimiento/entrenamiento.ts` | Partidas por semana y por origen, resumen por juego |
 | Seguimiento | `lib/seguimiento/datos.ts` | Lectura de los datos del seguimiento (recibe el cliente de Supabase) |
+| Tareas | `lib/tareas/tareas.ts` | Tareas para el hogar (S15a): reglas de fechas (las mismas que `crear_tarea`), estado para el profesional, avance, filtros y orden del listado, armado de la lista de juegos y lectura de `tareas_del_nino` |
 | Inicio | `lib/inicio/actividad.ts` | Actividad reciente del inicio del profesional |
 | Interfaz | `lib/personajes.ts` | Personajes y poses de Lex y Lumo |
 | Interfaz | `lib/niveles.ts` | Nivel de color de un porcentaje de acierto |
-| Interfaz | `lib/fechas.ts` | Formato de fechas, edad y tiempo relativo |
+| Interfaz | `lib/fechas.ts` | Formato de fechas, edad y tiempo relativo; desde S15a, el día en hora de Argentina (`hoyAr`, `diaAr`) y `sumarDias` |
 
 ## Archivos de `lib/` que no se miden
 
 | Categoría | Archivos | Motivo |
 | --- | --- | --- |
-| Acceso a Supabase o al servidor | `lib/supabase/admin.ts`, `client.ts`, `server.ts`; `lib/tutor/acciones.ts`, `verificar-contrasena.ts`; `lib/test/guardar-test.ts`, `ninos-para-test.ts`; `lib/ninos/detalle.ts`; `lib/vinculos.ts` | Dependen de la base, de la sesión o del servidor de Next.js. Se verifican con las pruebas SQL (`supabase/tests/`) y en la aplicación |
+| Acceso a Supabase o al servidor | `lib/supabase/admin.ts`, `client.ts`, `server.ts`; `lib/tutor/acciones.ts`, `verificar-contrasena.ts`; `lib/test/guardar-test.ts`, `ninos-para-test.ts`; `lib/ninos/detalle.ts`; `lib/vinculos.ts`; `lib/tareas/datos.ts` (S15a: envoltorios de `crear_tarea`, `cancelar_tarea`, `tareas_del_nino` y `autores_de_tareas` y lecturas de tareas; las reglas están en la 0009 y se prueban en `supabase/tests/0009_tareas.sql`) | Dependen de la base, de la sesión o del servidor de Next.js. Se verifican con las pruebas SQL (`supabase/tests/`) y en la aplicación |
 | Hooks de React | `lib/auth/use-nombre-usuario.ts`, `use-perfil-pagina.ts`; `lib/entrenamiento/use-audio.ts`; `lib/hooks/use-voz.ts`; `lib/test/use-acceso-test.ts`, `use-salida-test.tsx` | Necesitan el DOM y un componente montado; las pruebas de Vitest corren en Node |
 | Tipos, textos y constantes | `lib/types/database.ts`; `lib/sitio.ts`; `lib/compromiso.ts`; `lib/utils.ts` (envoltorio de librerías) | No tienen lógica propia para probar |
 
 ## Resultado de hoy
 
-`npm run coverage` del 27/11/2026, después de corregir `rutaSegura` y `lib/fechas.ts` y de borrar `lib/auth-utils.ts`, `lib/types/game-telemetry.ts` y `gradoTrasPartida`:
+`npm run coverage` del 28/11/2026, con S15a (`lib/tareas/tareas.ts` y las funciones nuevas de `lib/fechas.ts`, los dos al 100 % de líneas y ramas):
 
 | Medida | Resultado |
 | --- | --- |
-| Líneas | 99,9 % (1002/1003) |
-| Ramas | 98,44 % (758/770) |
-| Sentencias | 99,6 % (1275/1280) |
-| Funciones | 100 % (391/391) |
-| Archivos de prueba | 34 |
-| Pruebas | 618 |
+| Líneas | 99,9 % (1107/1108) |
+| Ramas | 98,67 % (893/905) |
+| Sentencias | 99,64 % (1407/1412) |
+| Funciones | 100 % (442/442) |
+| Archivos de prueba | 35 |
+| Pruebas | 664 |
+
+Resultado anterior (27/11/2026, después de corregir `rutaSegura` y `lib/fechas.ts`): líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.

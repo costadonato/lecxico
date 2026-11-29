@@ -8,10 +8,7 @@ import {
   gradosHabilitados,
   guardarPartida,
   mensajeErrorEntrenamiento,
-  tareaIncluye,
-  tareasPendientes,
   ultimasPartidas,
-  type TareaPendiente,
 } from "@/lib/entrenamiento/partidas"
 
 type Respuesta = { data: unknown; error: unknown }
@@ -48,6 +45,11 @@ describe("mensajeErrorEntrenamiento", () => {
       "Esa tarea ya no está pendiente.",
     )
     expect(mensajeErrorEntrenamiento({ message: "Hace falta iniciar sesión." }, GEN)).toMatch(/sesión/)
+  })
+
+  it("traduce las fechas de la tarea de la 0009", () => {
+    expect(mensajeErrorEntrenamiento({ message: "Esta tarea todavía no empezó." }, GEN)).toBe("Esta tarea todavía no empezó.")
+    expect(mensajeErrorEntrenamiento({ message: "Esta tarea ya venció." }, GEN)).toBe("Esta tarea ya venció.")
   })
 
   it("los errores de red piden revisar la conexión", () => {
@@ -161,55 +163,6 @@ describe("cambiarLetraEntrenamiento", () => {
   })
 })
 
-describe("tareasPendientes", () => {
-  it("devuelve las tareas con sus juegos ordenados", async () => {
-    const { supabase, llamadas } = cliente({
-      consulta: {
-        data: [
-          {
-            id: "t1",
-            nombre: "Para el martes",
-            es_mision: false,
-            created_at: "2026-11-20T10:00:00Z",
-            entrenamiento_tarea_item: [
-              { orden: 2, juego: "rima", grado: 2 },
-              { orden: 1, juego: "detective", grado: 1 },
-              { orden: 3, juego: "borrado", grado: 1 },
-            ],
-          },
-          { id: "t2", nombre: null, es_mision: true, created_at: "2026-11-21T10:00:00Z", entrenamiento_tarea_item: null },
-        ],
-        error: null,
-      },
-    })
-    const tareas = await tareasPendientes(supabase, "n1")
-    expect(llamadas.eq).toHaveBeenCalledWith("estado", "pendiente")
-    expect(tareas).toEqual([
-      {
-        id: "t1",
-        nombre: "Para el martes",
-        esMision: false,
-        creadaEl: "2026-11-20T10:00:00Z",
-        items: [
-          { orden: 1, juego: "detective", grado: 1 },
-          { orden: 2, juego: "rima", grado: 2 },
-        ],
-      },
-      { id: "t2", nombre: null, esMision: true, creadaEl: "2026-11-21T10:00:00Z", items: [] },
-    ])
-  })
-
-  it("sin datos devuelve una lista vacía", async () => {
-    const { supabase } = cliente({ consulta: { data: null, error: null } })
-    expect(await tareasPendientes(supabase, "n1")).toEqual([])
-  })
-
-  it("si falla, lanza", async () => {
-    const { supabase } = cliente({ consulta: { data: null, error: { message: "x" } } })
-    await expect(tareasPendientes(supabase, "n1")).rejects.toThrow("tareas")
-  })
-})
-
 describe("ultimasPartidas", () => {
   /** Cliente cuya consulta termina en order() con `respuesta`. */
   function clienteUltimas(respuesta: Respuesta) {
@@ -255,21 +208,5 @@ describe("ultimasPartidas", () => {
   it("si falla, lanza", async () => {
     const { supabase } = clienteUltimas({ data: null, error: { message: "x" } })
     await expect(ultimasPartidas(supabase, ["a"])).rejects.toThrow("último entrenamiento")
-  })
-})
-
-describe("tareaIncluye", () => {
-  const tarea: TareaPendiente = {
-    id: "t",
-    nombre: null,
-    esMision: false,
-    creadaEl: "",
-    items: [{ orden: 1, juego: "rima", grado: 2 }],
-  }
-
-  it("busca el juego y el grado", () => {
-    expect(tareaIncluye(tarea, "rima", 2)).toBe(true)
-    expect(tareaIncluye(tarea, "rima", 1)).toBe(false)
-    expect(tareaIncluye(tarea, "detective", 2)).toBe(false)
   })
 })

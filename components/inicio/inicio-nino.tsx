@@ -18,8 +18,10 @@ export interface TarjetaInicio {
   href: string
   icono: LucideIcon
   tono: TonoTarjeta
-  /** Función que todavía no está: chip "Próximamente", sin enlace (solo el inicio del profesional). */
-  proximamente?: boolean
+  /** Insignia numérica en la esquina ("2", "9+"); sin insignia si es null (S15a: "Mis tareas" del niño). */
+  insignia?: string | null
+  /** Nombre accesible si no alcanza con el título ("Mis tareas, 2 pendientes"). */
+  etiqueta?: string
 }
 
 /* Zona ilustrada de cada tarjeta (color fuerte) y color del ícono. */
@@ -69,7 +71,12 @@ export function InicioNino({
           paso={0.12}
           className={cn(
             "mx-auto mt-8 grid grid-cols-1 gap-6",
-            tarjetas.length === 1 ? "max-w-sm" : tarjetas.length === 2 ? "max-w-3xl sm:grid-cols-2" : "max-w-5xl sm:grid-cols-2 lg:grid-cols-3",
+            tarjetas.length === 1
+              ? "max-w-sm"
+              : tarjetas.length === 2 || tarjetas.length === 4
+                ? // Con cuatro, 2 × 2 (S15a).
+                  cn("sm:grid-cols-2", tarjetas.length === 2 ? "max-w-3xl" : "max-w-4xl")
+                : "max-w-5xl sm:grid-cols-2 lg:grid-cols-3",
           )}
         >
           {tarjetas.map((t) => (
@@ -91,11 +98,21 @@ function TarjetaNino({ tarjeta, onClick }: { tarjeta: TarjetaInicio; onClick: ()
     <motion.button
       type="button"
       onClick={onClick}
+      aria-label={tarjeta.etiqueta}
       initial="reposo"
       whileHover="activo"
       whileFocus="activo"
-      className="group flex h-full w-full flex-col overflow-hidden rounded-[2rem] border-2 border-white bg-card text-left shadow-media transition-shadow hover:shadow-elevada focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+      className="group relative flex h-full w-full flex-col overflow-hidden rounded-[2rem] border-2 border-white bg-card text-left shadow-media transition-shadow hover:shadow-elevada focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
     >
+      {tarjeta.insignia && (
+        // Mismo estilo que la insignia del botón de actividad del profesional (blanco sobre rojo, 5,04:1), más grande.
+        <span
+          aria-hidden="true"
+          className="absolute right-3 top-3 z-10 grid h-9 min-w-9 place-items-center rounded-full border-[3px] border-white bg-rojo px-2 text-base font-bold leading-none text-white shadow-suave"
+        >
+          {tarjeta.insignia}
+        </span>
+      )}
       <div className={cn("relative grid h-40 place-items-center overflow-hidden", estilo.zona)}>
         <span aria-hidden="true" className="absolute -left-8 -top-10 size-36 rounded-full bg-white/20" />
         <span aria-hidden="true" className="absolute -bottom-14 -right-6 size-40 rounded-full bg-white/15" />

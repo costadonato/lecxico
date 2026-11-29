@@ -120,6 +120,40 @@ export interface EntrenamientoPartida {
   created_at: string
 }
 
+/**
+ * Una tarea para el hogar (entrenamiento_tarea, 0008 + 0009). La escriben
+ * solo crear_tarea y cancelar_tarea; guardar_partida la marca hecha. La ven
+ * el niño (desde fecha_desde) y el profesional con vínculo activo (las
+ * suyas, o todas si el tutor compartió el historial).
+ */
+export interface EntrenamientoTarea {
+  id: string
+  nino_id: string
+  /** Quien la asignó; null si borró su cuenta. */
+  profesional_id: string | null
+  nombre: string | null
+  es_mision: boolean
+  estado: "pendiente" | "hecha"
+  created_at: string
+  completada_at: string | null
+  /** Desde qué día el niño la ve y la puede hacer ("aaaa-mm-dd", 0009). */
+  fecha_desde: string
+  /** Último día para hacerla, inclusive ("aaaa-mm-dd", 0009). */
+  fecha_limite: string
+  /** Letra de todos los juegos de la tarea (0009). */
+  letra: "mayuscula" | "minuscula"
+  /** Si se puede seguir haciendo después de fecha_limite (0009). */
+  acepta_tardias: boolean
+}
+
+/** Un juego de una tarea (entrenamiento_tarea_item, 0008). */
+export interface EntrenamientoTareaItem {
+  tarea_id: string
+  orden: number
+  juego: string
+  grado: 1 | 2 | 3
+}
+
 /** Fila de la RPC vinculos_del_profesional (0003). */
 export interface VinculoDelProfesional {
   vinculo_id: string

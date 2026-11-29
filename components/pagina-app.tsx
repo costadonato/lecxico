@@ -24,6 +24,7 @@ export function PaginaApp({
   titulo,
   acciones,
   volverA = "/dashboard",
+  onVolver,
   ancho,
   children,
 }: {
@@ -32,6 +33,8 @@ export function PaginaApp({
   acciones?: React.ReactNode
   /** Destino de la flecha de volver. */
   volverA?: string
+  /** Si está, la flecha es un botón que llama a esta función (por ejemplo, para confirmar la salida). */
+  onVolver?: () => void
   /** Ancho máximo del contenido (clase de Tailwind); por defecto max-w-5xl. */
   ancho?: string
   children: (actual: PerfilActual & { profile: Profile }) => React.ReactNode
@@ -53,11 +56,14 @@ export function PaginaApp({
   }
 
   return (
-    <MarcoPagina profile={pagina.actual.profile} titulo={titulo} acciones={acciones} volverA={volverA} ancho={ancho}>
+    <MarcoPagina profile={pagina.actual.profile} titulo={titulo} acciones={acciones} volverA={volverA} onVolver={onVolver} ancho={ancho}>
       {children(pagina.actual)}
     </MarcoPagina>
   )
 }
+
+const CLASE_VOLVER =
+  "group grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground shadow-suave transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
 
 /**
  * Parte visual del marco: fondo según el rol (festivo para el niño, sereno
@@ -68,6 +74,7 @@ export function MarcoPagina({
   titulo,
   acciones,
   volverA = "/dashboard",
+  onVolver,
   etiquetaVolver = "Volver",
   ancho = "max-w-5xl",
   children,
@@ -76,6 +83,7 @@ export function MarcoPagina({
   titulo: React.ReactNode
   acciones?: React.ReactNode
   volverA?: string
+  onVolver?: () => void
   etiquetaVolver?: string
   /** Ancho máximo del contenido (clase de Tailwind). */
   ancho?: string
@@ -91,13 +99,15 @@ export function MarcoPagina({
         <EntradaPagina className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
-              <Link
-                href={volverA}
-                className="group grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground shadow-suave transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
-                aria-label={etiquetaVolver}
-              >
-                <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
-              </Link>
+              {onVolver ? (
+                <button type="button" onClick={onVolver} className={CLASE_VOLVER} aria-label={etiquetaVolver}>
+                  <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+                </button>
+              ) : (
+                <Link href={volverA} className={CLASE_VOLVER} aria-label={etiquetaVolver}>
+                  <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+                </Link>
+              )}
               <h1 className="min-w-0 text-balance text-2xl font-bold leading-tight text-foreground sm:text-3xl">{titulo}</h1>
             </div>
             {acciones}
