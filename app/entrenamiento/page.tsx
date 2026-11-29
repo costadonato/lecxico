@@ -2,33 +2,33 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ClipboardList, Play } from "lucide-react"
+import { ArrowRight, ListChecks } from "lucide-react"
 import { CatalogoJuegos } from "@/components/entrenamiento/catalogo-juegos"
-import { Emoji } from "@/components/entrenamiento/dibujo"
+import { MisionesNino } from "@/components/entrenamiento/mision/misiones-nino"
 import { AreaLetra, ProveedorLetra } from "@/components/entrenamiento/proveedor-letra"
 import { SwitchLetra } from "@/components/entrenamiento/switch-letra"
-import { ChipEnDesarrollo } from "@/components/chip-en-desarrollo"
 import { Cargando } from "@/components/estados"
 import { MensajeAlerta } from "@/components/mensaje-alerta"
-import { ItemCascada, ListaCascada } from "@/components/motion/lista-cascada"
 import { PaginaApp } from "@/components/pagina-app"
 import { Personaje } from "@/components/personajes/personaje"
 import { createClient } from "@/lib/supabase/client"
 import { usePerfilPagina } from "@/lib/auth/use-perfil-pagina"
-import { JUEGOS } from "@/lib/entrenamiento/juegos"
-import { gradosHabilitados, tareasPendientes, type GradosHabilitados, type TareaPendiente } from "@/lib/entrenamiento/partidas"
-import { juegoDisponible, rutaJugar } from "@/lib/entrenamiento/presentacion"
+import { gradosHabilitados, type GradosHabilitados } from "@/lib/entrenamiento/partidas"
+import { rutaJugar } from "@/lib/entrenamiento/presentacion"
+import { tareasDelNino } from "@/lib/tareas/datos"
+import { textoAvisoTareas } from "@/lib/tareas/tareas"
 import { nivelParaEtapa } from "@/lib/test/bloques"
 import type { Nino } from "@/lib/types/database"
 
 type Carga =
   | { estado: "cargando" }
   | { estado: "error"; mensaje: string }
-  | { estado: "listo"; grados: GradosHabilitados; tareas: TareaPendiente[] }
+  | { estado: "listo"; grados: GradosHabilitados; tareas: number }
 
 /**
- * Área de entrenamiento del niño (con el tutor): bienvenida con Lex, las
- * tareas que le dejó su profesional y los juegos de su nivel por bloque.
+ * Área de entrenamiento del niño (con el tutor): bienvenida con Lex, un
+ * aviso si tiene tareas para hoy (S15a: las tareas están en /mis-tareas) y
+ * los juegos de su nivel.
  * Solo para el rol niño; un profesional va a /dashboard.
  */
 export default function EntrenamientoPage() {
@@ -54,8 +54,16 @@ function AreaNino({ ninoId, nombre, nino }: { ninoId: string; nombre: string; ni
   useEffect(() => {
     let cancelado = false
     const supabase = createClient()
-    Promise.all([gradosHabilitados(supabase, ninoId), tareasPendientes(supabase, ninoId)])
-      .then(([grados, tareas]) => !cancelado && setCarga({ estado: "listo", grados, tareas }))
+    // Si fallan las tareas, el área sigue sin el aviso.
+    const tareas = tareasDelNino(supabase).then(
+      (t) => t.length,
+      (e) => {
+        console.error("tareas del niño:", e)
+        return 0
+      },
+    )
+    Promise.all([gradosHabilitados(supabase, ninoId), tareas])
+      .then(([grados, n]) => !cancelado && setCarga({ estado: "listo", grados, tareas: n }))
       .catch((e: Error) => !cancelado && setCarga({ estado: "error", mensaje: e.message }))
     return () => {
       cancelado = true
@@ -88,7 +96,8 @@ function AreaNino({ ninoId, nombre, nino }: { ninoId: string; nombre: string; ni
         {carga.estado === "error" && <MensajeAlerta tipo="error" texto={carga.mensaje} />}
         {carga.estado === "listo" && (
           <>
-            {carga.tareas.length > 0 && <Tareas tareas={carga.tareas} />}
+            {carga.tareas > 0 && <AvisoTareas cantidad={carga.tareas} />}
+            <MisionesNino nivel={nivel} />
             <CatalogoJuegos
               nivel={nivel}
               modo="nino"
@@ -102,54 +111,26 @@ function AreaNino({ ninoId, nombre, nino }: { ninoId: string; nombre: string; ni
   )
 }
 
-/** "Tareas de tu profesional": cada tarea pendiente con sus juegos y un botón para jugar. */
-function Tareas({ tareas }: { tareas: TareaPendiente[] }) {
+/** Aviso compacto: "Tenés N tareas de tu profesional" y "Ver mis tareas". */
+function AvisoTareas({ cantidad }: { cantidad: number }) {
   return (
-    <section aria-labelledby="titulo-tareas" className="space-y-4">
-      <h2 id="titulo-tareas" className="flex items-center gap-3 text-xl font-bold text-foreground sm:text-2xl">
-        <span className="grid size-11 place-items-center rounded-2xl bg-rojo-suave text-rojo-fuerte">
-          <ClipboardList className="size-5" aria-hidden="true" />
+    <section
+      aria-label="Tareas"
+      className="flex flex-col items-start gap-3 rounded-[2rem] border-2 border-white bg-lavanda-suave px-5 py-4 shadow-media sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p className="flex items-center gap-3 text-lg font-bold text-lavanda-fuerte">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-lavanda-fuerte">
+          <ListChecks className="size-5" aria-hidden="true" />
         </span>
-        Tareas de tu profesional
-      </h2>
-      <ListaCascada as="ul" className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {tareas.map((t) => (
-          <ItemCascada as="li" key={t.id} className="rounded-[2rem] border-2 border-white bg-card p-5 shadow-media">
-            <p className="mb-3 text-lg font-bold text-foreground">
-              {t.nombre ?? (t.esMision ? "Misión" : "Tarea")}
-            </p>
-            <ul className="space-y-2">
-              {t.items.map((i) => {
-                const juego = JUEGOS[i.juego]
-                const disponible = juegoDisponible(i.juego)
-                return (
-                  <li key={i.orden} className="flex items-center gap-3 rounded-2xl bg-muted/60 p-2 pr-2.5">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white shadow-suave">
-                      <Emoji char={juego.icono} className="size-9" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-bold leading-tight">{juego.nombre}</span>
-                      <span className="text-sm text-muted-foreground">Grado {i.grado}</span>
-                    </span>
-                    {disponible ? (
-                      <Link
-                        href={rutaJugar(i.juego, i.grado, t.id)}
-                        aria-label={`Jugar ${juego.nombre}, grado ${i.grado}`}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-base font-bold text-primary-foreground shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
-                      >
-                        <Play className="size-4 fill-current" aria-hidden="true" />
-                        Jugar
-                      </Link>
-                    ) : (
-                      <ChipEnDesarrollo texto="Próximamente" />
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </ItemCascada>
-        ))}
-      </ListaCascada>
+        {textoAvisoTareas(cantidad)}
+      </p>
+      <Link
+        href="/mis-tareas"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-lavanda-fuerte px-5 text-base font-bold text-white shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+      >
+        Ver mis tareas
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
     </section>
   )
 }

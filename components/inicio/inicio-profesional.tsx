@@ -2,7 +2,6 @@
 
 import { ArrowRight } from "lucide-react"
 import { AppHeader } from "@/components/app-header"
-import { ChipEnDesarrollo } from "@/components/chip-en-desarrollo"
 import { FondoDecorado } from "@/components/fondo-decorado"
 import { ActividadReciente } from "@/components/inicio/actividad-reciente"
 import type { TarjetaInicio, TonoTarjeta } from "@/components/inicio/inicio-nino"
@@ -24,7 +23,7 @@ const ICONO_PRO: Record<TonoTarjeta, string> = {
  * Inicio del profesional: sereno y ordenado, sobre el fondo rojizo. Arriba,
  * el botón de actividad reciente; Lumo, su asistente, lo saluda desde un
  * panel de vidrio; las opciones son tarjetas de vidrio del mismo alto que se
- * elevan apenas. Una tarjeta "proximamente" no es clickeable.
+ * elevan apenas.
  */
 export function InicioProfesional({
   nombre,
@@ -85,8 +84,8 @@ export function InicioProfesional({
           )}
         >
           {tarjetas.map((t) => (
-            <ItemCascada key={t.title} elevar={t.proximamente ? false : "suave"} className="h-full">
-              {t.proximamente ? <TarjetaProximamente tarjeta={t} /> : <TarjetaOpcion tarjeta={t} onElegir={onElegir} />}
+            <ItemCascada key={t.title} elevar="suave" className="h-full">
+              <TarjetaOpcion tarjeta={t} onElegir={onElegir} />
             </ItemCascada>
           ))}
         </ListaCascada>
@@ -120,33 +119,6 @@ function TarjetaOpcion({ tarjeta: t, onElegir }: { tarjeta: TarjetaInicio; onEle
         className="grid size-11 shrink-0 place-items-center rounded-full border border-white/80 bg-white/70 text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
       >
         <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-      </span>
-    </button>
-  )
-}
-
-/**
- * Función que todavía no está (Tareas, hasta S15): se puede enfocar y la lee
- * el lector de pantalla, pero no hace nada. Ícono y título un poco atenuados
- * (con contraste AA) y sin flecha.
- */
-function TarjetaProximamente({ tarjeta: t }: { tarjeta: TarjetaInicio }) {
-  const Icono = t.icono
-  return (
-    <button
-      type="button"
-      aria-disabled="true"
-      className={cn(CLASE_TARJETA, "cursor-default focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40")}
-    >
-      <span className={cn("grid size-16 shrink-0 place-items-center rounded-2xl opacity-75", ICONO_PRO[t.tono])}>
-        <Icono className="size-8" />
-      </span>
-      <span className="min-w-0 flex-1 space-y-1">
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-xl font-bold leading-snug text-foreground/80">{t.title}</span>
-          <ChipEnDesarrollo texto="Próximamente" />
-        </span>
-        <span className="block text-base text-muted-foreground">{t.description}</span>
       </span>
     </button>
   )

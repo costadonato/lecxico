@@ -10,28 +10,12 @@ import { PaginaApp } from "@/components/pagina-app"
 import { createClient } from "@/lib/supabase/client"
 import { usePerfilPagina } from "@/lib/auth/use-perfil-pagina"
 import { gradosHabilitados, type GradosHabilitados } from "@/lib/entrenamiento/partidas"
-import { cargarNinoParaEntrenar, cargarTestsConBloques, type NinoParaEntrenar } from "@/lib/ninos/detalle"
-import { recomendacionParaNino } from "@/lib/test/franjas"
+import { cargarNinoParaEntrenar, cargarRecomendacion, type NinoParaEntrenar } from "@/lib/ninos/detalle"
 
 type Carga =
   | { estado: "cargando" }
   | { estado: "error"; mensaje: string }
   | { estado: "listo"; datos: NinoParaEntrenar; grados: GradosHabilitados; recomendacion: Recomendacion }
-
-/**
- * Evaluaciones visibles del niño (misma RLS que el detalle: las del
- * profesional, o las de todos si el tutor compartió el historial) y la
- * recomendación de la última. Si falla, el entrenamiento sigue sin ella.
- */
-async function cargarRecomendacion(ninoId: string, datos: NinoParaEntrenar): Promise<Recomendacion> {
-  try {
-    const tests = await cargarTestsConBloques(createClient(), ninoId)
-    return recomendacionParaNino(tests, datos.nino.etapa_escolar)
-  } catch (e) {
-    console.error("recomendación en consulta:", e)
-    return { estado: "error" }
-  }
-}
 
 /**
  * Modo en consulta (profesional): todos los juegos del nivel del niño,
@@ -55,7 +39,7 @@ export default function EntrenamientoConsultaPage() {
         if (r.estado === "sin-acceso") return router.replace("/ninos")
         const [grados, recomendacion] = await Promise.all([
           gradosHabilitados(createClient(), id),
-          cargarRecomendacion(id, r.datos),
+          cargarRecomendacion(id, r.datos.nino.etapa_escolar),
         ])
         if (!cancelado) setCarga({ estado: "listo", datos: r.datos, grados, recomendacion })
       })

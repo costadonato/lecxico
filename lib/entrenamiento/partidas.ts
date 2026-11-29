@@ -8,7 +8,8 @@
  *   guardar_partida             → guardarPartida
  *   grados_habilitados          → gradosHabilitados
  *   cambiar_letra_entrenamiento → cambiarLetraEntrenamiento
- *   entrenamiento_tarea (+item) → tareasPendientes
+ *
+ * Las tareas (S15a) están en lib/tareas/ (tareas_del_nino, crear_tarea…).
  *
  * Los errores se lanzan como ErrorEntrenamiento, con un mensaje para
  * mostrar al usuario que no revela si algo existe.
@@ -35,6 +36,9 @@ const MENSAJES_CONOCIDOS: [fragmento: string, mensaje: string][] = [
   ["La tarea no existe o ya está hecha", "Esa tarea ya no está pendiente."],
   ["no es parte de la tarea", "Ese juego no es parte de la tarea."],
   ["no corresponde al nivel", "Este juego no corresponde al nivel del niño."],
+  // S15a: fechas de la tarea (0009).
+  ["todavía no empezó", "Esta tarea todavía no empezó."],
+  ["ya venció", "Esta tarea ya venció."],
 ]
 
 /** Traduce un error de Supabase (o de red) a un mensaje para el usuario. */
@@ -75,6 +79,12 @@ export interface PartidaParaGuardar {
   /** Solo los juegos que miden tiempo y errores (Nombrá rápido y ¡Rápido, tocalo!, S13b). Van juntos. */
   tiempoMs?: number | null
   errores?: number | null
+  /**
+   * Misión de Lex y Lumo (S15b): agrupa las partidas de una misión, que no
+   * desbloquean grados. En una genérica, un uuid nuevo cada vez que se
+   * empieza; en una propia, el id de la tarea. No va en consulta.
+   */
+  misionId?: string | null
 }
 
 export interface PartidaGuardada {
@@ -98,6 +108,7 @@ export async function guardarPartida(supabase: SupabaseClient, p: PartidaParaGua
     p_errores: p.errores ?? null,
     p_detalle: p.detalle,
     p_tarea: p.origen === "tarea" ? (p.tareaId ?? null) : null,
+    p_mision: p.origen === "consulta" ? null : (p.misionId ?? null),
   })
   if (error || !data) fallar(error, "No se pudo guardar la partida. Probá de nuevo.")
   const r = data as { partida: string; porcentaje: number; grado_habilitado: number }
@@ -129,52 +140,6 @@ export async function cambiarLetraEntrenamiento(
 ): Promise<void> {
   const { error } = await supabase.rpc("cambiar_letra_entrenamiento", { p_nino: ninoId, p_letra: letra })
   if (error) fallar(error, "No se pudo guardar el tipo de letra.")
-}
-
-export interface ItemTarea {
-  orden: number
-  juego: CodigoJuego
-  grado: Grado
-}
-
-export interface TareaPendiente {
-  id: string
-  nombre: string | null
-  esMision: boolean
-  creadaEl: string
-  items: ItemTarea[]
-}
-
-interface FilaTarea {
-  id: string
-  nombre: string | null
-  es_mision: boolean
-  created_at: string
-  entrenamiento_tarea_item: { orden: number; juego: string; grado: number }[] | null
-}
-
-/**
- * Tareas pendientes del niño, de la más vieja a la más nueva, con sus
- * juegos en orden. La RLS deja leerlas al propio niño (0008).
- */
-export async function tareasPendientes(supabase: SupabaseClient, ninoId: string): Promise<TareaPendiente[]> {
-  const { data, error } = await supabase
-    .from("entrenamiento_tarea")
-    .select("id, nombre, es_mision, created_at, entrenamiento_tarea_item (orden, juego, grado)")
-    .eq("nino_id", ninoId)
-    .eq("estado", "pendiente")
-    .order("created_at", { ascending: true })
-  if (error) fallar(error, "No se pudieron cargar las tareas.")
-  return ((data ?? []) as FilaTarea[]).map((t) => ({
-    id: t.id,
-    nombre: t.nombre,
-    esMision: t.es_mision,
-    creadaEl: t.created_at,
-    items: (t.entrenamiento_tarea_item ?? [])
-      .filter((i) => esCodigoJuego(i.juego))
-      .map((i) => ({ orden: i.orden, juego: i.juego as CodigoJuego, grado: aGrado(i.grado) }))
-      .sort((a, b) => a.orden - b.orden),
-  }))
 }
 
 /** La partida más reciente de un niño, para la tabla de /entrenar. */
@@ -217,9 +182,4 @@ export async function ultimasPartidas(supabase: SupabaseClient, ninoIds: string[
     .order("created_at", { ascending: false })
   if (error) fallar(error, "No se pudo cargar el último entrenamiento.")
   return primeraPorNino((data ?? []) as FilaUltima[])
-}
-
-/** true si la tarea pendiente incluye ese juego en ese grado. */
-export function tareaIncluye(tarea: TareaPendiente, juego: CodigoJuego, grado: Grado): boolean {
-  return tarea.items.some((i) => i.juego === juego && i.grado === grado)
 }

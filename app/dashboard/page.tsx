@@ -9,6 +9,9 @@ import { InicioNino, type TarjetaInicio } from "@/components/inicio/inicio-nino"
 import { InicioProfesional } from "@/components/inicio/inicio-profesional"
 import { LumoCara } from "@/components/personajes/lumo-cara"
 import { obtenerPerfilActual, perfilIncompleto } from "@/lib/auth/perfil"
+import { textoInsignia } from "@/lib/inicio/actividad"
+import { tareasDelNino } from "@/lib/tareas/datos"
+import { etiquetaTarjetaTareas } from "@/lib/tareas/tareas"
 import type { Rol } from "@/lib/types/database"
 
 const TARJETAS = {
@@ -37,7 +40,8 @@ const TARJETAS = {
     title: "Mi Perfil",
     description: "Tus datos y tu cuenta",
     icono: UserRound,
-    tono: "lavanda",
+    // Menta desde S15a: lavanda es ahora de "Mis tareas".
+    tono: "menta",
     href: "/perfil",
   },
   ninos: {
@@ -54,20 +58,35 @@ const TARJETAS = {
     tono: "celeste",
     href: "/mis-profesionales",
   },
-  // Se activa en S15, con el enlace a la gestión de tareas.
+  // S15a: gestión de las tareas para el hogar.
   tareas: {
-    title: "Tareas",
+    title: "Mis tareas",
     description: "Asigná juegos para practicar en casa",
     icono: ListChecks,
     tono: "lavanda",
-    href: "",
-    proximamente: true,
+    href: "/tareas",
+  },
+  // S15a: las tareas que el niño tiene para hacer hoy (con insignia).
+  misTareas: {
+    title: "Mis tareas",
+    description: "Los juegos que te dejó tu profesional",
+    icono: ListChecks,
+    tono: "lavanda",
+    href: "/mis-tareas",
   },
 } satisfies Record<string, TarjetaInicio>
 
 const TARJETAS_POR_ROL: Record<Rol, TarjetaInicio[]> = {
   profesional: [TARJETAS.test, TARJETAS.entrenar, TARJETAS.ninos, TARJETAS.tareas],
-  nino: [TARJETAS.entrenamiento, TARJETAS.profesionales, TARJETAS.perfil],
+  nino: [TARJETAS.entrenamiento, TARJETAS.misTareas, TARJETAS.profesionales, TARJETAS.perfil],
+}
+
+/** Suma a "Mis tareas" del niño la insignia y el nombre accesible ("Mis tareas, 2 pendientes"). */
+function conInsignia(tarjetas: TarjetaInicio[], pendientes: number | null): TarjetaInicio[] {
+  if (pendientes === null) return tarjetas
+  return tarjetas.map((t) =>
+    t.href === "/mis-tareas" ? { ...t, insignia: textoInsignia(pendientes), etiqueta: etiquetaTarjetaTareas(pendientes) } : t,
+  )
 }
 
 export default function DashboardPage() {
@@ -77,6 +96,8 @@ export default function DashboardPage() {
   const [rol, setRol] = useState<Rol | null>(null)
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  /** Tareas para hacer hoy (solo el niño); null mientras no se sabe. */
+  const [pendientes, setPendientes] = useState<number | null>(null)
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -101,6 +122,10 @@ export default function DashboardPage() {
         setIsLoading(false)
 
         if (actual.profile.rol === "nino") {
+          // La insignia de "Mis tareas": si falla, la tarjeta se ve sin insignia.
+          tareasDelNino(supabase)
+            .then((t) => setPendientes(t.length))
+            .catch((e) => console.error("tareas del niño:", e))
           const { error } = await supabase
             .from("ninos")
             .update({ ultima_conexion: new Date().toISOString() })
@@ -144,7 +169,7 @@ export default function DashboardPage() {
     )
   }
 
-  const cards = TARJETAS_POR_ROL[rol]
+  const cards = conInsignia(TARJETAS_POR_ROL[rol], pendientes)
   const ir = (href: string) => router.push(href)
 
   return rol === "nino" ? (

@@ -1,5 +1,6 @@
 "use client"
 
+import type React from "react"
 import { useCallback, useMemo, useState } from "react"
 import Link from "next/link"
 import { Gamepad2, Search } from "lucide-react"
@@ -37,6 +38,41 @@ interface Datos {
  * que la tabla de /test (búsqueda, tarjetas en celular, estado vacío).
  */
 export function TablaNinosParaEntrenar() {
+  return (
+    <TablaNinosVinculados
+      conUltimoEntrenamiento
+      tituloVacio="Todavía no hay niños para entrenar."
+      textoVacio="Solo podés entrenar con niños con los que tenés un vínculo activo."
+      accion={(n) => (
+        <Button size="sm" asChild>
+          <Link href={rutaConsulta(n.nino_id)}>
+            <Gamepad2 className="mr-1.5 size-4" aria-hidden="true" />
+            Entrenar en consulta
+          </Link>
+        </Button>
+      )}
+    />
+  )
+}
+
+/**
+ * Los niños con vínculo activo del profesional en una tabla (tarjetas en
+ * celular) con búsqueda, nombre, nivel, opcionalmente el último
+ * entrenamiento, y una acción por niño. La usan /entrenar y el paso
+ * "Niño" de /tareas/nueva (S15a).
+ */
+export function TablaNinosVinculados({
+  conUltimoEntrenamiento = false,
+  tituloVacio,
+  textoVacio,
+  accion,
+}: {
+  conUltimoEntrenamiento?: boolean
+  tituloVacio: string
+  /** Primera frase de la explicación del estado vacío. */
+  textoVacio: string
+  accion: (nino: NinoParaTest) => React.ReactNode
+}) {
   const [datos, setDatos] = useState<Datos | null>(null)
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState("")
@@ -45,17 +81,19 @@ export function TablaNinosParaEntrenar() {
     try {
       // ninos_para_test devuelve los niños con vínculo activo, que son los que se pueden entrenar.
       const ninos = await ninosParaTest()
-      const ultimas = await ultimasPartidas(
-        createClient(),
-        ninos.map((n) => n.nino_id),
-      )
+      const ultimas = conUltimoEntrenamiento
+        ? await ultimasPartidas(
+            createClient(),
+            ninos.map((n) => n.nino_id),
+          )
+        : new Map<string, UltimaPartida>()
       setDatos({ ninos, ultimas })
       setErrorCarga(null)
     } catch (e) {
-      console.error("entrenar:", e)
+      console.error("niños vinculados:", e)
       setErrorCarga("No se pudo cargar la lista de niños. Recargá la página.")
     }
-  }, [])
+  }, [conUltimoEntrenamiento])
 
   // Al volver a la pestaña se recarga (un vínculo nuevo, una partida nueva).
   useRecargaVinculos(recargar)
@@ -74,11 +112,11 @@ export function TablaNinosParaEntrenar() {
   if (datos.ninos.length === 0) {
     return (
       <EstadoVacio
-        titulo="Todavía no hay niños para entrenar."
+        titulo={tituloVacio}
         descripcion={
           <p>
-            Solo podés entrenar con niños con los que tenés un vínculo activo. Pedile el nombre de usuario del niño a su
-            madre, padre o tutor/a y enviale una invitación; cuando la acepten, el niño va a aparecer en esta lista.
+            {textoVacio} Pedile el nombre de usuario del niño a su madre, padre o tutor/a y enviale una invitación;
+            cuando la acepten, el niño va a aparecer en esta lista.
           </p>
         }
         accion={<DialogoVincularNino variant="outline" />}
@@ -105,7 +143,7 @@ export function TablaNinosParaEntrenar() {
             <TableRow>
               <TableHead>Nombre completo</TableHead>
               <TableHead>Nivel</TableHead>
-              <TableHead>Último entrenamiento</TableHead>
+              {conUltimoEntrenamiento && <TableHead>Último entrenamiento</TableHead>}
               <TableHead className="text-right">Acción</TableHead>
             </TableRow>
           </TableHeader>
@@ -123,6 +161,7 @@ export function TablaNinosParaEntrenar() {
                   <TableCell data-label="Nivel">
                     <Badge variant="celeste">{NIVEL_LABEL[n.nivel]}</Badge>
                   </TableCell>
+                  {conUltimoEntrenamiento && (
                   <TableCell data-label="Último entrenamiento" className="whitespace-normal">
                     {ultima ? (
                       <span className="flex flex-col max-md:items-end">
@@ -135,20 +174,16 @@ export function TablaNinosParaEntrenar() {
                       <span className="text-muted-foreground">Todavía no entrenó</span>
                     )}
                   </TableCell>
+                  )}
                   <TableCell data-acciones className="text-right">
-                    <Button size="sm" asChild>
-                      <Link href={rutaConsulta(n.nino_id)}>
-                        <Gamepad2 className="mr-1.5 size-4" aria-hidden="true" />
-                        Entrenar en consulta
-                      </Link>
-                    </Button>
+                    {accion(n)}
                   </TableCell>
                 </FilaTablaAnimada>
               )
             })}
             {filtrados.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="whitespace-normal px-4 py-8 text-center text-muted-foreground">
+                <TableCell colSpan={conUltimoEntrenamiento ? 4 : 3} className="whitespace-normal px-4 py-8 text-center text-muted-foreground">
                   Ningún niño coincide con “{busqueda.trim()}”.
                 </TableCell>
               </TableRow>

@@ -79,8 +79,8 @@ export default function RootLayout({
           <Suspense fallback={null}>{children}</Suspense>
         </ProveedorMovimiento>
         <DetenerAudioAlNavegar />
-        {/* Avisos breves (S17a: "Informe descargado"). La app no tiene modo oscuro activo. */}
-        <Toaster theme="light" position="top-center" />
+        {/* Avisos breves (sonner): "Le asignaste la tarea a …" (S15a), "Informe descargado" (S17a). La app no tiene modo oscuro activo. */}
+        <Toaster theme="light" position="top-center" richColors closeButton />
         <Analytics />
       </body>
     </html>

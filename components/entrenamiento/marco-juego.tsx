@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { ArrowLeft, Home, Play, RotateCcw, Star } from "lucide-react"
+import { ArrowLeft, ArrowRight, Home, Play, RotateCcw, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BotonEscuchar } from "@/components/entrenamiento/boton-escuchar"
 import { COLOR_BLOQUE } from "@/components/entrenamiento/colores-bloque"
@@ -73,7 +73,26 @@ export interface PropsMarcoJuego {
   volverA: string
   /** Quién tiene la sesión: el niño (con el tutor) o el profesional (en consulta). */
   modo: "nino" | "profesional"
+  /**
+   * Letra de la tarea (S15a): la partida se juega con esa letra, sin el
+   * switch "A a" y sin cambiar la preferencia guardada del niño.
+   */
+  letraFija?: LetraEntrenamiento | null
+  /** Texto del botón para volver en el final del niño (por defecto, "Volver al entrenamiento"). */
+  etiquetaVolver?: string
+  /**
+   * El juego es un desafío de una misión de Lex y Lumo (S15b): la partida
+   * se guarda con `id` como misión (no desbloquea), "Salir" llama a
+   * `alSalir` (la misión pide su propia confirmación) y el final del niño
+   * muestra un solo botón, `textoSeguir`, que llama a `alTerminar`.
+   */
+  mision?: { id: string; textoSeguir: string; alTerminar: () => void; alSalir: () => void } | null
+  /** Avisa cuando cambia la letra con el switch "A a". */
+  onCambiarLetra?: (letra: LetraEntrenamiento) => void
 }
+
+/** Datos de la misión dentro del marco. */
+export type MisionEnMarco = NonNullable<PropsMarcoJuego["mision"]>
 
 /**
  * Marco común de los juegos del entrenamiento: consigna → jugando → final.
@@ -84,13 +103,26 @@ export interface PropsMarcoJuego {
  */
 export function MarcoJuego(props: PropsMarcoJuego) {
   return (
-    <ProveedorLetra ninoId={props.nino.id} inicial={props.letraInicial}>
+    <ProveedorLetra ninoId={props.nino.id} inicial={props.letraInicial} fija={props.letraFija} alCambiar={props.onCambiarLetra}>
       <MarcoInterno {...props} />
     </ProveedorLetra>
   )
 }
 
-function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitadoInicial, tareaId, volverA, modo }: PropsMarcoJuego) {
+function MarcoInterno({
+  juego,
+  nivel,
+  grado,
+  origen,
+  nino,
+  habilitado: habilitadoInicial,
+  tareaId,
+  volverA,
+  modo,
+  letraFija,
+  etiquetaVolver = "Volver al entrenamiento",
+  mision,
+}: PropsMarcoJuego) {
   const ficha = JUEGOS[juego]
   const nivelFicha = ficha.niveles[nivel]!
   const color = COLOR_BLOQUE[nivelFicha.bloque]
@@ -109,7 +141,8 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
   const [error, setError] = useState<string | null>(null)
 
   const enCurso = fase === "jugando" || fase === "guardando" || fase === "error"
-  const { salir, dialogo } = useSalidaDelTest(enCurso, TEXTOS_SALIDA)
+  // En una misión, la salida (y su confirmación) la maneja la misión.
+  const { salir, dialogo } = useSalidaDelTest(enCurso && !mision, TEXTOS_SALIDA)
 
   // Sin contenido (banco vacío o generador que no pudo armar la partida) no se puede comenzar.
   const sinContenido = useMemo(() => !Juego || armarPartida(juego, nivel, grado).length === 0, [Juego, juego, nivel, grado])
@@ -145,9 +178,11 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
           tareaId,
           tiempoMs: conTiempo ? res.tiempoMs : null,
           errores: conTiempo ? res.errores : null,
+          misionId: mision?.id ?? null,
         })
         setGuardada(g)
-        setDesbloqueado(g.gradoHabilitado > habilitado ? g.gradoHabilitado : null)
+        // Una misión no desbloquea: no se muestra el premio.
+        setDesbloqueado(!mision && g.gradoHabilitado > habilitado ? g.gradoHabilitado : null)
         setHabilitado((h) => (g.gradoHabilitado > h ? g.gradoHabilitado : h))
         setMomento("final")
         setFase("final")
@@ -156,7 +191,7 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
         setFase("error")
       }
     },
-    [nino.id, juego, grado, origen, tareaId, habilitado],
+    [nino.id, juego, grado, origen, tareaId, habilitado, mision],
   )
 
   const alEvento = useCallback(
@@ -194,14 +229,14 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
             </span>
             <h1 className="min-w-0 truncate text-base font-bold text-foreground sm:text-lg">{ficha.nombre}</h1>
             <div className="hidden items-center gap-1.5 md:flex">
-              <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} />
+              <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} enMision={Boolean(mision)} />
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <SwitchLetra />
+            {!letraFija && <SwitchLetra />}
             <button
               type="button"
-              onClick={() => salir(volverA)}
+              onClick={() => (mision ? mision.alSalir() : salir(volverA))}
               className="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-foreground outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40 sm:px-4"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
@@ -210,7 +245,7 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
           </div>
         </div>
         <div className="mt-2 flex flex-wrap justify-center gap-1.5 md:hidden">
-          <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} />
+          <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} enMision={Boolean(mision)} />
         </div>
       </header>
 
@@ -297,9 +332,11 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
               personaje={ficha.personaje}
               final={final}
               desbloqueado={desbloqueado}
-              puedeRepetir={origen !== "tarea"}
+              puedeRepetir={origen !== "tarea" && !mision}
               onOtraVez={empezar}
               volverA={volverA}
+              etiquetaVolver={etiquetaVolver}
+              seguir={mision ? { texto: mision.textoSeguir, onClick: mision.alTerminar } : null}
             />
           ) : (
             <FinalProfesional
@@ -324,13 +361,25 @@ function MarcoInterno({ juego, nivel, grado, origen, nino, habilitado: habilitad
 /*  Piezas                                                              */
 /* ------------------------------------------------------------------ */
 /** Chips del encabezado. `bloque` es null cuando juega el niño: no ve nombres de bloque. */
-function Chips({ bloque, claseBloque, grado, origen }: { bloque: string | null; claseBloque: string; grado: Grado; origen: Origen }) {
+function Chips({
+  bloque,
+  claseBloque,
+  grado,
+  origen,
+  enMision = false,
+}: {
+  bloque: string | null
+  claseBloque: string
+  grado: Grado
+  origen: Origen
+  enMision?: boolean
+}) {
   const chip = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
   return (
     <>
       {bloque && <span className={cn(chip, claseBloque)}>{bloque}</span>}
       <span className={cn(chip, "bg-sol-suave text-sol-fuerte")}>Grado {grado}</span>
-      <span className={cn(chip, "bg-muted text-muted-foreground")}>{ORIGEN_LABEL[origen]}</span>
+      <span className={cn(chip, "bg-muted text-muted-foreground")}>{enMision ? "Misión" : ORIGEN_LABEL[origen]}</span>
     </>
   )
 }
@@ -511,6 +560,8 @@ function FinalNino({
   puedeRepetir,
   onOtraVez,
   volverA,
+  etiquetaVolver,
+  seguir,
 }: {
   personaje: "lex" | "lumo"
   final: FinalPartida
@@ -518,6 +569,9 @@ function FinalNino({
   puedeRepetir: boolean
   onOtraVez: () => void
   volverA: string
+  etiquetaVolver: string
+  /** En una misión: "Seguir la misión" o "Ver el final", en lugar de volver. */
+  seguir?: { texto: string; onClick: () => void } | null
 }) {
   return (
     <section aria-labelledby="titulo-final" className="relative flex flex-1 flex-col items-center justify-center gap-8 py-8 text-center">
@@ -545,12 +599,19 @@ function FinalNino({
             Jugar otra vez
           </Button>
         )}
-        <Button asChild size="lg" variant="outline" className="min-h-14 rounded-full px-8 text-lg">
-          <Link href={volverA}>
-            <Home className="mr-2 size-5" aria-hidden="true" />
-            Volver al entrenamiento
-          </Link>
-        </Button>
+        {seguir ? (
+          <Button size="lg" onClick={seguir.onClick} className="min-h-14 rounded-full px-8 text-lg">
+            {seguir.texto}
+            <ArrowRight className="ml-2 size-5" aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button asChild size="lg" variant="outline" className="min-h-14 rounded-full px-8 text-lg">
+            <Link href={volverA}>
+              <Home className="mr-2 size-5" aria-hidden="true" />
+              {etiquetaVolver}
+            </Link>
+          </Button>
+        )}
       </div>
     </section>
   )

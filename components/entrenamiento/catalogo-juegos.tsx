@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { COLOR_BLOQUE } from "@/components/entrenamiento/colores-bloque"
 import { TarjetaJuego } from "@/components/entrenamiento/tarjeta-juego"
 import { ItemCascada, ListaCascada } from "@/components/motion/lista-cascada"
@@ -17,32 +18,43 @@ const CUADRICULA = "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
  * - Niño: todos en una sola cuadrícula, sin nombres de bloque (hablarle de
  *   "discriminación auditiva" lo confunde) y sin los de solo consulta.
  * - Profesional: agrupados por bloque, con el nombre en el título de cada
- *   sección; incluye los de solo consulta.
+ *   sección; incluye los de solo consulta (salvo `incluirSoloConsulta`
+ *   false: el armado de tareas, S15a, que además dibuja cada juego con su
+ *   propia tarjeta con `renderJuego`).
  */
 export function CatalogoJuegos({
   nivel,
   modo,
   grados,
   hrefGrado,
+  incluirSoloConsulta = modo === "profesional",
+  renderJuego,
 }: {
   nivel: Nivel
   modo: "nino" | "profesional"
   grados: GradosHabilitados
   hrefGrado: (juego: string, grado: Grado) => string
+  incluirSoloConsulta?: boolean
+  /** Otra tarjeta para cada juego (por defecto, TarjetaJuego). */
+  renderJuego?: (juego: FichaJuego) => ReactNode
 }) {
-  const grupos = juegosPorBloque(nivel, { incluirSoloConsulta: modo === "profesional" })
+  const grupos = juegosPorBloque(nivel, { incluirSoloConsulta })
 
   const cuadricula = (juegos: FichaJuego[], etiqueta?: string) => (
     <ListaCascada as="ul" enVista aria-label={etiqueta} className={CUADRICULA}>
       {juegos.map((j) => (
         <ItemCascada as="li" key={j.codigo} className="h-full">
-          <TarjetaJuego
-            juego={j}
-            nivel={nivel}
-            modo={modo}
-            habilitado={gradoDe(grados, j.codigo)}
-            hrefGrado={(g) => hrefGrado(j.codigo, g)}
-          />
+          {renderJuego ? (
+            renderJuego(j)
+          ) : (
+            <TarjetaJuego
+              juego={j}
+              nivel={nivel}
+              modo={modo}
+              habilitado={gradoDe(grados, j.codigo)}
+              hrefGrado={(g) => hrefGrado(j.codigo, g)}
+            />
+          )}
         </ItemCascada>
       ))}
     </ListaCascada>

@@ -9,7 +9,8 @@ Cada migración que toca permisos trae acá sus escenarios de acceso indebido (m
 | `0005_s8_contrasena_tutor.sql` | Escenarios de la 0005 (S8): funciones del tutor, sesión del niño, historial compartido, compromiso y eliminación de la cuenta. |
 | `0006_denominacion_rapida.sql` | Escenarios de la 0006 (S9): `guardar_test` con denominación rápida (tiempo, errores y detalle), accesos indebidos y constraints de la tabla. |
 | `0007_perfil_sin_resultados.sql` | Escenarios de la 0007 (S10): el niño ya no lee `test` ni `test_bloque_resultado`; el profesional con vínculo activo sí, según el historial compartido. |
-| `0008_entrenamiento.sql` | Escenarios de la 0008 (S12): desbloqueo del 80 %, quién registra cada origen (consulta, tarea, práctica), juegos de solo consulta y de otro nivel, visibilidad de partidas y tareas, letra del entrenamiento y borrado en cascada (55 escenarios). |
+| `0008_entrenamiento.sql` | Escenarios de la 0008 (S12): desbloqueo del 80 %, quién registra cada origen (consulta, tarea, práctica), juegos de solo consulta y de otro nivel, visibilidad de partidas y tareas, letra del entrenamiento y borrado en cascada (55 escenarios). Desde la 0009, sus llamadas a `crear_tarea` usan la firma nueva (hoy, hoy + 7, mayúscula, sin entregas fuera de término). |
+| `0009_tareas.sql` | Escenarios de la 0009 (S15a): `hoy_ar()`, `crear_tarea` con fechas, letra y entregas fuera de término; qué tareas ve el niño (tabla y `tareas_del_nino`); partidas antes de empezar, vencidas y fuera de término; cancelar; `autores_de_tareas` (75 escenarios: 24 de acceso indebido). Desde S15b, 8 escenarios válidos de misiones (las partidas con `p_mision` no desbloquean y la misión propia se marca hecha con el tercer desafío): 83 en total. |
 | `0010_informe_tutor.sql` | Escenarios de la 0010 (S17b): `informe_tutor` e `informe_tutor_acceso` sin permisos fuera de `service_role` (PA-03d y PA-04), `informe_tutor_abrir` con el mismo error para otra cuenta, vencido, inexistente o sin usuario, registro de cada acceso, límite de 3 pedidos por día y por niño, constraints y borrado en cascada (40 escenarios: 13 de acceso indebido). |
 
 Los archivos de escenarios corren después de **todas** las migraciones, así que reflejan la regla vigente: por ejemplo, desde la 0007 el escenario 4.6 de la 0005 espera que el niño no vea sus evaluaciones.
@@ -49,6 +50,8 @@ set PSQL="%PGBIN%\psql.exe" -p 55432 -U postgres -d lecxico_pruebas -q -v ON_ERR
 %PSQL% -f supabase\migrations\0006_s9_denominacion_rapida.sql
 %PSQL% -f supabase\migrations\0007_s10_perfil_sin_resultados.sql
 %PSQL% -f supabase\migrations\0008_s12_entrenamiento.sql
+%PSQL% -f supabase\migrations\0009_s15_tareas.sql
+%PSQL% -f supabase\migrations\0009_s15_tareas.sql
 %PSQL% -f supabase\migrations\0010_s17_informe_tutor.sql
 %PSQL% -f supabase\migrations\0010_s17_informe_tutor.sql
 %PSQL% -f supabase\tests\0001_0004_base_y_vinculacion.sql
@@ -56,10 +59,11 @@ set PSQL="%PGBIN%\psql.exe" -p 55432 -U postgres -d lecxico_pruebas -q -v ON_ERR
 %PSQL% -f supabase\tests\0006_denominacion_rapida.sql
 %PSQL% -f supabase\tests\0007_perfil_sin_resultados.sql
 %PSQL% -f supabase\tests\0008_entrenamiento.sql
+%PSQL% -f supabase\tests\0009_tareas.sql
 %PSQL% -f supabase\tests\0010_informe_tutor.sql
 ```
 
-Cuando la 0009 (S15) esté en la rama, se aplica entre la 0008 y la 0010, y sus escenarios corren antes que los de la 0010. La 0010 no depende de ella.
+La 0009 (S15) se aplica entre la 0008 y la 0010, y sus escenarios corren antes que los de la 0010. La 0010 no depende de ella.
 
 Los `NOTICE: ... does not exist, skipping` de las migraciones son normales (vienen de los `drop ... if exists`).
 
