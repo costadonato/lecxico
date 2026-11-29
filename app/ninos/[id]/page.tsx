@@ -24,7 +24,7 @@ import { SeccionTareasNino } from "@/components/tareas/seccion-tareas-nino"
 import { HistorialEvaluaciones } from "@/components/test/historial-evaluaciones"
 import { usePerfilPagina } from "@/lib/auth/use-perfil-pagina"
 import { calcularEdad, formatearFecha, textoEdad } from "@/lib/fechas"
-import { ORIGEN_CORTO, TONO_ORIGEN, nombreJuego } from "@/lib/entrenamiento/presentacion"
+import { TONO_ORIGEN, nombreJuego, textoOrigen } from "@/lib/entrenamiento/presentacion"
 import { estiloNivel } from "@/lib/niveles"
 import { cargarDetalleNino, type DetalleNino } from "@/lib/ninos/detalle"
 import { ETAPAS_ESCOLARES, NIVEL_LABEL, nivelParaEtapa, rutaDelTest } from "@/lib/test/bloques"
@@ -308,7 +308,8 @@ function HistorialEntrenamientos({ datos }: { datos: DetalleNino }) {
                     </TableCell>
                     <TableCell data-label="Grado" className="tabular-nums">{p.grado}</TableCell>
                     <TableCell data-label="Origen">
-                      <Badge variant={TONO_ORIGEN[p.origen]}>{ORIGEN_CORTO[p.origen]}</Badge>
+                      {/* S15b: las partidas de una misión de Lex y Lumo dicen "Práctica · Misión" o "Tarea · Misión". */}
+                      <Badge variant={TONO_ORIGEN[p.origen]}>{textoOrigen(p.origen, p.mision)}</Badge>
                     </TableCell>
                     <TableCell data-label="Resultado" className="text-right tabular-nums">
                       <span className="font-semibold">

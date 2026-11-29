@@ -79,6 +79,12 @@ export interface PartidaParaGuardar {
   /** Solo los juegos que miden tiempo y errores (Nombrá rápido y ¡Rápido, tocalo!, S13b). Van juntos. */
   tiempoMs?: number | null
   errores?: number | null
+  /**
+   * Misión de Lex y Lumo (S15b): agrupa las partidas de una misión, que no
+   * desbloquean grados. En una genérica, un uuid nuevo cada vez que se
+   * empieza; en una propia, el id de la tarea. No va en consulta.
+   */
+  misionId?: string | null
 }
 
 export interface PartidaGuardada {
@@ -102,6 +108,7 @@ export async function guardarPartida(supabase: SupabaseClient, p: PartidaParaGua
     p_errores: p.errores ?? null,
     p_detalle: p.detalle,
     p_tarea: p.origen === "tarea" ? (p.tareaId ?? null) : null,
+    p_mision: p.origen === "consulta" ? null : (p.misionId ?? null),
   })
   if (error || !data) fallar(error, "No se pudo guardar la partida. Probá de nuevo.")
   const r = data as { partida: string; porcentaje: number; grado_habilitado: number }

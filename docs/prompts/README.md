@@ -21,6 +21,7 @@ Sirve para dos cosas: que cualquiera de los dos pueda retomar un slice sabiendo 
 | `s14a-juegos-principales.md` | S14a Juegos principales | Donato |
 | `s14b-juegos-complementarios.md` | S14b Juegos complementarios | Donato |
 | `s15a-tareas.md` | S15a Tareas para el hogar (tareas comunes; migración 0009) | Camila |
+| `s15b-misiones.md` | S15b Misiones de Lex y Lumo (sin migración) | Camila |
 | `estilo-profesional.md` | Estilo del profesional (PR #20) | Donato |
 | `ajustes-recorrido-entrenamiento.md` | Ajustes del recorrido (PR #22) | Donato |
 | `docs-proceso-scrum.md` | Documentación del proceso Scrum (sin slice) | Camila |

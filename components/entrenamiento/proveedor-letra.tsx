@@ -29,11 +29,14 @@ export function ProveedorLetra({
   ninoId,
   inicial,
   fija,
+  alCambiar,
   children,
 }: {
   ninoId: string
   inicial: LetraEntrenamiento
   fija?: LetraEntrenamiento | null
+  /** Avisa cada cambio (la misión, S15b, lo usa para seguir con la misma letra en el próximo desafío). */
+  alCambiar?: (letra: LetraEntrenamiento) => void
   children: React.ReactNode
 }) {
   const [elegida, setLetra] = useState<LetraEntrenamiento>(inicial)
@@ -45,6 +48,7 @@ export function ProveedorLetra({
     (nueva: LetraEntrenamiento) => {
       if (fija) return
       setLetra(nueva)
+      alCambiar?.(nueva)
       setError(null)
       const turno = ++ultimo.current
       cambiarLetraEntrenamiento(createClient(), ninoId, nueva).catch((e: Error) => {
@@ -52,7 +56,7 @@ export function ProveedorLetra({
         if (turno === ultimo.current) setError(e.message)
       })
     },
-    [ninoId, fija],
+    [ninoId, fija, alCambiar],
   )
 
   const valor = useMemo(() => ({ letra, cambiar, error }), [letra, cambiar, error])

@@ -102,6 +102,10 @@ language sql stable as $$
   where i ->> 'juego' = p_juego;
 $$;
 
+-- Grado habilitado en casa de un juego (con la sesión actual).
+create function pruebas.habilitado_ar(p_nino uuid, p_juego text) returns int
+language sql as $$ select grado from public.grados_habilitados(p_nino) where juego = p_juego; $$;
+
 -- Inserta una tarea con fechas relativas a hoy (como superusuario).
 create function pruebas.tarea(p_alias text, p_nino text, p_autor text, p_desde int, p_limite int,
                               p_acepta boolean, p_items jsonb) returns uuid
@@ -436,6 +440,40 @@ select pruebas.sesion('authenticated', pruebas.id('N2'));
 select pruebas.ok('PA-02 8.5 N2 no recibe los autores de las tareas de N1',
   not exists (select 1 from public.autores_de_tareas(pruebas.id('N1'))));
 select pruebas.sesion('postgres');
+
+
+-- =====================================================================
+-- 9. Misiones de Lex y Lumo (S15b, sin migración)
+-- =====================================================================
+-- Misión propia: una tarea con es_mision cuyas partidas llevan
+-- p_mision = id de la tarea. Misión genérica: práctica con un uuid nuevo.
+-- Ninguna desbloquea, aunque tenga 80 % o más.
+select pruebas.sesion('authenticated', pruebas.id('A'));
+select pruebas.guardar_id('TM', public.crear_tarea(pruebas.id('N2'),
+  '[{"juego":"rompe","grado":1},{"juego":"lee","grado":2},{"juego":"eco","grado":1}]',
+  public.hoy_ar(), public.hoy_ar() + 7, 'mayuscula', false, null, true));
+select pruebas.ok('VÁLIDO 9.1 A arma una misión de 3 juegos distintos',
+  (select es_mision from public.entrenamiento_tarea where id = pruebas.id('TM')));
+select pruebas.sesion('authenticated', pruebas.id('N2'));
+select pruebas.ok('VÁLIDO 9.2 tareas_del_nino la trae como misión',
+  (pruebas.tarea_del_nino(pruebas.id('TM')) ->> 'es_mision')::boolean);
+select public.guardar_partida(pruebas.id('N2'), 'rompe', 1, 'tarea', 8, 8, p_tarea => pruebas.id('TM'), p_mision => pruebas.id('TM'));
+select public.guardar_partida(pruebas.id('N2'), 'lee', 2, 'tarea', 6, 6, p_tarea => pruebas.id('TM'), p_mision => pruebas.id('TM'));
+select pruebas.ok('VÁLIDO 9.3 con 2 de 3 desafíos sigue pendiente y marca los jugados',
+  pruebas.jugado(pruebas.id('TM'), 'rompe') and pruebas.jugado(pruebas.id('TM'), 'lee')
+  and not pruebas.jugado(pruebas.id('TM'), 'eco'));
+select public.guardar_partida(pruebas.id('N2'), 'eco', 1, 'tarea', 8, 8, p_tarea => pruebas.id('TM'), p_mision => pruebas.id('TM'));
+select pruebas.ok('VÁLIDO 9.4 el tercer desafío la marca hecha',
+  pruebas.tarea_del_nino(pruebas.id('TM')) is null);
+select pruebas.ok('VÁLIDO 9.5 las partidas de la misión propia (100 %) no desbloquean',
+  (select bool_and(grado = 1) from public.grados_habilitados(pruebas.id('N2')) where juego in ('rompe', 'lee', 'eco')));
+select pruebas.ok('VÁLIDO 9.6 una práctica de misión genérica con 100 % en un grado habilitado se guarda',
+  (public.guardar_partida(pruebas.id('N2'), 'detective', 1, 'practica', 8, 8, p_mision => gen_random_uuid())) ? 'partida');
+select pruebas.ok('VÁLIDO 9.7 y no desbloquea el grado 2', pruebas.habilitado_ar(pruebas.id('N2'), 'detective') = 1);
+select pruebas.sesion('postgres');
+select pruebas.ok('VÁLIDO 9.8 las partidas de la misión propia quedan agrupadas por el id de la tarea y con A como autor',
+  (select count(*) = 3 and bool_and(mision = pruebas.id('TM') and profesional_id = pruebas.id('A'))
+   from public.entrenamiento_partida where tarea_id = pruebas.id('TM')));
 
 
 -- ---------------------------------------------------------------------

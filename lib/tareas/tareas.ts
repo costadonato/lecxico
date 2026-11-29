@@ -19,6 +19,11 @@ export type LetraTarea = "mayuscula" | "minuscula"
 
 /** Hasta cuántos juegos lleva una tarea (crear_tarea lo controla en la base). */
 export const MAX_JUEGOS_TAREA = 10
+/** Una misión de Lex y Lumo lleva exactamente 3 juegos distintos (S15b; crear_tarea lo controla). */
+export const JUEGOS_MISION = 3
+
+/** "juegos": juegos sueltos (S15a); "mision": misión de Lex y Lumo (S15b). */
+export type TipoTarea = "juegos" | "mision"
 /** Hasta cuántos días después de "Desde" puede estar la fecha límite. */
 export const MAX_DIAS_TAREA = 90
 /** La fecha límite por defecto: 7 días después de "Desde". */
@@ -344,18 +349,60 @@ export function esJuegoAsignable(codigo: string | null | undefined, nivel: Nivel
   return !!codigo && esCodigoJuego(codigo) && !JUEGOS[codigo].soloConsulta && !!JUEGOS[codigo].niveles[nivel]
 }
 
-/** true si todavía entra otro juego (hasta 10). */
-export function puedeAgregar(seleccion: readonly JuegoElegido[]): boolean {
-  return seleccion.length < MAX_JUEGOS_TAREA
+/** Cuántos juegos entran: 10 en una tarea de juegos sueltos, 3 en una misión. */
+export function topeJuegos(tipo: TipoTarea): number {
+  return tipo === "mision" ? JUEGOS_MISION : MAX_JUEGOS_TAREA
+}
+
+/** Aviso al llegar al tope. */
+export function avisoTope(tipo: TipoTarea): string {
+  return tipo === "mision" ? "Una misión lleva 3 juegos distintos." : "Una tarea lleva hasta 10 juegos."
+}
+
+/** true si todavía entra otro juego (hasta 10, o hasta 3 en una misión). */
+export function puedeAgregar(seleccion: readonly JuegoElegido[], tipo: TipoTarea = "juegos"): boolean {
+  return seleccion.length < topeJuegos(tipo)
+}
+
+/** Se puede seguir: al menos 1 juego, o exactamente 3 en una misión. */
+export function seleccionCompleta(seleccion: readonly JuegoElegido[], tipo: TipoTarea): boolean {
+  return tipo === "mision" ? seleccion.length === JUEGOS_MISION : seleccion.length > 0
+}
+
+/**
+ * Al cambiar el tipo de tarea: a misión se conservan los 3 primeros
+ * elegidos (`recortada` dice si sobraban); a juegos sueltos no cambia nada.
+ */
+export function ajustarATipo(
+  seleccion: readonly JuegoElegido[],
+  tipo: TipoTarea,
+): { seleccion: JuegoElegido[]; recortada: boolean } {
+  const tope = topeJuegos(tipo)
+  return { seleccion: seleccion.slice(0, tope), recortada: seleccion.length > tope }
+}
+
+/** Sube (-1) o baja (+1) un juego en el orden (el orden de los desafíos de una misión). */
+export function moverJuego(seleccion: readonly JuegoElegido[], juego: CodigoJuego, paso: -1 | 1): JuegoElegido[] {
+  const i = seleccion.findIndex((s) => s.juego === juego)
+  const j = i + paso
+  if (i < 0 || j < 0 || j >= seleccion.length) return [...seleccion]
+  const copia = [...seleccion]
+  ;[copia[i], copia[j]] = [copia[j], copia[i]]
+  return copia
 }
 
 /**
  * Elegir o quitar un juego. Al elegirlo va al final con `grado` (el
  * habilitado en casa); si ya estaba, se quita. Con 10 elegidos no agrega.
  */
-export function alternarJuego(seleccion: readonly JuegoElegido[], juego: CodigoJuego, grado: Grado): JuegoElegido[] {
+export function alternarJuego(
+  seleccion: readonly JuegoElegido[],
+  juego: CodigoJuego,
+  grado: Grado,
+  tipo: TipoTarea = "juegos",
+): JuegoElegido[] {
   if (seleccion.some((s) => s.juego === juego)) return seleccion.filter((s) => s.juego !== juego)
-  if (!puedeAgregar(seleccion)) return [...seleccion]
+  if (!puedeAgregar(seleccion, tipo)) return [...seleccion]
   return [...seleccion, { juego, grado }]
 }
 

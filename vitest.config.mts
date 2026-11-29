@@ -45,6 +45,7 @@ export default defineConfig({
         "lib/entrenamiento/memopalabras.ts",
         "lib/entrenamiento/ojo-lince.ts",
         "lib/entrenamiento/lluvia.ts",
+        "lib/entrenamiento/misiones.ts",
         "lib/personajes.ts",
         "lib/inicio/actividad.ts",
         "lib/seguimiento/evaluaciones.ts",

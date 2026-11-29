@@ -15,7 +15,7 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 
 ## Módulos medidos
 
-36 módulos.
+37 módulos.
 
 | Área | Módulo | Qué tiene |
 | --- | --- | --- |
@@ -47,6 +47,7 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 | Entrenamiento | `lib/entrenamiento/memopalabras.ts` | Memopalabras: conjuntos de una partida |
 | Entrenamiento | `lib/entrenamiento/ojo-lince.ts` | Ojo de lince: cuadrículas de una partida |
 | Entrenamiento | `lib/entrenamiento/lluvia.ts` | Lluvia: plan, reloj y puntaje |
+| Entrenamiento | `lib/entrenamiento/misiones.ts` | Misiones de Lex y Lumo (S15b): catálogo de misiones genéricas y marcos, validación del catálogo, marco determinista de una misión propia, desafíos, desafío jugable y el recorrido de la misión (`reducirMision`) |
 | Seguimiento | `lib/seguimiento/evaluaciones.ts` | Evolución por bloque para los gráficos |
 | Seguimiento | `lib/seguimiento/entrenamiento.ts` | Partidas por semana y por origen, resumen por juego |
 | Seguimiento | `lib/seguimiento/datos.ts` | Lectura de los datos del seguimiento (recibe el cliente de Supabase) |
@@ -66,15 +67,15 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 
 ## Resultado de hoy
 
-`npm run coverage` del 28/11/2026, con S15a (`lib/tareas/tareas.ts` y las funciones nuevas de `lib/fechas.ts`, los dos al 100 % de líneas y ramas):
+`npm run coverage` del 29/11/2026, con S15b y su ajuste (el recorrido de la misión como reductor en `lib/entrenamiento/misiones.ts`, al 100 % de líneas y ramas):
 
 | Medida | Resultado |
 | --- | --- |
-| Líneas | 99,9 % (1107/1108) |
-| Ramas | 98,67 % (893/905) |
-| Sentencias | 99,64 % (1407/1412) |
-| Funciones | 100 % (442/442) |
-| Archivos de prueba | 35 |
-| Pruebas | 664 |
+| Líneas | 99,91 % (1156/1157) |
+| Ramas | 98,74 % (947/959) |
+| Sentencias | 99,66 % (1480/1485) |
+| Funciones | 100 % (474/474) |
+| Archivos de prueba | 36 |
+| Pruebas | 693 |
 
-Resultado anterior (27/11/2026, después de corregir `rutaSegura` y `lib/fechas.ts`): líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.
+Resultados anteriores: 28/11/2026 (S15a), líneas 99,9 % (1107/1108), ramas 98,67 % (893/905), 35 archivos y 664 pruebas; 27/11/2026, líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.

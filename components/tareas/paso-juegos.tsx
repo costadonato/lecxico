@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Check, ChevronUp, Home, X } from "lucide-react"
+import { ArrowDown, ArrowUp, Check, ChevronUp, Home, X } from "lucide-react"
 import { CatalogoJuegos } from "@/components/entrenamiento/catalogo-juegos"
 import { COLOR_BLOQUE } from "@/components/entrenamiento/colores-bloque"
 import { Emoji } from "@/components/entrenamiento/dibujo"
@@ -14,12 +14,11 @@ import { JUEGOS, type FichaJuego, type Grado, type Nivel } from "@/lib/entrenami
 import { gradoDe, type GradosHabilitados } from "@/lib/entrenamiento/partidas"
 import { juegosPorFranja } from "@/lib/entrenamiento/presentacion"
 import type { RecomendacionNino } from "@/lib/ninos/detalle"
-import { MAX_JUEGOS_TAREA, puedeAgregar, type JuegoElegido } from "@/lib/tareas/tareas"
+import { avisoTope, puedeAgregar, topeJuegos, type JuegoElegido, type TipoTarea } from "@/lib/tareas/tareas"
 import { BLOQUE_NOMBRES } from "@/lib/test/bloques"
 import { cn } from "@/lib/utils"
 
 const GRADOS: Grado[] = [1, 2, 3]
-export const AVISO_TOPE = "Una tarea lleva hasta 10 juegos."
 
 /**
  * Juegos del nivel del niño que se pueden asignar (sin los de solo
@@ -31,6 +30,7 @@ export function PasoJuegos({
   grados,
   recomendacion,
   seleccion,
+  tipo,
   onAlternar,
   onGrado,
 }: {
@@ -38,6 +38,8 @@ export function PasoJuegos({
   grados: GradosHabilitados
   recomendacion: RecomendacionNino
   seleccion: JuegoElegido[]
+  /** Juegos sueltos (hasta 10) o misión de Lex y Lumo (exactamente 3, S15b). */
+  tipo: TipoTarea
   onAlternar: (juego: FichaJuego) => void
   onGrado: (juego: FichaJuego, grado: Grado) => void
 }) {
@@ -45,7 +47,7 @@ export function PasoJuegos({
   const [anuncio, setAnuncio] = useState("")
   const motivo = motivoSinRecomendacion(recomendacion)
   const porFranja = prendida && recomendacion.estado === "disponible" ? recomendacion : null
-  const lleno = !puedeAgregar(seleccion)
+  const lleno = !puedeAgregar(seleccion, tipo)
 
   const cambiar = (valor: boolean) => {
     setPrendida(valor)
@@ -95,7 +97,7 @@ export function PasoJuegos({
       <p className="sr-only" aria-live="polite">
         {anuncio}
       </p>
-      {lleno && <MensajeAlerta tipo="info" texto={AVISO_TOPE} />}
+      {lleno && <MensajeAlerta tipo="info" texto={avisoTope(tipo)} />}
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -226,32 +228,67 @@ function TarjetaJuegoElegible({
   )
 }
 
-/** Lista de lo elegido, en orden, con su grado y "Quitar". */
-function ListaElegidos({ seleccion, onQuitar }: { seleccion: JuegoElegido[]; onQuitar: (j: JuegoElegido) => void }) {
+/**
+ * Lista de lo elegido, en orden, con su grado y "Quitar". En una misión
+ * (S15b) cada uno es "Desafío N" y se reordena con "Subir" y "Bajar".
+ */
+function ListaElegidos({
+  seleccion,
+  tipo,
+  onQuitar,
+  onMover,
+}: {
+  seleccion: JuegoElegido[]
+  tipo: TipoTarea
+  onQuitar: (j: JuegoElegido) => void
+  onMover: (j: JuegoElegido, paso: -1 | 1) => void
+}) {
   if (seleccion.length === 0) {
     return <p className="text-sm text-muted-foreground">Todavía no elegiste juegos.</p>
   }
+  const mision = tipo === "mision"
+  const boton =
+    "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-foreground hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-40 disabled:hover:bg-transparent"
   return (
     <ol className="space-y-2">
       {seleccion.map((s, i) => {
         const ficha = JUEGOS[s.juego]
         return (
-          <li key={s.juego} className="flex items-center gap-2 rounded-2xl bg-muted/60 p-2">
-            <span className="w-5 shrink-0 text-center text-sm font-bold text-muted-foreground">{i + 1}</span>
-            <Emoji char={ficha.icono} className="size-7 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{ficha.nombre}</span>
-              <span className="text-xs text-muted-foreground">Grado {s.grado}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => onQuitar(s)}
-              aria-label={`Quitar ${ficha.nombre}`}
-              className="flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-foreground hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
-            >
-              <X className="size-4" aria-hidden="true" />
-              Quitar
-            </button>
+          <li key={s.juego} className={cn("rounded-2xl bg-muted/60 p-2", mision ? "space-y-1" : "flex items-center gap-2")}>
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span className={cn("shrink-0 text-center text-sm font-bold text-muted-foreground", mision ? "w-auto" : "w-5")}>
+                {mision ? `Desafío ${i + 1}` : i + 1}
+              </span>
+              <Emoji char={ficha.icono} className="size-7 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{ficha.nombre}</span>
+                <span className="text-xs text-muted-foreground">Grado {s.grado}</span>
+              </span>
+            </div>
+            <div className={cn("flex shrink-0 items-center", mision && "justify-end")}>
+              {mision && (
+                <>
+                  <button type="button" onClick={() => onMover(s, -1)} disabled={i === 0} aria-label={`Subir ${ficha.nombre}`} className={boton}>
+                    <ArrowUp className="size-4" aria-hidden="true" />
+                    Subir
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onMover(s, 1)}
+                    disabled={i === seleccion.length - 1}
+                    aria-label={`Bajar ${ficha.nombre}`}
+                    className={boton}
+                  >
+                    <ArrowDown className="size-4" aria-hidden="true" />
+                    Bajar
+                  </button>
+                </>
+              )}
+              <button type="button" onClick={() => onQuitar(s)} aria-label={`Quitar ${ficha.nombre}`} className={cn(boton, "px-3")}>
+                <X className="size-4" aria-hidden="true" />
+                Quitar
+              </button>
+            </div>
           </li>
         )
       })}
@@ -261,12 +298,24 @@ function ListaElegidos({ seleccion, onQuitar }: { seleccion: JuegoElegido[]; onQ
 
 /**
  * Panel "Tu tarea": a la derecha y fijo en escritorio; en celular, una
- * barra abajo que se despliega.
+ * barra abajo que se despliega. Dice "N de 10" (o "N de 3" en una misión).
  */
-export function PanelTarea({ seleccion, onQuitar }: { seleccion: JuegoElegido[]; onQuitar: (j: JuegoElegido) => void }) {
+export function PanelTarea({
+  seleccion,
+  tipo,
+  onQuitar,
+  onMover,
+}: {
+  seleccion: JuegoElegido[]
+  tipo: TipoTarea
+  onQuitar: (j: JuegoElegido) => void
+  onMover: (j: JuegoElegido, paso: -1 | 1) => void
+}) {
   const [abierto, setAbierto] = useState(false)
-  const lleno = !puedeAgregar(seleccion)
-  const contador = `${seleccion.length} de ${MAX_JUEGOS_TAREA}`
+  const lleno = !puedeAgregar(seleccion, tipo)
+  const contador = `${seleccion.length} de ${topeJuegos(tipo)}`
+  const titulo = tipo === "mision" ? "Tu misión" : "Tu tarea"
+  const lista = <ListaElegidos seleccion={seleccion} tipo={tipo} onQuitar={onQuitar} onMover={onMover} />
 
   return (
     <>
@@ -275,7 +324,7 @@ export function PanelTarea({ seleccion, onQuitar }: { seleccion: JuegoElegido[];
         <div className="vidrio-fuerte sticky top-24 space-y-3 rounded-3xl p-4">
           <div className="flex items-baseline justify-between gap-2">
             <h3 id="titulo-tu-tarea" className="text-lg font-bold">
-              Tu tarea
+              {titulo}
             </h3>
             <span className="text-sm font-semibold text-muted-foreground" aria-live="polite">
               {contador}
@@ -283,10 +332,10 @@ export function PanelTarea({ seleccion, onQuitar }: { seleccion: JuegoElegido[];
           </div>
           {lleno && (
             <p id="aviso-tope-tarea" className="text-sm font-semibold text-foreground">
-              {AVISO_TOPE}
+              {avisoTope(tipo)}
             </p>
           )}
-          <ListaElegidos seleccion={seleccion} onQuitar={onQuitar} />
+          {lista}
         </div>
       </aside>
 
@@ -301,13 +350,13 @@ export function PanelTarea({ seleccion, onQuitar }: { seleccion: JuegoElegido[];
             className="flex min-h-14 w-full items-center justify-between gap-3 rounded-3xl px-5 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
           >
             <span className="font-bold">
-              Tu tarea <span className="font-semibold text-muted-foreground">· {contador}</span>
+              {titulo} <span className="font-semibold text-muted-foreground">· {contador}</span>
             </span>
             <ChevronUp className={cn("size-5 transition-transform motion-reduce:transition-none", !abierto && "rotate-180")} aria-hidden="true" />
           </button>
           <div id="lista-tu-tarea" hidden={!abierto} className="max-h-[50vh] space-y-2 overflow-y-auto px-4 pb-4">
-            {lleno && <p className="text-sm font-semibold">{AVISO_TOPE}</p>}
-            <ListaElegidos seleccion={seleccion} onQuitar={onQuitar} />
+            {lleno && <p className="text-sm font-semibold">{avisoTope(tipo)}</p>}
+            {lista}
           </div>
         </div>
       </div>

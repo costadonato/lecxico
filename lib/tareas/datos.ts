@@ -58,6 +58,7 @@ const MENSAJES_SERVIDOR = [
   "Falta indicar si la tarea acepta entregas fuera de término.",
   "El nombre puede tener hasta 80 caracteres.",
   "El grado tiene que ser 1, 2 o 3.",
+  "Una misión lleva 3 juegos distintos.",
   "No se puede cancelar una tarea vencida: queda en el historial.",
 ]
 
@@ -88,6 +89,8 @@ export async function crearTarea(
     letra: LetraTarea
     aceptaTardias: boolean
     nombre: string | null
+    /** Misión de Lex y Lumo (S15b): 3 juegos distintos, en el orden de los desafíos. */
+    esMision?: boolean
   },
 ): Promise<string> {
   const { data, error } = await supabase.rpc("crear_tarea", {
@@ -98,7 +101,7 @@ export async function crearTarea(
     p_letra: t.letra,
     p_acepta_tardias: t.aceptaTardias,
     p_nombre: t.nombre?.trim() || null,
-    p_es_mision: false,
+    p_es_mision: t.esMision === true,
   })
   if (error || !data) throw new Error(mensajeErrorTarea(error, "No se pudo asignar la tarea. Probá de nuevo."))
   return data as string

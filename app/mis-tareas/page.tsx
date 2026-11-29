@@ -14,6 +14,7 @@ import { usePerfilPagina } from "@/lib/auth/use-perfil-pagina"
 import { createClient } from "@/lib/supabase/client"
 import { JUEGOS, type Grado } from "@/lib/entrenamiento/juegos"
 import { rutaJugar } from "@/lib/entrenamiento/presentacion"
+import { tituloMisionPropia } from "@/lib/entrenamiento/misiones"
 import { tareasDelNino } from "@/lib/tareas/datos"
 import { textoAutorNino, textoFechaNino, type ItemTareaNino, type TareaDelNino } from "@/lib/tareas/tareas"
 import { cn } from "@/lib/utils"
@@ -97,11 +98,19 @@ function Contenido() {
 
 function TarjetaTareaNino({ tarea }: { tarea: TareaDelNino }) {
   const idTitulo = `tarea-${tarea.id}`
+  const mision = tarea.esMision
+  const empezada = tarea.items.some((i) => i.jugado)
   return (
-    <article aria-labelledby={idTitulo} className="rounded-[2rem] border-2 border-white bg-card p-5 shadow-media sm:p-6">
+    <article
+      aria-labelledby={idTitulo}
+      className={cn(
+        "rounded-[2rem] border-2 bg-card p-5 shadow-media sm:p-6",
+        mision ? "border-lavanda/60 ring-4 ring-lavanda-suave" : "border-white",
+      )}
+    >
       <div className="mb-4 space-y-1.5">
         <h2 id={idTitulo} className="text-2xl font-bold text-foreground">
-          {tarea.nombre ?? "Tarea"}
+          {mision ? tituloMisionPropia(tarea) : (tarea.nombre ?? "Tarea")}
         </h2>
         <p className="text-base text-muted-foreground">{textoAutorNino(tarea.profesional)}</p>
         <p
@@ -114,16 +123,27 @@ function TarjetaTareaNino({ tarea }: { tarea: TareaDelNino }) {
           {textoFechaNino(tarea)}
         </p>
       </div>
-      <ol className="space-y-3">
+      <ol className="space-y-3" aria-label={mision ? "Desafíos de la misión" : "Juegos de la tarea"}>
         {tarea.items.map((i) => (
-          <JuegoDeTarea key={i.orden} item={i} tareaId={tarea.id} />
+          <JuegoDeTarea key={i.orden} item={i} tareaId={tarea.id} desafio={mision ? i.orden : null} />
         ))}
       </ol>
+      {mision && (
+        // Una misión se juega entera, en orden: un solo botón (S15b).
+        <Link
+          href={`/mis-tareas/${encodeURIComponent(tarea.id)}/mision`}
+          className="mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50 sm:w-auto"
+        >
+          <Play className="size-5 fill-current" aria-hidden="true" />
+          {empezada ? "Seguir la misión" : "Empezar la misión"}
+        </Link>
+      )}
     </article>
   )
 }
 
-function JuegoDeTarea({ item, tareaId }: { item: ItemTareaNino; tareaId: string }) {
+/** Un juego de la tarea; en una misión (`desafio`), numerado y sin botón propio. */
+function JuegoDeTarea({ item, tareaId, desafio }: { item: ItemTareaNino; tareaId: string; desafio: number | null }) {
   const ficha = JUEGOS[item.juego]
   return (
     <li
@@ -132,6 +152,12 @@ function JuegoDeTarea({ item, tareaId }: { item: ItemTareaNino; tareaId: string 
         item.jugado ? "border-menta/50 bg-menta-suave/60" : "border-transparent bg-muted/60",
       )}
     >
+      {desafio !== null && (
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-lavanda-fuerte text-base font-bold text-white">
+          <span className="sr-only">Desafío </span>
+          {desafio}
+        </span>
+      )}
       <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white shadow-suave">
         <Emoji char={ficha.icono} className="size-12" />
       </span>
@@ -145,6 +171,7 @@ function JuegoDeTarea({ item, tareaId }: { item: ItemTareaNino; tareaId: string 
           ¡Hecho!
         </span>
       )}
+      {desafio === null && (
       <Link
         href={rutaJugar(item.juego, item.grado, tareaId)}
         aria-label={`${item.jugado ? "Jugar otra vez" : "Jugar"} ${ficha.nombre}, grado ${item.grado}`}
@@ -156,6 +183,7 @@ function JuegoDeTarea({ item, tareaId }: { item: ItemTareaNino; tareaId: string 
         {item.jugado ? <RotateCcw className="size-4" aria-hidden="true" /> : <Play className="size-4 fill-current" aria-hidden="true" />}
         {item.jugado ? "Jugar otra vez" : "Jugar"}
       </Link>
+      )}
     </li>
   )
 }

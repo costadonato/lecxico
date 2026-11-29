@@ -27,18 +27,22 @@ import { crearTarea } from "@/lib/tareas/datos"
 import {
   DIAS_TAREA_POR_DEFECTO,
   MAX_NOMBRE_TAREA,
+  ajustarATipo,
   alternarJuego,
   armarItems,
   cambiarGrado,
   esJuegoAsignable,
   fechasPorDefecto,
   fechasValidas,
+  moverJuego,
+  seleccionCompleta,
   rangoCalendario,
   textoLetra,
   textoPeriodo,
   validarFechasTarea,
   type JuegoElegido,
   type LetraTarea,
+  type TipoTarea,
 } from "@/lib/tareas/tareas"
 import { NIVEL_LABEL, nivelParaEtapa } from "@/lib/test/bloques"
 import { useSalidaDelTest, type TextosSalida } from "@/lib/test/use-salida-test"
@@ -103,6 +107,8 @@ export function AsistenteTarea({
   const [cargandoNino, setCargandoNino] = useState(Boolean(ninoInicial))
   const [errorNino, setErrorNino] = useState<string | null>(null)
   const [seleccion, setSeleccion] = useState<JuegoElegido[]>([])
+  const [tipo, setTipo] = useState<TipoTarea>("juegos")
+  const [avisoTipo, setAvisoTipo] = useState<string | null>(null)
   const [nombre, setNombre] = useState("")
   const [letra, setLetra] = useState<LetraTarea>("mayuscula")
   const [desde, setDesde] = useState<string | null>(fechasPorDefecto(hoy).desde)
@@ -196,6 +202,15 @@ export function AsistenteTarea({
   const nombreNino = nino ? `${nino.datos.perfil.nombre} ${nino.datos.perfil.apellido}` : ""
   const nivel = nino ? nivelParaEtapa(nino.datos.nino.etapa_escolar) : null
 
+  /** Juegos sueltos o misión: al pasar a misión con más de 3, quedan los 3 primeros y se avisa. */
+  const cambiarTipo = (nuevo: TipoTarea) => {
+    if (nuevo === tipo) return
+    const { seleccion: ajustada, recortada } = ajustarATipo(seleccion, nuevo)
+    setTipo(nuevo)
+    setSeleccion(ajustada)
+    setAvisoTipo(recortada ? "Una misión lleva 3 juegos: quedaron los 3 primeros que elegiste." : null)
+  }
+
   const cambiarDesde = (fecha: string) => {
     setDesde(fecha)
     // Mientras no la tocó, la fecha límite acompaña: 7 días después de "Desde".
@@ -206,6 +221,7 @@ export function AsistenteTarea({
     if (!nino || enviando || enviado.current) return
     setEnviando(true)
     setErrorEnvio(null)
+    const mision = tipo === "mision"
     try {
       await crearTarea(createClient(), {
         ninoId: nino.datos.perfil.id,
@@ -215,6 +231,7 @@ export function AsistenteTarea({
         letra,
         aceptaTardias,
         nombre: nombre.trim() || null,
+        esMision: mision,
       })
       enviado.current = true
       toast.success(`Le asignaste la tarea a ${nino.datos.perfil.nombre}.`)
@@ -225,7 +242,7 @@ export function AsistenteTarea({
     }
   }
 
-  const puedeSeguir = paso === 1 ? nino !== null && !cargandoNino : paso === 2 ? seleccion.length > 0 : paso === 3 ? fechasValidas(errores) && nombre.trim().length <= MAX_NOMBRE_TAREA : true
+  const puedeSeguir = paso === 1 ? nino !== null && !cargandoNino : paso === 2 ? seleccionCompleta(seleccion, tipo) : paso === 3 ? fechasValidas(errores) && nombre.trim().length <= MAX_NOMBRE_TAREA : true
 
   const contenido = () => {
     if (cargandoNino && ninoInicial && !nino) return <Cargando texto="Cargando los datos del niño…" />
@@ -254,15 +271,24 @@ export function AsistenteTarea({
     if (paso === 2) {
       return (
         <div className="grid gap-6 pb-24 lg:grid-cols-[1fr_19rem] lg:items-start lg:pb-0">
-          <PasoJuegos
-            nivel={nivel}
-            grados={nino.grados}
-            recomendacion={nino.recomendacion}
+          <div className="min-w-0 space-y-6">
+            <SelectorTipo tipo={tipo} onCambiar={cambiarTipo} aviso={avisoTipo} />
+            <PasoJuegos
+              nivel={nivel}
+              grados={nino.grados}
+              recomendacion={nino.recomendacion}
+              seleccion={seleccion}
+              tipo={tipo}
+              onAlternar={(j: FichaJuego) => setSeleccion((s) => alternarJuego(s, j.codigo, gradoDe(nino.grados, j.codigo), tipo))}
+              onGrado={(j: FichaJuego, g: Grado) => setSeleccion((s) => cambiarGrado(s, j.codigo, g))}
+            />
+          </div>
+          <PanelTarea
             seleccion={seleccion}
-            onAlternar={(j: FichaJuego) => setSeleccion((s) => alternarJuego(s, j.codigo, gradoDe(nino.grados, j.codigo)))}
-            onGrado={(j: FichaJuego, g: Grado) => setSeleccion((s) => cambiarGrado(s, j.codigo, g))}
+            tipo={tipo}
+            onQuitar={(j) => setSeleccion((s) => s.filter((x) => x.juego !== j.juego))}
+            onMover={(j, paso) => setSeleccion((s) => moverJuego(s, j.juego, paso))}
           />
-          <PanelTarea seleccion={seleccion} onQuitar={(j) => setSeleccion((s) => s.filter((x) => x.juego !== j.juego))} />
         </div>
       )
     }
@@ -278,7 +304,7 @@ export function AsistenteTarea({
               id="nombre-tarea"
               value={nombre}
               maxLength={MAX_NOMBRE_TAREA}
-              placeholder="Tarea para el hogar"
+              placeholder={tipo === "mision" ? "Misión de Lex y Lumo" : "Tarea para el hogar"}
               onChange={(e) => setNombre(e.target.value)}
               aria-describedby="contador-nombre"
               className="h-12 bg-white/90 text-base"
@@ -371,11 +397,17 @@ export function AsistenteTarea({
           <FilaResumen titulo="Niño" onCambiar={() => irA(1)}>
             {nombreNino} · Nivel {NIVEL_LABEL[nivel]}
           </FilaResumen>
-          <FilaResumen titulo="Juegos" onCambiar={() => irA(2)}>
+          {tipo === "mision" && (
+            <FilaResumen titulo="Tipo de tarea" onCambiar={() => irA(2)}>
+              Misión de Lex y Lumo
+              <span className="block text-sm font-normal text-muted-foreground">La historia se elige sola al asignarla.</span>
+            </FilaResumen>
+          )}
+          <FilaResumen titulo={tipo === "mision" ? "Desafíos" : "Juegos"} onCambiar={() => irA(2)}>
             <ol className="space-y-1.5">
               {seleccion.map((s, i) => (
                 <li key={s.juego} className="flex items-center gap-2">
-                  <span className="w-5 text-sm font-bold text-muted-foreground">{i + 1}</span>
+                  <span className="text-sm font-bold text-muted-foreground">{tipo === "mision" ? `Desafío ${i + 1}` : i + 1}</span>
                   <Emoji char={JUEGOS[s.juego as CodigoJuego].icono} className="size-6" />
                   <span>
                     {JUEGOS[s.juego].nombre} · Grado {s.grado}
@@ -385,7 +417,9 @@ export function AsistenteTarea({
             </ol>
           </FilaResumen>
           <FilaResumen titulo="Nombre" onCambiar={() => irA(3)}>
-            {nombre.trim() || <span className="text-muted-foreground">Tarea para el hogar</span>}
+            {nombre.trim() || (
+              <span className="text-muted-foreground">{tipo === "mision" ? "Misión de Lex y Lumo" : "Tarea para el hogar"}</span>
+            )}
           </FilaResumen>
           <FilaResumen titulo="Letra" onCambiar={() => irA(3)}>
             <span className="normal-case">{textoLetra(letra)}</span>
@@ -446,7 +480,7 @@ export function AsistenteTarea({
                   <ArrowRight className="ml-2 size-4" aria-hidden="true" />
                 </Button>
               ) : (
-                <Button size="lg" onClick={asignar} disabled={enviando || !fechasValidas(errores) || seleccion.length === 0}>
+                <Button size="lg" onClick={asignar} disabled={enviando || !fechasValidas(errores) || !seleccionCompleta(seleccion, tipo)}>
                   {enviando ? (
                     <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
                   ) : (
@@ -521,5 +555,40 @@ function FilaResumen({ titulo, onCambiar, children }: { titulo: string; onCambia
         Cambiar
       </Button>
     </div>
+  )
+}
+
+/** "Tipo de tarea": juegos sueltos (por defecto) o misión de Lex y Lumo (S15b). */
+function SelectorTipo({ tipo, onCambiar, aviso }: { tipo: TipoTarea; onCambiar: (t: TipoTarea) => void; aviso: string | null }) {
+  const opciones: { valor: TipoTarea; texto: string; ayuda: string }[] = [
+    { valor: "juegos", texto: "Juegos sueltos", ayuda: "De 1 a 10 juegos, en el orden que quiera." },
+    { valor: "mision", texto: "Misión de Lex y Lumo", ayuda: "3 juegos distintos, unidos por una historia." },
+  ]
+  return (
+    <fieldset className="vidrio-fuerte space-y-3 rounded-3xl p-4 sm:p-5">
+      <legend className="sr-only">Tipo de tarea</legend>
+      <p aria-hidden="true" className="text-base font-semibold">
+        Tipo de tarea
+      </p>
+      <RadioGroup value={tipo} onValueChange={(v) => onCambiar(v as TipoTarea)} className="grid gap-3 sm:grid-cols-2">
+        {opciones.map((o) => (
+          <Label
+            key={o.valor}
+            htmlFor={`tipo-${o.valor}`}
+            className={cn(
+              "flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 bg-white/90 p-3",
+              tipo === o.valor ? "border-lavanda-fuerte" : "border-border",
+            )}
+          >
+            <RadioGroupItem id={`tipo-${o.valor}`} value={o.valor} className="mt-1" />
+            <span className="space-y-0.5">
+              <span className="block text-base font-semibold">{o.texto}</span>
+              <span className="block text-sm font-normal text-muted-foreground">{o.ayuda}</span>
+            </span>
+          </Label>
+        ))}
+      </RadioGroup>
+      <div aria-live="polite">{aviso && <MensajeAlerta tipo="info" texto={aviso} />}</div>
+    </fieldset>
   )
 }

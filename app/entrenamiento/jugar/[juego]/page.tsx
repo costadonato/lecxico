@@ -56,6 +56,8 @@ function Jugar() {
         if (cancelado) return
         const habilitado = gradoDe(grados, juego as CodigoJuego)
         const tarea = tareaId ? tareas.find((t) => t.id === tareaId) : undefined
+        // Una misión (S15b) se juega entera desde su ruta: así sus partidas llevan la misión y no desbloquean.
+        if (tarea?.esMision) return router.replace(`/mis-tareas/${encodeURIComponent(tarea.id)}/mision`)
         const valida =
           jugadaValida({ juego, nivel, grado, modo: "nino", enTarea: Boolean(tareaId), habilitado }) &&
           (!tareaId || (tarea !== undefined && tareaIncluye(tarea, juego as CodigoJuego, grado!)))

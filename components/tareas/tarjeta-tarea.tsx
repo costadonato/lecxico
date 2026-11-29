@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react"
 import Link from "next/link"
-import { CalendarDays, ChevronDown, Clock, Type } from "lucide-react"
+import { BookOpen, CalendarDays, ChevronDown, Clock, Sparkles, Type } from "lucide-react"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,7 @@ import { BarraPorcentaje } from "@/components/motion/barra-porcentaje"
 import { ItemCascada, ListaCascada } from "@/components/motion/lista-cascada"
 import { createClient } from "@/lib/supabase/client"
 import { JUEGOS } from "@/lib/entrenamiento/juegos"
+import { marcoParaTarea } from "@/lib/entrenamiento/misiones"
 import { cancelarTarea, type TareaProfesional } from "@/lib/tareas/datos"
 import {
   ESTILO_ESTADO_TAREA,
@@ -82,7 +83,15 @@ export function TarjetaTarea({
           )}
           {!esPropia && <p className="text-sm text-muted-foreground">Asignada por {autor}</p>}
         </div>
-        <ChipEstadoTarea estado={estado} />
+        <div className="flex flex-wrap gap-1.5">
+          {tarea.es_mision && (
+            <Badge variant="lavanda" className="text-sm">
+              <Sparkles aria-hidden="true" />
+              Misión
+            </Badge>
+          )}
+          <ChipEstadoTarea estado={estado} />
+        </div>
       </div>
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
@@ -94,6 +103,12 @@ export function TarjetaTarea({
           <Type className="size-4 shrink-0" aria-hidden="true" />
           Letra: <span className="font-semibold normal-case text-foreground">{textoLetra(tarea.letra)}</span>
         </li>
+        {tarea.es_mision && (
+          <li className="flex items-center gap-1.5">
+            <BookOpen className="size-4 shrink-0" aria-hidden="true" />
+            Historia: <span className="font-semibold text-foreground">{marcoParaTarea(tarea.id).titulo}</span>
+          </li>
+        )}
         {tarea.acepta_tardias && (
           <li className="flex items-center gap-1.5">
             <Clock className="size-4 shrink-0" aria-hidden="true" />
@@ -118,7 +133,7 @@ export function TarjetaTarea({
           <ChevronDown className={cn("size-4 transition-transform motion-reduce:transition-none", abierta && "rotate-180")} aria-hidden="true" />
           {abierta ? "Ocultar juegos" : "Ver juegos"}
         </button>
-        <ul id={idJuegos} aria-label="Juegos de la tarea" className={cn("space-y-2 max-md:mt-2", !abierta && "max-md:hidden")}>
+        <ol id={idJuegos} aria-label={tarea.es_mision ? "Desafíos de la misión" : "Juegos de la tarea"} className={cn("space-y-2 max-md:mt-2", !abierta && "max-md:hidden")}>
           {avance.items.map((i) => {
             const ficha = JUEGOS[i.juego]
             return (
@@ -127,6 +142,7 @@ export function TarjetaTarea({
                   <Emoji char={ficha.icono} className="size-7" />
                 </span>
                 <span className="min-w-0 flex-1">
+                  {tarea.es_mision && <span className="block text-xs font-semibold text-lavanda-fuerte">Desafío {i.orden}</span>}
                   <span className="block font-semibold leading-tight">{ficha.nombre}</span>
                   <span className="text-sm text-muted-foreground">Grado {i.grado}</span>
                 </span>
@@ -143,7 +159,7 @@ export function TarjetaTarea({
               </li>
             )
           })}
-        </ul>
+        </ol>
       </div>
 
       {esPropia && sePuedeCancelar(estado) && (

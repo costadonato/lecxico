@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 import {
   ESTILO_ESTADO_TAREA,
+  JUEGOS_MISION,
+  ajustarATipo,
+  avisoTope,
+  moverJuego,
+  seleccionCompleta,
+  topeJuegos,
   FILTROS_ESTADO,
   FILTROS_POR_DEFECTO,
   MAX_JUEGOS_TAREA,
@@ -395,5 +401,49 @@ describe("tareas del niño", () => {
     expect(etiquetaTarjetaTareas(0)).toBe("Mis tareas")
     expect(etiquetaTarjetaTareas(1)).toBe("Mis tareas, 1 pendiente")
     expect(etiquetaTarjetaTareas(2)).toBe("Mis tareas, 2 pendientes")
+  })
+})
+
+describe("misiones propias (S15b)", () => {
+  const tres: JuegoElegido[] = [
+    { juego: "rima", grado: 1 },
+    { juego: "palmas", grado: 2 },
+    { juego: "detective", grado: 3 },
+  ]
+
+  it("tope y aviso según el tipo", () => {
+    expect(topeJuegos("mision")).toBe(JUEGOS_MISION)
+    expect(topeJuegos("juegos")).toBe(MAX_JUEGOS_TAREA)
+    expect(avisoTope("mision")).toBe("Una misión lleva 3 juegos distintos.")
+    expect(avisoTope("juegos")).toBe("Una tarea lleva hasta 10 juegos.")
+  })
+
+  it("una misión no deja agregar un cuarto juego", () => {
+    expect(puedeAgregar(tres.slice(0, 2), "mision")).toBe(true)
+    expect(puedeAgregar(tres, "mision")).toBe(false)
+    expect(alternarJuego(tres, "memotono", 1, "mision")).toEqual(tres)
+    expect(alternarJuego(tres, "memotono", 1)).toHaveLength(4)
+  })
+
+  it("se puede seguir con exactamente 3 en una misión, con 1 o más en juegos sueltos", () => {
+    expect(seleccionCompleta(tres, "mision")).toBe(true)
+    expect(seleccionCompleta(tres.slice(0, 2), "mision")).toBe(false)
+    expect(seleccionCompleta(tres.slice(0, 1), "juegos")).toBe(true)
+    expect(seleccionCompleta([], "juegos")).toBe(false)
+  })
+
+  it("al pasar a misión con más de 3, se conservan los 3 primeros", () => {
+    const cinco = [...tres, { juego: "memotono" as const, grado: 1 as const }, { juego: "tocalo" as const, grado: 1 as const }]
+    expect(ajustarATipo(cinco, "mision")).toEqual({ seleccion: tres, recortada: true })
+    expect(ajustarATipo(tres, "mision")).toEqual({ seleccion: tres, recortada: false })
+    expect(ajustarATipo(cinco, "juegos")).toEqual({ seleccion: cinco, recortada: false })
+  })
+
+  it("moverJuego sube y baja, sin salirse de los bordes", () => {
+    expect(moverJuego(tres, "palmas", -1).map((s) => s.juego)).toEqual(["palmas", "rima", "detective"])
+    expect(moverJuego(tres, "palmas", 1).map((s) => s.juego)).toEqual(["rima", "detective", "palmas"])
+    expect(moverJuego(tres, "rima", -1)).toEqual(tres)
+    expect(moverJuego(tres, "detective", 1)).toEqual(tres)
+    expect(moverJuego(tres, "tocalo", 1)).toEqual(tres)
   })
 })

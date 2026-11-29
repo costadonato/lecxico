@@ -41,7 +41,7 @@ export interface DetalleNino {
 /** Columnas de una partida que muestra el historial. */
 export type PartidaHistorial = Pick<
   EntrenamientoPartida,
-  "id" | "juego" | "grado" | "origen" | "correctas" | "total" | "porcentaje" | "created_at"
+  "id" | "juego" | "grado" | "origen" | "mision" | "correctas" | "total" | "porcentaje" | "created_at"
 >
 
 /** Cuántas partidas muestra el historial de /ninos/[id]. */
@@ -120,7 +120,7 @@ export async function cargarDetalleNino(ninoId: string): Promise<ResultadoCarga<
     cargarTestsConBloques(supabase, ninoId),
     supabase
       .from("entrenamiento_partida")
-      .select("id, juego, grado, origen, correctas, total, porcentaje, created_at", { count: "exact" })
+      .select("id, juego, grado, origen, mision, correctas, total, porcentaje, created_at", { count: "exact" })
       .eq("nino_id", ninoId)
       .order("created_at", { ascending: false })
       .limit(PARTIDAS_EN_HISTORIAL),

@@ -91,7 +91,18 @@ describe("guardarPartida", () => {
       p_errores: null,
       p_detalle: partida.detalle,
       p_tarea: null,
+      p_mision: null,
     })
+  })
+
+  it("envía la misión en la práctica y en la tarea, nunca en consulta (S15b)", async () => {
+    const { supabase, llamadas } = cliente({ rpc: { data: { partida: "p", porcentaje: 90, grado_habilitado: 1 }, error: null } })
+    await guardarPartida(supabase, { ...partida, origen: "practica", misionId: "m1" })
+    expect(llamadas.rpc.mock.calls[0][1]).toMatchObject({ p_mision: "m1", p_tarea: null })
+    await guardarPartida(supabase, { ...partida, origen: "tarea", tareaId: "t1", misionId: "t1" })
+    expect(llamadas.rpc.mock.calls[1][1]).toMatchObject({ p_mision: "t1", p_tarea: "t1" })
+    await guardarPartida(supabase, { ...partida, origen: "consulta", misionId: "m1" })
+    expect(llamadas.rpc.mock.calls[2][1]).toMatchObject({ p_mision: null })
   })
 
   it("solo envía la tarea con origen tarea", async () => {

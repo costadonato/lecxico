@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, ListChecks } from "lucide-react"
 import { CatalogoJuegos } from "@/components/entrenamiento/catalogo-juegos"
+import { MisionesNino } from "@/components/entrenamiento/mision/misiones-nino"
 import { AreaLetra, ProveedorLetra } from "@/components/entrenamiento/proveedor-letra"
 import { SwitchLetra } from "@/components/entrenamiento/switch-letra"
 import { Cargando } from "@/components/estados"
@@ -96,6 +97,7 @@ function AreaNino({ ninoId, nombre, nino }: { ninoId: string; nombre: string; ni
         {carga.estado === "listo" && (
           <>
             {carga.tareas > 0 && <AvisoTareas cantidad={carga.tareas} />}
+            <MisionesNino nivel={nivel} />
             <CatalogoJuegos
               nivel={nivel}
               modo="nino"
