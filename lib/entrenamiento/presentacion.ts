@@ -148,6 +148,11 @@ export const ORIGEN_CORTO: Record<Origen, string> = {
   practica: "Práctica",
 }
 
+/** Origen para el historial; las partidas de una misión (S15b) suman "· Misión" ("Práctica · Misión"). */
+export function textoOrigen(origen: Origen, mision: string | null | undefined): string {
+  return mision ? `${ORIGEN_CORTO[origen]} · Misión` : ORIGEN_CORTO[origen]
+}
+
 /**
  * Tono de cada origen (variante del chip y color de las barras del
  * seguimiento, S16): consulta en celeste, tarea en lavanda y práctica en menta.

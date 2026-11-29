@@ -23,6 +23,7 @@ const badgeVariants = cva(
         sol: 'border-transparent bg-sol-suave text-sol-fuerte',
         menta: 'border-transparent bg-menta-suave text-menta-fuerte',
         lavanda: 'border-transparent bg-lavanda-suave text-lavanda-fuerte',
+        mandarina: 'border-transparent bg-mandarina-suave text-mandarina-fuerte',
         neutro: 'border-transparent bg-muted text-muted-foreground',
       },
     },

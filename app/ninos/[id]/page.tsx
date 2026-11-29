@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
-import { Dumbbell, Gamepad2, History, Lightbulb, User } from "lucide-react"
+import { Dumbbell, Gamepad2, History, Lightbulb, ListPlus, User } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -20,13 +20,15 @@ import { MensajeAlerta } from "@/components/mensaje-alerta"
 import { FranjasRecomendacion } from "@/components/ninos/franjas-recomendacion"
 import { CargandoSeccion, SinAccesoNino } from "@/components/ninos/piezas-detalle"
 import { Seccion } from "@/components/seccion"
+import { SeccionTareasNino } from "@/components/tareas/seccion-tareas-nino"
 import { HistorialEvaluaciones } from "@/components/test/historial-evaluaciones"
 import { usePerfilPagina } from "@/lib/auth/use-perfil-pagina"
 import { calcularEdad, formatearFecha, textoEdad } from "@/lib/fechas"
-import { ORIGEN_CORTO, TONO_ORIGEN, nombreJuego } from "@/lib/entrenamiento/presentacion"
+import { TONO_ORIGEN, nombreJuego, textoOrigen } from "@/lib/entrenamiento/presentacion"
 import { estiloNivel } from "@/lib/niveles"
 import { cargarDetalleNino, type DetalleNino } from "@/lib/ninos/detalle"
 import { ETAPAS_ESCOLARES, NIVEL_LABEL, nivelParaEtapa, rutaDelTest } from "@/lib/test/bloques"
+import { rutaAsignarTarea } from "@/lib/tareas/tareas"
 import { ultimaEvaluacion } from "@/lib/test/franjas"
 import { desvincular } from "@/lib/vinculos"
 import { cn } from "@/lib/utils"
@@ -67,7 +69,7 @@ export default function DetalleNinoPage() {
       acciones={datos ? <AccionesEncabezado datos={datos} /> : undefined}
       volverA="/ninos"
     >
-      {() =>
+      {({ profile }) =>
         carga.estado === "cargando" ? (
           <CargandoSeccion />
         ) : carga.estado === "error" ? (
@@ -84,6 +86,7 @@ export default function DetalleNinoPage() {
               urlDetalle={(testId) => `/ninos/${carga.datos.perfil.id}/tests/${testId}`}
             />
             <HistorialEntrenamientos datos={carga.datos} />
+            <SeccionTareasNino ninoId={carga.datos.perfil.id} profesionalId={profile.id} />
             <SeccionSeguimiento datos={carga.datos} />
           </div>
         )
@@ -121,6 +124,12 @@ function AccionesEncabezado({ datos }: { datos: DetalleNino }) {
         <Link href={`/ninos/${datos.perfil.id}/entrenamiento`}>
           <Gamepad2 className="mr-2 size-4" aria-hidden="true" />
           Entrenar en consulta
+        </Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href={rutaAsignarTarea(datos.perfil.id)}>
+          <ListPlus className="mr-2 size-4" aria-hidden="true" />
+          Asignar tarea
         </Link>
       </Button>
       <Button variant="outline" onClick={pedirBaja}>
@@ -243,7 +252,7 @@ function Recomendacion({ datos }: { datos: DetalleNino }) {
           }
         />
       ) : (
-        <FranjasRecomendacion test={ultimo} etapa={datos.nino.etapa_escolar} />
+        <FranjasRecomendacion test={ultimo} etapa={datos.nino.etapa_escolar} ninoId={datos.perfil.id} />
       )}
     </Seccion>
   )
@@ -260,9 +269,14 @@ function HistorialEntrenamientos({ datos }: { datos: DetalleNino }) {
       tono="menta"
       titulo="Historial de entrenamientos"
       acciones={
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/ninos/${datos.perfil.id}/entrenamiento`}>Entrenar en consulta</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/ninos/${datos.perfil.id}/entrenamiento`}>Entrenar en consulta</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href={rutaAsignarTarea(datos.perfil.id)}>Asignar tarea</Link>
+          </Button>
+        </div>
       }
     >
       {partidas.length === 0 ? (
@@ -294,7 +308,8 @@ function HistorialEntrenamientos({ datos }: { datos: DetalleNino }) {
                     </TableCell>
                     <TableCell data-label="Grado" className="tabular-nums">{p.grado}</TableCell>
                     <TableCell data-label="Origen">
-                      <Badge variant={TONO_ORIGEN[p.origen]}>{ORIGEN_CORTO[p.origen]}</Badge>
+                      {/* S15b: las partidas de una misión de Lex y Lumo dicen "Práctica · Misión" o "Tarea · Misión". */}
+                      <Badge variant={TONO_ORIGEN[p.origen]}>{textoOrigen(p.origen, p.mision)}</Badge>
                     </TableCell>
                     <TableCell data-label="Resultado" className="text-right tabular-nums">
                       <span className="font-semibold">

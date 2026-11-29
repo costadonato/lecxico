@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { calcularEdad, formatearFecha, formatearFechaCorta, formatearFechaHora, textoEdad, tiempoRelativo } from "./fechas"
+import {
+  calcularEdad,
+  diaAr,
+  formatearFecha,
+  formatearFechaCorta,
+  formatearFechaHora,
+  hoyAr,
+  sumarDias,
+  textoEdad,
+  tiempoRelativo,
+} from "./fechas"
 
 // Los timestamps se arman con el constructor local (new Date(año, mes, día, ...))
 // y se pasan a ISO, así las pruebas dan lo mismo en cualquier zona horaria.
@@ -224,5 +234,37 @@ describe("tiempoRelativo", () => {
     expect(tiempoRelativo("no es fecha", ahora)).toBe("")
     expect(tiempoRelativo(new Date(Number.NaN), ahora)).toBe("")
     expect(tiempoRelativo("2026-02-30T10:00:00Z", ahora)).toBe("")
+  })
+})
+
+describe("días en hora de Argentina (S15a)", () => {
+  it("diaAr usa UTC−3 sin depender de la zona del equipo", () => {
+    expect(diaAr("2026-11-29T02:59:00Z")).toBe("2026-11-28")
+    expect(diaAr("2026-11-29T03:00:00Z")).toBe("2026-11-29")
+    expect(diaAr(new Date("2027-01-01T02:00:00Z"))).toBe("2026-12-31")
+  })
+
+  it("diaAr devuelve vacío con una fecha ilegible o imposible", () => {
+    expect(diaAr("no es fecha")).toBe("")
+    expect(diaAr("2026-02-30T10:00:00Z")).toBe("")
+  })
+
+  it("hoyAr es el día de ahora en Argentina", () => {
+    expect(hoyAr(new Date("2026-11-28T15:00:00Z"))).toBe("2026-11-28")
+    expect(hoyAr(new Date("2026-11-28T01:00:00Z"))).toBe("2026-11-27")
+    expect(hoyAr()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it("sumarDias cruza meses, años y años bisiestos", () => {
+    expect(sumarDias("2026-11-28", 7)).toBe("2026-12-05")
+    expect(sumarDias("2026-12-28", 7)).toBe("2027-01-04")
+    expect(sumarDias("2028-02-28", 1)).toBe("2028-02-29")
+    expect(sumarDias("2026-03-01", -1)).toBe("2026-02-28")
+    expect(sumarDias("2026-11-28", 0)).toBe("2026-11-28")
+  })
+
+  it("sumarDias devuelve vacío con una fecha inválida", () => {
+    expect(sumarDias("2026-02-30", 1)).toBe("")
+    expect(sumarDias("28/11/2026", 1)).toBe("")
   })
 })

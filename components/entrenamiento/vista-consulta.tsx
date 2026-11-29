@@ -11,15 +11,18 @@ import { TarjetaJuego } from "@/components/entrenamiento/tarjeta-juego"
 import { TestBandaNino } from "@/components/test-banda-nino"
 import { gradoDe, type GradosHabilitados } from "@/lib/entrenamiento/partidas"
 import { juegosPorFranja, rutaConsulta } from "@/lib/entrenamiento/presentacion"
-import type { NinoParaEntrenar, TestConBloques } from "@/lib/ninos/detalle"
+import type { NinoParaEntrenar, RecomendacionNino } from "@/lib/ninos/detalle"
 import { NIVEL_LABEL, nivelParaEtapa } from "@/lib/test/bloques"
-import type { DisponibilidadRecomendacion } from "@/lib/test/franjas"
 
 /** La recomendación, o por qué no está disponible ("error": no se pudieron leer las evaluaciones). */
-export type Recomendacion = DisponibilidadRecomendacion<TestConBloques> | { estado: "error" }
+export type Recomendacion = RecomendacionNino
 
-/** Por qué el switch está deshabilitado, o null si la recomendación está disponible. */
-function motivoSinRecomendacion(r: Recomendacion): string | null {
+/**
+ * Por qué el switch está deshabilitado, o null si la recomendación está
+ * disponible. También lo usan el armado de tareas y "Franjas y
+ * recomendación" (S15a).
+ */
+export function motivoSinRecomendacion(r: Recomendacion): string | null {
   switch (r.estado) {
     case "disponible":
       return null

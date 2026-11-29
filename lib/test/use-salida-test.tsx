@@ -41,6 +41,14 @@ export function useSalidaDelTest(enCurso: boolean, textos: TextosSalida = TEXTOS
   enCursoRef.current = enCurso
   /** true una vez confirmada la salida: deja de interceptar. */
   const saliendo = useRef(false)
+  /**
+   * true si ESTA instancia puso (o tomó) la entrada "trampa" del historial.
+   * Solo entonces la quita al dejar de estar en curso. Sin esto, un hook
+   * que se monta ya fuera de curso (el MarcoJuego dentro de una misión,
+   * S15b, cuando la trampa la puso la misión) llamaba a history.back() al
+   * montarse y sacaba al niño de la misión.
+   */
+  const conGuarda = useRef(false)
 
   const textosRef = useRef(textos)
   textosRef.current = textos
@@ -78,6 +86,7 @@ export function useSalidaDelTest(enCurso: boolean, textos: TextosSalida = TEXTOS
   useEffect(() => {
     if (!enCurso) return
     if (!window.history.state?.[GUARDA]) window.history.pushState({ [GUARDA]: true }, "")
+    conGuarda.current = true
     const alIrAtras = () => {
       if (saliendo.current || !enCursoRef.current) return
       window.history.pushState({ [GUARDA]: true }, "")
@@ -89,9 +98,13 @@ export function useSalidaDelTest(enCurso: boolean, textos: TextosSalida = TEXTOS
 
   // Cuando el test deja de estar en curso (resultado guardado), se quita la
   // entrada agregada, así un solo Atrás vuelve a la página anterior.
-  // No corre al desmontar, así que no interfiere con un router.push.
+  // No corre al desmontar, así que no interfiere con un router.push. Solo la
+  // quita quien la puso (conGuarda): un hook que nunca estuvo en curso no
+  // toca el historial.
   useEffect(() => {
-    if (!enCurso && !saliendo.current && window.history.state?.[GUARDA]) window.history.back()
+    if (enCurso || !conGuarda.current) return
+    conGuarda.current = false
+    if (!saliendo.current && window.history.state?.[GUARDA]) window.history.back()
   }, [enCurso])
 
   /** Navega a `destino`, pidiendo confirmación si el test está en curso. */

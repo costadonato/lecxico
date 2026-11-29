@@ -3,12 +3,16 @@
 -- =====================================================================
 --
 -- Requiere 00_simular_supabase.sql y las migraciones 0001 a 0008
--- aplicadas en un Postgres local (ver supabase/tests/README.md).
+-- (y las posteriores) aplicadas en un Postgres local (ver supabase/tests/README.md).
 --
 -- Qué se prueba: desbloqueo del 80 % en el servidor, quién registra cada
 -- origen (consulta, tarea, práctica), juegos de solo consulta y de otro
 -- nivel, visibilidad de partidas y tareas, la letra del entrenamiento y el
 -- borrado en cascada.
+--
+-- Desde la 0009 (S15a), crear_tarea pide además fechas, letra y si acepta
+-- entregas fuera de término: las llamadas usan hoy y hoy + 7, mayúscula y
+-- sin entregas fuera de término. Lo que prueba cada escenario no cambió.
 --
 -- Todo corre en UNA transacción que termina en ROLLBACK.
 --
@@ -217,18 +221,18 @@ select pruebas.sesion('postgres');
 -- 5. Tareas
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.guardar_id('T1', public.crear_tarea(pruebas.id('N1'), '[{"juego":"memotono","grado":2},{"juego":"tocalo","grado":1}]'));
+select pruebas.guardar_id('T1', public.crear_tarea(pruebas.id('N1'), '[{"juego":"memotono","grado":2},{"juego":"tocalo","grado":1}]', public.hoy_ar(), public.hoy_ar() + 7, 'mayuscula', false));
 select pruebas.ok('5.1 A crea una tarea de dos juegos', pruebas.id('T1') is not null);
 select pruebas.falla('5.2 una misión necesita 3 juegos distintos',
-  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"rima","grado":1},{"juego":"rima","grado":2},{"juego":"palmas","grado":1}]', 'Misión', true)$q$, '3 juegos distintos');
+  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"rima","grado":1},{"juego":"rima","grado":2},{"juego":"palmas","grado":1}]', public.hoy_ar(), public.hoy_ar() + 7, 'mayuscula', false, 'Misión', true)$q$, '3 juegos distintos');
 select pruebas.falla('5.3 no se asigna un juego de solo consulta',
-  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"nombra","grado":1}]')$q$, 'no se puede asignar');
+  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"nombra","grado":1}]', public.hoy_ar(), public.hoy_ar() + 7, 'mayuscula', false)$q$, 'no se puede asignar');
 select pruebas.falla('5.4 no se asigna un juego de otro nivel',
-  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"lee","grado":1}]')$q$, 'no se puede asignar');
-select pruebas.guardar_id('T2', public.crear_tarea(pruebas.id('N1'), '[{"juego":"rima","grado":2},{"juego":"palmas","grado":1},{"juego":"lluvia","grado":3}]', 'Misión del mar', true));
+  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"lee","grado":1}]', public.hoy_ar(), public.hoy_ar() + 7, 'mayuscula', false)$q$, 'no se puede asignar');
+select pruebas.guardar_id('T2', public.crear_tarea(pruebas.id('N1'), '[{"juego":"rima","grado":2},{"juego":"palmas","grado":1},{"juego":"lluvia","grado":3}]', public.hoy_ar(), public.hoy_ar() + 7, 'mayuscula', false, 'Misión del mar', true));
 select pruebas.sesion('authenticated', pruebas.id('E'));
 select pruebas.falla('PA-11 5.5 E no asigna tareas',
-  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"rima","grado":1}]')$q$, 'vínculo activo');
+  $q$select public.crear_tarea(pruebas.id('N1'), '[{"juego":"rima","grado":1}]', public.hoy_ar(), public.hoy_ar() + 7, 'mayuscula', false)$q$, 'vínculo activo');
 select pruebas.sesion('authenticated', pruebas.id('B'));
 select pruebas.ok('PA-08 5.6 B (no comparte) no ve las tareas de A', (select count(*) from public.entrenamiento_tarea) = 0);
 select pruebas.falla('PA-08 5.7 B no cancela una tarea de A', $q$select public.cancelar_tarea(pruebas.id('T1'))$q$, 'No se puede cancelar');

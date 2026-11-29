@@ -18,6 +18,7 @@ import {
   partidaConReintento,
   rutaConsulta,
   rutaJugar,
+  textoOrigen,
   textoGradoBloqueado,
   textoProgreso,
   unidadSingular,
@@ -196,6 +197,13 @@ describe("textos y validaciones", () => {
   it("origen", () => {
     expect(ORIGEN_LABEL.consulta).toBe("En consulta")
     expect(ORIGEN_CORTO.practica).toBe("Práctica")
+  })
+
+  it("textoOrigen suma «Misión» a las partidas de una misión (S15b)", () => {
+    expect(textoOrigen("practica", "m1")).toBe("Práctica · Misión")
+    expect(textoOrigen("tarea", "t1")).toBe("Tarea · Misión")
+    expect(textoOrigen("consulta", null)).toBe("Consulta")
+    expect(textoOrigen("practica", undefined)).toBe("Práctica")
   })
 
   it("textoGradoBloqueado nombra el grado anterior y nunca un porcentaje", () => {

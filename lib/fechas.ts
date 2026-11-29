@@ -99,3 +99,41 @@ export function tiempoRelativo(fecha: string | Date, ahora: Date = new Date()): 
   if (meses < 12) return conUnidad(meses, "mes", "meses")
   return conUnidad(Math.floor(meses / 12), "año", "años")
 }
+
+/* ------------------------------------------------------------------ */
+/*  Días de calendario en hora de Argentina (S15a, tareas)              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Argentina usa UTC−3 todo el año (no tiene horario de verano desde 2009):
+ * el mismo criterio de lib/seguimiento/entrenamiento.ts. Así "hoy" no
+ * depende de la zona del navegador y coincide con hoy_ar() de la base (0009).
+ */
+const DESFASE_ARGENTINA_MS = -3 * 60 * 60 * 1000
+const DIA_MS = 24 * 60 * 60 * 1000
+
+/** "aaaa-mm-dd" de un instante, en UTC. */
+function diaUTC(ms: number): string {
+  const d = new Date(ms)
+  return `${String(d.getUTCFullYear()).padStart(4, "0")}-${dos(d.getUTCMonth() + 1)}-${dos(d.getUTCDate())}`
+}
+
+/** Día de calendario ("aaaa-mm-dd") en Argentina de un instante; "" si no se puede leer. */
+export function diaAr(instante: string | Date): string {
+  const d = leerFecha(instante)
+  return d ? diaUTC(d.getTime() + DESFASE_ARGENTINA_MS) : ""
+}
+
+/** Hoy en Argentina, "aaaa-mm-dd" (como hoy_ar() de la base). */
+export function hoyAr(ahora: Date = new Date()): string {
+  return diaAr(ahora)
+}
+
+/** `fecha` ("aaaa-mm-dd") más `dias` días (pueden ser negativos); "" si la fecha no es válida. */
+export function sumarDias(fecha: string, dias: number): string {
+  const m = SOLO_FECHA.exec(fecha)
+  if (!m || !diaExiste(m)) return ""
+  const d = new Date(0)
+  d.setUTCFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  return diaUTC(d.getTime() + dias * DIA_MS)
+}
