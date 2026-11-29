@@ -5,14 +5,16 @@ import { beforeAll, describe, expect, it } from "vitest"
 
 import { DocumentoInforme } from "@/components/informes/pdf/documento-informe"
 import { registrarFuentes } from "@/components/informes/pdf/estilos"
-import { HOY_EJEMPLO, datosEjemplo, opcionesEjemplo } from "@/lib/informes/ejemplo"
+import { HOY_EJEMPLO, datosEjemplo, fotoEjemplo, opcionesEjemplo } from "@/lib/informes/ejemplo"
 import { construirInforme, type ModeloInforme } from "@/lib/informes/modelo"
 
 /*
- * El PDF se arma sin fallar con el modelo mínimo (solo evaluación) y con el
- * completo. Con `npm run informe:ejemplo` (vitest --mode evidencia) además
- * guarda el completo en docs/evidencias/informe-ejemplo.pdf, con datos
- * ficticios (lib/informes/ejemplo.ts).
+ * El PDF se arma sin fallar con el modelo mínimo (solo evaluación), con el
+ * completo y con la variante del tutor (S17b). Con `npm run informe:ejemplo`
+ * (vitest --mode evidencia) además guarda el completo en
+ * docs/evidencias/informe-ejemplo.pdf y el del tutor en
+ * docs/evidencias/informe-tutor-ejemplo.pdf, con datos ficticios
+ * (lib/informes/ejemplo.ts).
  */
 
 const modo = (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE
@@ -59,7 +61,19 @@ describe("DocumentoInforme", () => {
       HOY_EJEMPLO,
     )
     expect((await render(vacio)).subarray(0, 5).toString()).toBe("%PDF-")
-    const tutor = construirInforme(datosEjemplo({ emisor: null }), opcionesEjemplo(), "tutor", HOY_EJEMPLO)
-    expect((await render(tutor)).subarray(0, 5).toString()).toBe("%PDF-")
+    const tutorVacio = construirInforme(fotoEjemplo({ tests: [], partidas: [], tareas: [] }), null, "tutor", HOY_EJEMPLO)
+    expect((await render(tutorVacio)).subarray(0, 5).toString()).toBe("%PDF-")
+  }, 30_000)
+
+  it("variante tutor (S17b): todas las evaluaciones, el entrenamiento y las tareas, sin franjas", async () => {
+    const modelo = construirInforme(fotoEjemplo(), null, "tutor", HOY_EJEMPLO)
+    const pdf = await render(modelo)
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-")
+    expect(paginas(pdf)).toBeGreaterThanOrEqual(1)
+    if (modo === "evidencia") {
+      const destino = path.join(process.cwd(), "docs", "evidencias", "informe-tutor-ejemplo.pdf")
+      mkdirSync(path.dirname(destino), { recursive: true })
+      writeFileSync(destino, pdf)
+    }
   }, 30_000)
 })

@@ -1,18 +1,20 @@
 /**
  * Modelo del informe en PDF (S17a; S17b suma la variante del tutor).
  *
- * construirInforme(datos, opciones, variante) devuelve un objeto JSON plano
- * con TODO lo que se imprime ya calculado: textos, filas de las tablas y
- * series de los gráficos (de lib/seguimiento/). El PDF
- * (components/informes/pdf/) no calcula nada: solo dibuja el modelo.
+ * construirInforme(...) devuelve un objeto JSON plano con TODO lo que se
+ * imprime ya calculado: textos, filas de las tablas y series de los
+ * gráficos (de lib/seguimiento/). El PDF (components/informes/pdf/) no
+ * calcula nada: solo dibuja el modelo.
  *
- * - Variante "profesional": franjas, bandas y, si se pide, la recomendación.
- * - Variante "tutor": NUNCA lleva franjas, bandas ni recomendación (ni sus
- *   claves en el objeto), ni observaciones.
- *
- * Filtros: el período (en días de Argentina), la autoría (tests y partidas
- * de consulta o de tarea de otros profesionales, y sus tareas; la práctica en
- * casa no tiene autor y siempre entra) y las secciones elegidas.
+ * - Variante "profesional": construirInforme(datos, opciones, "profesional").
+ *   Franjas, bandas y, si se pide, la recomendación. Filtros: el período (en
+ *   días de Argentina), la autoría (tests y partidas de consulta o de tarea
+ *   de otros profesionales, y sus tareas; la práctica en casa no tiene autor
+ *   y siempre entra) y las secciones elegidas.
+ * - Variante "tutor": construirInforme(foto, null, "tutor", pedidoAt), con la
+ *   foto del pedido (lib/informes/foto.ts). El tutor no elige nada: todo el
+ *   historial, en lenguaje simple. NUNCA lleva franjas, bandas, leyendas ni
+ *   recomendación (ni sus claves en el objeto), ni observaciones.
  */
 import type { Nivel } from "@/lib/entrenamiento/juegos"
 import type { GradosHabilitados } from "@/lib/entrenamiento/partidas"
@@ -43,7 +45,6 @@ import {
   serieEvaluaciones,
   type Banda,
   type EvaluacionParaSerie,
-  type PuntoDeBloque,
   type PuntoDenominacion,
 } from "@/lib/seguimiento/evaluaciones"
 import { porcentajeBloque } from "@/lib/test/analisis"
@@ -69,6 +70,7 @@ import {
   type Franja,
 } from "@/lib/test/franjas"
 import type { DetalleEjercicioDenominacion, TestBloqueResultado } from "@/lib/types/database"
+import type { FotoInformeTutor } from "@/lib/informes/foto"
 
 export type VarianteInforme = "profesional" | "tutor"
 
@@ -258,6 +260,29 @@ export interface SeguimientoModelo {
   practica: TablaSeccionModelo | null
 }
 
+/** Una evaluación en el informe del tutor: "Respondió bien X de Y" por bloque. */
+export interface EvaluacionTutorModelo {
+  /** "Evaluación del 05/11/2026 · Nivel Primario". */
+  subtitulo: string
+  /** "Laura Gómez", "Otro profesional", o null si no se sabe. */
+  registradoPor: string | null
+  /** Bloque y resultado. */
+  tabla: TablaModelo
+}
+
+export interface EvaluacionesTutorModelo extends SeccionBase {
+  nota: string
+  /** De la más nueva a la más vieja. */
+  lista: EvaluacionTutorModelo[]
+}
+
+/** Las secciones del informe del tutor (solo en la variante "tutor"). */
+export interface InformeTutorModelo {
+  evaluaciones: EvaluacionesTutorModelo
+  entrenamiento: TablaSeccionModelo
+  tareas: TablaSeccionModelo
+}
+
 export interface ModeloInforme {
   variante: VarianteInforme
   titulo: string
@@ -269,6 +294,8 @@ export interface ModeloInforme {
   nombreArchivo: string
   evaluacion: EvaluacionModelo | null
   seguimiento: SeguimientoModelo | null
+  /** Solo en la variante "tutor" (y entonces evaluacion y seguimiento son null). */
+  tutor: InformeTutorModelo | null
   observaciones: string | null
   aclaracion: string
   confidencialidad: string
@@ -350,7 +377,6 @@ export function nombreArchivoInforme(nino: { nombre: string; apellido: string },
 interface Contexto {
   datos: DatosInforme
   opciones: OpcionesInforme
-  profesional: boolean
   rango: RangoInforme
   hoy: Date
   /** Nombre de un autor para la columna "Registrado por". */
@@ -359,30 +385,41 @@ interface Contexto {
   esDeOtro: (id: string | null) => boolean
 }
 
+/** Informe del profesional, con las opciones del diálogo. */
 export function construirInforme(
   datos: DatosInforme,
   opciones: OpcionesInforme,
+  variante: "profesional",
+  hoy?: Date,
+): ModeloInforme
+/** Informe del tutor, desde la foto del pedido; `hoy` es la fecha del pedido. */
+export function construirInforme(foto: FotoInformeTutor, opciones: null, variante: "tutor", hoy?: Date): ModeloInforme
+export function construirInforme(
+  datos: DatosInforme | FotoInformeTutor,
+  opciones: OpcionesInforme | null,
   variante: VarianteInforme,
   hoy: Date = new Date(),
 ): ModeloInforme {
-  const profesional = variante === "profesional"
+  if (variante === "tutor") return informeTutor(datos as FotoInformeTutor, hoy)
+  return informeProfesional(datos as DatosInforme, opciones as OpcionesInforme, hoy)
+}
+
+function informeProfesional(datos: DatosInforme, opciones: OpcionesInforme, hoy: Date): ModeloInforme {
   const diaHoy = diaArgentina(hoy) ?? "1970-01-01"
   // Con fechas inválidas (validarOpciones lo impide) se toma todo el historial.
   const rango = rangoDelPeriodo(opciones.periodo, hoy, opciones) ?? { desde: null, hasta: null }
   const ctx: Contexto = {
     datos,
     opciones,
-    profesional,
     rango,
     hoy,
     autor: (id) => (id && datos.nombresProfesionales[id]) || OTRO_PROFESIONAL,
     esDeOtro: (id) => id !== datos.usuarioId,
   }
   return {
-    variante,
-    titulo: !profesional
-      ? TITULOS.tutor
-      : opciones.evaluacion && opciones.seguimiento
+    variante: "profesional",
+    titulo:
+      opciones.evaluacion && opciones.seguimiento
         ? TITULOS.ambos
         : opciones.evaluacion
           ? TITULOS.evaluacion
@@ -390,12 +427,13 @@ export function construirInforme(
     emisor: datos.emisor,
     fechaEmision: formatearDia(diaHoy),
     periodo: opciones.seguimiento ? textoPeriodo(rango, diaHoy) : null,
-    nino: datosDelNino(datos, profesional, diaHoy),
+    nino: [...datosDelNino(datos.nino, diaHoy), { etiqueta: "Vinculado desde", valor: fecha(datos.vinculadoDesde) }],
     nombreArchivo: nombreArchivoInforme(datos.nino, diaHoy),
     evaluacion: opciones.evaluacion ? seccionEvaluacion(ctx) : null,
     seguimiento: opciones.seguimiento ? seccionSeguimiento(ctx) : null,
-    observaciones: profesional && opciones.observaciones.trim() ? opciones.observaciones.trim() : null,
-    aclaracion: profesional ? ACLARACION_PROFESIONAL : aclaracionTutor(datos.nino.nombre),
+    tutor: null,
+    observaciones: opciones.observaciones.trim() || null,
+    aclaracion: ACLARACION_PROFESIONAL,
     confidencialidad: CONFIDENCIALIDAD,
     pie: PIE,
   }
@@ -406,11 +444,10 @@ function textoPeriodo(rango: RangoInforme, diaHoy: string): string {
   return `Todo el historial (hasta el ${formatearDia(diaHoy)})`
 }
 
-function datosDelNino(datos: DatosInforme, profesional: boolean, diaHoy: string): ModeloInforme["nino"] {
-  const { nino } = datos
+function datosDelNino(nino: DatosInforme["nino"], diaHoy: string): ModeloInforme["nino"] {
   const edad = edadEn(nino.fecha_nacimiento, diaHoy)
   const etapa = ETAPAS_ESCOLARES.find((e) => e.valor === nino.etapa_escolar)?.label ?? nino.etapa_escolar
-  const filas = [
+  return [
     { etiqueta: "Nombre y apellido", valor: `${nino.nombre} ${nino.apellido}` },
     {
       etiqueta: "Fecha de nacimiento",
@@ -419,8 +456,6 @@ function datosDelNino(datos: DatosInforme, profesional: boolean, diaHoy: string)
     { etiqueta: "Etapa escolar", valor: etapa },
     { etiqueta: "Nivel", valor: NIVEL_LABEL[nivelParaEtapa(nino.etapa_escolar)] },
   ]
-  if (profesional) filas.push({ etiqueta: "Vinculado desde", valor: fecha(datos.vinculadoDesde) })
-  return filas
 }
 
 /** Las evaluaciones que entran según la autoría (el período no se aplica a la evaluación elegida). */
@@ -431,7 +466,7 @@ const testsPorAutoria = (ctx: Contexto) =>
 
 /* ---------------------------- Evaluación ---------------------------- */
 
-function filaBloque(nivel: Nivel, b: BloqueInforme, ctx: Contexto, grado: ReturnType<typeof gradoParaFranja>): FilaBloqueModelo {
+function filaBloque(nivel: Nivel, b: BloqueInforme, grado: ReturnType<typeof gradoParaFranja>): FilaBloqueModelo {
   const esDenominacion = b.bloque_codigo === "denominacion_rapida"
   const detalle: string[] = []
   if (esDenominacion) {
@@ -449,7 +484,7 @@ function filaBloque(nivel: Nivel, b: BloqueInforme, ctx: Contexto, grado: Return
     aciertos: b.correctas,
     total: b.total,
     porcentaje: esDenominacion ? "—" : `${porcentajeBloque(b.correctas, b.total)} %`,
-    ...(ctx.profesional ? { franja: chip(franjaDeBloque(nivel, b, grado)) } : {}),
+    franja: chip(franjaDeBloque(nivel, b, grado)),
     detalle,
   }
 }
@@ -476,9 +511,8 @@ function seccionEvaluacion(ctx: Contexto): EvaluacionModelo {
     vacio: null,
     subtitulo: `Evaluación del ${fecha(test.fecha)} · Nivel ${NIVEL_LABEL[test.nivel]}`,
     registradoPor: ctx.esDeOtro(test.profesional_id) ? ctx.autor(test.profesional_id) : null,
-    filas: bloques.map((b) => filaBloque(test.nivel, b, ctx, grado)),
+    filas: bloques.map((b) => filaBloque(test.nivel, b, grado)),
   }
-  if (!ctx.profesional) return modelo
 
   const conFranja = bloques.map((b) => ({ bloque_codigo: b.bloque_codigo, franja: franjaDeBloque(test.nivel, b, grado) }))
   modelo.leyendas = leyendasFranjas(test.nivel, conFranja, grado)
@@ -539,13 +573,6 @@ function seccionSeguimiento(ctx: Contexto): SeguimientoModelo {
   }
 }
 
-/** "Conciencia Silábica: de 50 % a 83 % en 3 evaluaciones." (sin franja, para el tutor). */
-function resumenSinFranja(bloque: string, puntos: readonly PuntoDeBloque[]): string {
-  const ultimo = puntos[puntos.length - 1]
-  if (puntos.length === 1) return `${bloque}: ${ultimo.porcentaje} % en 1 evaluación.`
-  return `${bloque}: de ${puntos[0].porcentaje} % a ${ultimo.porcentaje} % en ${puntos.length} evaluaciones.`
-}
-
 function evolucion(ctx: Contexto, tests: readonly TestInforme[], niveles: Nivel[]): EvolucionModelo {
   const titulo = "Evolución de las evaluaciones"
   if (tests.length === 0) return { titulo, vacio: SIN_REGISTROS, niveles: [], evaluaciones: null }
@@ -562,7 +589,6 @@ function evolucion(ctx: Contexto, tests: readonly TestInforme[], niveles: Nivel[
         if (puntos.length === 0) return []
         const nombre = BLOQUE_NOMBRES[bloque]
         const base = puntos.map((p) => ({ etiqueta: fechaCorta(p.fecha), fecha: fecha(p.fecha), valor: p.porcentaje }))
-        if (!ctx.profesional) return [{ bloque: nombre, puntos: base, resumen: resumenSinFranja(nombre, puntos) }]
         const bandas = bandasDeFranja(nivel, bloque, grado)
         if (!bandas) haySinReferencia = true
         return [
@@ -595,14 +621,16 @@ function evolucion(ctx: Contexto, tests: readonly TestInforme[], niveles: Nivel[
     ]),
   }
 
-  const modelo: EvolucionModelo = { titulo, vacio: null, niveles: porNivel, evaluaciones }
-  if (ctx.profesional) {
-    modelo.leyendas = [
+  return {
+    titulo,
+    vacio: null,
+    niveles: porNivel,
+    evaluaciones,
+    leyendas: [
       "Cada gráfico muestra el porcentaje de aciertos del bloque en cada evaluación del período, con las franjas de fondo.",
       ...(haySinReferencia ? [`${SIN_FRANJA_LABEL}: el gráfico va sin franjas de fondo.`] : []),
-    ]
+    ],
   }
-  return modelo
 }
 
 function denominacion(ctx: Contexto, tests: readonly TestInforme[], niveles: Nivel[]): DenominacionModelo {
@@ -622,33 +650,28 @@ function denominacion(ctx: Contexto, tests: readonly TestInforme[], niveles: Niv
         tiempo: formatearTiempo(p.tiempoMs),
         errores: p.errores,
         aciertosPorcentaje: p.aciertosPorcentaje,
-        ...(ctx.profesional ? { franja: chip(p.franja).clave } : {}),
+        franja: chip(p.franja).clave,
       }))
       const columnas: ColumnaModelo[] = [
         { titulo: "Fecha", ancho: 1.2 },
         { titulo: "Tiempo", ancho: 1, alinear: "derecha" },
         { titulo: "Errores", ancho: 1, alinear: "derecha" },
         { titulo: "Aciertos", ancho: 1, alinear: "derecha" },
-        ...(ctx.profesional ? [{ titulo: "Franja", ancho: 1.6 }] : []),
+        { titulo: "Franja", ancho: 1.6 },
       ]
       const filas: CeldaModelo[][] = serie.map((p) => [
         fecha(p.fecha),
         formatearTiempo(p.tiempoMs),
         String(p.errores),
         `${p.aciertosPorcentaje} %`,
-        ...(ctx.profesional ? [chip(p.franja)] : []),
+        chip(p.franja),
       ])
       const ultimo = serie[serie.length - 1]
-      const resumen = ctx.profesional
-        ? resumenDenominacion(serie)
-        : serie.length === 0
-          ? "Sin tiempo registrado en estas evaluaciones."
-          : `Tiempo de ${formatearTiempo(serie[0].tiempoMs)} a ${formatearTiempo(ultimo.tiempoMs)} en ${plural(serie.length, "evaluación", "evaluaciones")}.`
       return {
         nivel: `Nivel ${NIVEL_LABEL[nivel]}`,
         puntos,
-        ...(ctx.profesional && ultimo ? { ultimaFranja: chip(ultimo.franja) } : {}),
-        resumen,
+        ...(ultimo ? { ultimaFranja: chip(ultimo.franja) } : {}),
+        resumen: resumenDenominacion(serie),
         tabla: { columnas, filas },
         vacio: serie.length === 0 ? "Sin tiempo registrado en las evaluaciones del período." : null,
       }
@@ -782,6 +805,146 @@ function practica(partidas: readonly PartidaSeguimiento[]): TablaSeccionModelo {
         { titulo: "Última partida", ancho: 1.3, alinear: "derecha" },
       ],
       filas: filas.map(([juego, f]) => [nombreJuego(juego), String(f.partidas), String(f.gradoMaximo), fecha(f.ultima)]),
+    },
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Variante tutor (S17b)                                               */
+/* ------------------------------------------------------------------ */
+
+export const NOTA_EVALUACIONES_TUTOR =
+  "Por cada parte de la evaluación, cuántas respuestas dio bien. En denominación rápida se mide cuánto tardó en nombrar todo y cuántos errores tuvo: menos tiempo es mejor."
+
+const ORIGENES_TUTOR = ["consulta", "tarea", "practica"] as const
+
+/** Milisegundos de una fecha ISO; 0 si no es una fecha (queda al final del orden). */
+const instante = (iso: string) => Date.parse(iso) || 0
+
+/** "Respondió bien 4 de 5." o, en denominación rápida, "Tardó 2:05 y tuvo 3 errores.". */
+function resultadoTutor(b: FotoInformeTutor["evaluaciones"][number]["bloques"][number]): string {
+  if (b.bloque_codigo !== "denominacion_rapida") return `Respondió bien ${b.correctas} de ${b.total}.`
+  if (b.tiempo_ms == null || b.errores == null) return `Respondió bien ${b.correctas} de ${b.total}. Sin tiempo registrado.`
+  return `Tardó ${formatearTiempo(b.tiempo_ms)} y tuvo ${errores(b.errores)}.`
+}
+
+function informeTutor(foto: FotoInformeTutor, pedido: Date): ModeloInforme {
+  const diaPedido = diaArgentina(pedido) ?? "1970-01-01"
+  const nino = [...datosDelNino(foto.nino, diaPedido)]
+  if (foto.profesionales.length > 0) {
+    nino.push({
+      etiqueta: foto.profesionales.length === 1 ? "Profesional" : "Profesionales",
+      valor: foto.profesionales.join(", "),
+    })
+  }
+  return {
+    variante: "tutor",
+    titulo: TITULOS.tutor,
+    emisor: null,
+    fechaEmision: formatearDia(diaPedido),
+    periodo: `Todo el historial (hasta el ${formatearDia(diaPedido)})`,
+    nino,
+    nombreArchivo: nombreArchivoInforme(foto.nino, diaPedido),
+    evaluacion: null,
+    seguimiento: null,
+    tutor: {
+      evaluaciones: evaluacionesTutor(foto),
+      entrenamiento: entrenamientoTutor(foto),
+      tareas: tareasTutor(foto),
+    },
+    observaciones: null,
+    aclaracion: aclaracionTutor(foto.nino.nombre),
+    confidencialidad: CONFIDENCIALIDAD,
+    pie: PIE,
+  }
+}
+
+function evaluacionesTutor(foto: FotoInformeTutor): EvaluacionesTutorModelo {
+  const titulo = "Evaluaciones"
+  if (foto.evaluaciones.length === 0) {
+    return { titulo, vacio: "Todavía no hay evaluaciones registradas.", nota: NOTA_EVALUACIONES_TUTOR, lista: [] }
+  }
+  const lista = [...foto.evaluaciones]
+    .sort((a, b) => instante(b.fecha) - instante(a.fecha) || instante(b.created_at) - instante(a.created_at))
+    .map(
+      (e): EvaluacionTutorModelo => ({
+        subtitulo: `Evaluación del ${fecha(e.fecha)} · Nivel ${NIVEL_LABEL[e.nivel]}`,
+        registradoPor: e.profesional ?? OTRO_PROFESIONAL,
+        tabla: {
+          columnas: [
+            { titulo: "Parte de la evaluación", ancho: 2 },
+            { titulo: "Resultado", ancho: 2 },
+          ],
+          filas: [...e.bloques]
+            .sort((a, b) => a.orden - b.orden)
+            .map((b) => [BLOQUE_NOMBRES[b.bloque_codigo] ?? b.bloque_codigo, resultadoTutor(b)]),
+        },
+      }),
+    )
+  return { titulo, vacio: null, nota: NOTA_EVALUACIONES_TUTOR, lista }
+}
+
+function entrenamientoTutor(foto: FotoInformeTutor): TablaSeccionModelo {
+  const titulo = "Entrenamiento"
+  if (foto.partidas.length === 0) return { titulo, vacio: "Todavía no jugó ningún juego.", resumen: null, tabla: null }
+
+  const porJuego = new Map<string, { grado: number; consulta: number; tarea: number; practica: number; total: number }>()
+  for (const p of foto.partidas) {
+    const fila = porJuego.get(p.juego) ?? { grado: 0, consulta: 0, tarea: 0, practica: 0, total: 0 }
+    fila.grado = Math.max(fila.grado, p.grado)
+    fila[p.origen]++
+    fila.total++
+    porJuego.set(p.juego, fila)
+  }
+  const filas = [...porJuego.entries()].sort(
+    (a, b) => b[1].total - a[1].total || nombreJuego(a[0]).localeCompare(nombreJuego(b[0]), "es"),
+  )
+  return {
+    titulo,
+    vacio: null,
+    resumen: `Jugó ${plural(foto.partidas.length, "vez", "veces")}, en ${plural(filas.length, "juego", "juegos")}. "En consulta" es con el profesional; "En tareas", las que dejó el profesional; "En casa", la práctica libre.`,
+    tabla: {
+      columnas: [
+        { titulo: "Juego", ancho: 2.4 },
+        { titulo: "Grado alcanzado", ancho: 1.3, alinear: "derecha" },
+        { titulo: "En consulta", ancho: 1.1, alinear: "derecha" },
+        { titulo: "En tareas", ancho: 1.1, alinear: "derecha" },
+        { titulo: "En casa", ancho: 1, alinear: "derecha" },
+      ],
+      filas: filas.map(([juego, f]) => [
+        nombreJuego(juego),
+        `Grado ${f.grado}`,
+        ...ORIGENES_TUTOR.map((o) => String(f[o])),
+      ]),
+    },
+  }
+}
+
+function tareasTutor(foto: FotoInformeTutor): TablaSeccionModelo {
+  const titulo = "Tareas"
+  if (foto.tareas.length === 0) return { titulo, vacio: "Todavía no tiene tareas.", resumen: null, tabla: null }
+
+  const hechas = foto.tareas.filter((t) => t.estado === "hecha").length
+  const conLimite = foto.tareas.some((t) => t.fecha_limite)
+  return {
+    titulo,
+    vacio: null,
+    resumen: `${plural(foto.tareas.length, "tarea", "tareas")}; ${plural(hechas, "hecha", "hechas")}.`,
+    tabla: {
+      columnas: [
+        { titulo: "Tarea", ancho: 1.6 },
+        { titulo: "Juegos", ancho: 2.6 },
+        { titulo: "Asignada", ancho: 1.4 },
+        ...(conLimite ? [{ titulo: "Para hacer hasta", ancho: 1.2 }] : []),
+        { titulo: "Hecha", ancho: 1.1 },
+      ],
+      filas: foto.tareas.map((t) => [
+        t.nombre?.trim() || (t.es_mision ? "Misión" : "Tarea"),
+        t.juegos.map((i) => `${nombreJuego(i.juego)} (grado ${i.grado})`).join("\n") || "—",
+        `${fecha(t.created_at)}\n${t.profesional ?? OTRO_PROFESIONAL}`,
+        ...(conLimite ? [t.fecha_limite ? fecha(t.fecha_limite) : "—"] : []),
+        t.estado === "hecha" ? fecha(t.completada_at) : "Todavía no",
+      ]),
     },
   }
 }

@@ -16,6 +16,7 @@ import type {
   DenominacionModelo,
   EntrenamientoModelo,
   EvaluacionModelo,
+  EvaluacionesTutorModelo,
   EvolucionModelo,
   ModeloInforme,
   TablaSeccionModelo,
@@ -230,8 +231,39 @@ function SeccionTabla({ seccion }: { seccion: TablaSeccionModelo }) {
   )
 }
 
+/** Informe del tutor (S17b): todas las evaluaciones, una tabla por evaluación. */
+function SeccionEvaluacionesTutor({ ev }: { ev: EvaluacionesTutorModelo }) {
+  if (ev.vacio) return <SeccionVacia titulo={ev.titulo} texto={ev.vacio} />
+  return (
+    <>
+      {ev.lista.map((e, i) => (
+        <TablaPdf
+          key={`${e.subtitulo}-${i}`}
+          tabla={e.tabla}
+          antes={
+            <>
+              {i === 0 ? (
+                <>
+                  <Espacio />
+                  <TituloSeccion>{ev.titulo}</TituloSeccion>
+                  <Text style={[s.parrafo, s.atenuado]}>{ev.nota}</Text>
+                </>
+              ) : (
+                <View style={{ height: 10 }} />
+              )}
+              <Text style={[s.parrafo, s.negrita]}>{e.subtitulo}</Text>
+              {e.registradoPor && <Text style={[s.parrafo, s.atenuado]}>La tomó {e.registradoPor}.</Text>}
+            </>
+          }
+        />
+      ))}
+    </>
+  )
+}
+
 export function DocumentoInforme({ modelo }: { modelo: ModeloInforme }) {
   const seg = modelo.seguimiento
+  const tutor = modelo.tutor
   const profesional = modelo.variante === "profesional"
   return (
     <Document title={modelo.titulo} author={modelo.emisor ?? "Lecxico"} creator="Lecxico" producer="Lecxico" language="es-AR">
@@ -246,6 +278,10 @@ export function DocumentoInforme({ modelo }: { modelo: ModeloInforme }) {
         {seg?.entrenamiento && <SeccionEntrenamiento ent={seg.entrenamiento} />}
         {seg?.tareas && <SeccionTabla seccion={seg.tareas} />}
         {seg?.practica && <SeccionTabla seccion={seg.practica} />}
+
+        {tutor && <SeccionEvaluacionesTutor ev={tutor.evaluaciones} />}
+        {tutor && <SeccionTabla seccion={tutor.entrenamiento} />}
+        {tutor && <SeccionTabla seccion={tutor.tareas} />}
 
         {modelo.observaciones && (
           <View style={s.grupo} wrap={false}>

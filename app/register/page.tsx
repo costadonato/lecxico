@@ -462,6 +462,12 @@ function FormNino({ onRegistrado }: { onRegistrado: OnRegistrado }) {
               onConfirmacion={setConfirmacion}
               error={errores.password}
             />
+            {/* Consentimiento informado (V8, S17b): cómo accede el tutor a la información. */}
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Los resultados de las evaluaciones y del entrenamiento los ve el profesional que acompaña al niño. Como
+              tutor/a, accedés a esa información con un informe a pedido: te llega por correo un enlace que se abre
+              iniciando sesión con la cuenta del niño y vence a los 7 días.
+            </p>
             <CasillaTyC
               id="acepta"
               checked={acepta}

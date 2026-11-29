@@ -57,6 +57,10 @@ export default defineConfig({
         "lib/informes/opciones.ts",
         "lib/informes/periodo.ts",
         "lib/informes/modelo.ts",
+        "lib/informes/tutor.ts",
+        "lib/informes/correo.ts",
+        "lib/informes/foto.ts",
+        "lib/informes/acciones-tutor.ts",
       ],
       thresholds: {
         lines: 80,

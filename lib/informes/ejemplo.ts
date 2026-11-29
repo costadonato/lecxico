@@ -8,6 +8,7 @@ import type { DatosInforme, TareaInforme, TestInforme } from "@/lib/informes/mod
 import type { OpcionesInforme } from "@/lib/informes/opciones"
 import type { PartidaSeguimiento } from "@/lib/seguimiento/entrenamiento"
 import type { BloqueCodigo } from "@/lib/test/bloques"
+import { armarFoto, type FotoInformeTutor } from "@/lib/informes/foto"
 
 export const HOY_EJEMPLO = new Date("2026-11-27T15:00:00-03:00")
 
@@ -203,4 +204,21 @@ export function opcionesEjemplo(cambios: Partial<OpcionesInforme> = {}): Opcione
     observaciones: OBSERVACIONES_EJEMPLO,
     ...cambios,
   }
+}
+
+/**
+ * La foto del informe del tutor (S17b) armada con los mismos datos de
+ * ejemplo, como la arma el servidor (armarFoto): los tests con sus bloques,
+ * las partidas y las tareas, con el nombre de quien registró cada cosa.
+ */
+export function fotoEjemplo(cambios: Partial<DatosInforme> = {}): FotoInformeTutor {
+  const d = datosEjemplo({ nombresProfesionales: { [USUARIO_EJEMPLO]: "Laura Gómez", [OTRO_EJEMPLO]: "Ana Arias" }, ...cambios })
+  return armarFoto({
+    perfil: { nombre: d.nino.nombre, apellido: d.nino.apellido },
+    nino: { fecha_nacimiento: d.nino.fecha_nacimiento, etapa_escolar: d.nino.etapa_escolar },
+    tests: d.tests.map(({ bloques, ...t }) => ({ ...t, test_bloque_resultado: bloques.map(({ detalle: _d, ...b }) => ({ ...b, tiempo_ms: b.tiempo_ms ?? null, errores: b.errores ?? null })) })),
+    partidas: d.partidas.map((p) => ({ ...p, nivel: "primario" as const })),
+    tareas: d.tareas.map(({ items, ...t }) => ({ ...t, entrenamiento_tarea_item: items })),
+    nombres: d.nombresProfesionales,
+  })
 }

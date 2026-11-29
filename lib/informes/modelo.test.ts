@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest"
 import {
   HOY_EJEMPLO,
   OTRO_EJEMPLO,
+  PARTIDAS_EJEMPLO,
   TESTS_EJEMPLO,
   USUARIO_EJEMPLO,
   datosEjemplo,
+  fotoEjemplo,
   opcionesEjemplo,
 } from "@/lib/informes/ejemplo"
 import {
@@ -20,8 +22,8 @@ import {
 } from "@/lib/informes/modelo"
 import type { OpcionesInforme } from "@/lib/informes/opciones"
 
-const informe = (o: Partial<OpcionesInforme> = {}, d = datosEjemplo(), variante: "profesional" | "tutor" = "profesional") =>
-  construirInforme(d, opcionesEjemplo(o), variante, HOY_EJEMPLO)
+const informe = (o: Partial<OpcionesInforme> = {}, d = datosEjemplo()) =>
+  construirInforme(d, opcionesEjemplo(o), "profesional", HOY_EJEMPLO)
 
 const [ULTIMA, DE_OTRO] = TESTS_EJEMPLO
 
@@ -417,44 +419,149 @@ function recorrer(valor: unknown, claves: string[] = [], textos: string[] = []) 
   return { claves, textos }
 }
 
-describe("variante tutor", () => {
-  const d = datosEjemplo({ tests: [...TESTS_EJEMPLO, INICIAL], emisor: null })
-  const m = construirInforme(d, opcionesEjemplo(), "tutor", HOY_EJEMPLO)
+describe("variante tutor (desde la foto del pedido)", () => {
+  const foto = fotoEjemplo({ tests: [...TESTS_EJEMPLO, INICIAL] })
+  const m = construirInforme(foto, null, "tutor", HOY_EJEMPLO)
+  const t = m.tutor!
 
-  it("no tiene ningún campo de franja, bandas, leyendas ni recomendación", () => {
+  it("no tiene ningún campo ni texto de franja, bandas, leyendas ni recomendación", () => {
     const { claves, textos } = recorrer(m)
     expect(claves.filter((k) => /franja|banda|recomendacion|leyenda/i.test(k))).toEqual([])
-    expect(textos.filter((t) => /franja|recomendaci|a observar|intermedio|correcto/i.test(t))).toEqual([])
+    expect(textos.filter((x) => /franja|recomendaci|a observar|intermedio|correcto/i.test(x))).toEqual([])
+    expect(textos.filter((x) => /\btest\b|prueba/i.test(x))).toEqual([])
   })
 
-  it("título y aclaración del tutor, sin observaciones ni 'vinculado desde'", () => {
+  it("título, aclaración y pie del tutor, sin observaciones, emisor ni 'vinculado desde'", () => {
+    expect(m.variante).toBe("tutor")
     expect(m.titulo).toBe("Informe de evaluaciones y entrenamiento")
     expect(m.aclaracion).toBe(
       "Este informe no es un diagnóstico. Si tenés dudas sobre los resultados, consultá con el profesional que acompaña a Martina.",
     )
+    expect(m.pie).toBe(PIE)
+    expect(m.confidencialidad).toBe(CONFIDENCIALIDAD)
     expect(m.observaciones).toBeNull()
     expect(m.emisor).toBeNull()
+    expect(m.evaluacion).toBeNull()
+    expect(m.seguimiento).toBeNull()
     expect(m.nino.map((f) => f.etiqueta)).not.toContain("Vinculado desde")
   })
 
-  it("igual muestra los datos: aciertos, tiempos y resúmenes en texto", () => {
-    expect(m.evaluacion?.filas[0]).toEqual({ bloque: "Discriminación Auditiva", aciertos: 5, total: 5, porcentaje: "100 %", detalle: [] })
-    expect(m.seguimiento?.evolucion?.niveles[0].graficos[0].resumen).toBe("Discriminación Auditiva: de 60 % a 100 % en 3 evaluaciones.")
-    expect(m.seguimiento?.denominacion?.niveles[0].resumen).toBe("Tiempo de 2:31 a 2:05 en 3 evaluaciones.")
-    expect(m.seguimiento?.denominacion?.niveles[0].tabla.columnas).toHaveLength(4)
+  it("la fecha de emisión y el período son los del pedido; los profesionales van en los datos", () => {
+    expect(m.fechaEmision).toBe("27/11/2026")
+    expect(m.periodo).toBe("Todo el historial (hasta el 27/11/2026)")
+    expect(m.nino.at(-1)).toEqual({ etiqueta: "Profesionales", valor: "Ana Arias, Laura Gómez" })
+    expect(m.nombreArchivo).toBe(nombreArchivoInforme({ nombre: "Martina", apellido: "Fernández" }, "2026-11-27"))
   })
 
-  it("resúmenes del tutor con una sola evaluación y sin tiempo", () => {
+  it("todas las evaluaciones, de la más nueva a la más vieja, con 'respondió bien X de Y'", () => {
+    expect(t.evaluaciones.vacio).toBeNull()
+    expect(t.evaluaciones.lista).toHaveLength(TESTS_EJEMPLO.length + 1)
+    const [ultima] = t.evaluaciones.lista
+    expect(ultima.subtitulo).toBe("Evaluación del 05/11/2026 · Nivel Primario")
+    expect(ultima.registradoPor).toBe("Laura Gómez")
+    expect(ultima.tabla.filas[0]).toEqual(["Discriminación Auditiva", "Respondió bien 5 de 5."])
+    expect(t.evaluaciones.lista.at(-1)?.subtitulo).toBe("Evaluación del 10/03/2026 · Nivel Inicial")
+    expect(t.evaluaciones.lista.map((e) => e.registradoPor)).toContain("Ana Arias")
+  })
+
+  it("denominación rápida con tiempo y errores; sin tiempo, los aciertos", () => {
+    const den = ULTIMA.bloques.find((b) => b.bloque_codigo === "denominacion_rapida")!
+    expect(t.evaluaciones.lista[0].tabla.filas.at(-1)).toEqual([
+      "Denominación Rápida",
+      `Tardó 2:05 y tuvo ${den.errores} errores.`,
+    ])
     const viejo: TestInforme = {
       ...INICIAL,
+      profesional_id: null,
       bloques: [
         INICIAL.bloques[0],
         { bloque_codigo: "denominacion_rapida", orden: 5, correctas: 8, total: 10, tiempo_ms: null, errores: null },
+        { bloque_codigo: "conciencia_silabica", orden: 3, correctas: 2, total: 4, tiempo_ms: null, errores: null },
       ],
     }
-    const una = construirInforme(datosEjemplo({ tests: [viejo] }), opcionesEjemplo(), "tutor", HOY_EJEMPLO)
-    expect(una.seguimiento?.evolucion?.niveles[0].graficos[0].resumen).toBe("Discriminación Auditiva: 83 % en 1 evaluación.")
-    expect(una.seguimiento?.denominacion?.niveles[0].resumen).toBe("Sin tiempo registrado en estas evaluaciones.")
+    const una = construirInforme(fotoEjemplo({ tests: [viejo] }), null, "tutor", HOY_EJEMPLO).tutor!
+    expect(una.evaluaciones.lista[0].registradoPor).toBe(OTRO_PROFESIONAL)
+    expect(una.evaluaciones.lista[0].tabla.filas.map((f) => f[1])).toEqual([
+      "Respondió bien 5 de 6.",
+      "Respondió bien 2 de 4.",
+      "Respondió bien 8 de 10. Sin tiempo registrado.",
+    ])
+    const unError = construirInforme(
+      fotoEjemplo({ tests: [{ ...INICIAL, bloques: [{ ...INICIAL.bloques[2], errores: 1, correctas: 47 }] }] }),
+      null,
+      "tutor",
+      HOY_EJEMPLO,
+    ).tutor!
+    expect(unError.evaluaciones.lista[0].tabla.filas[0][1]).toBe("Tardó 1:35 y tuvo 1 error.")
+  })
+
+  it("entrenamiento por juego: grado alcanzado y veces en consulta, tareas y en casa", () => {
+    const e = t.entrenamiento
+    expect(e.vacio).toBeNull()
+    expect(e.resumen).toContain(`Jugó ${PARTIDAS_EJEMPLO.length} veces, en 7 juegos.`)
+    expect(e.tabla?.columnas.map((c) => c.titulo)).toEqual(["Juego", "Grado alcanzado", "En consulta", "En tareas", "En casa"])
+    // Detective y Rima tienen 4 partidas cada uno: van primero, por nombre.
+    expect(e.tabla?.filas[0]).toEqual(["Detective de sonidos", "Grado 2", "2", "1", "1"])
+    expect(e.tabla?.filas[1]).toEqual(["Rima", "Grado 2", "1", "1", "2"])
+    const una = construirInforme(fotoEjemplo({ partidas: [PARTIDAS_EJEMPLO[0]] }), null, "tutor", HOY_EJEMPLO).tutor!
+    expect(una.entrenamiento.resumen).toMatch(/^Jugó 1 vez, en 1 juego\./)
+  })
+
+  it("tareas: cuáles, quién y cuándo se asignaron y cuándo se hicieron", () => {
+    const ta = t.tareas
+    expect(ta.resumen).toBe("2 tareas; 1 hecha.")
+    expect(ta.tabla?.columnas.map((c) => c.titulo)).toEqual(["Tarea", "Juegos", "Asignada", "Hecha"])
+    expect(ta.tabla?.filas[0]).toEqual([
+      "Rimas y sonidos",
+      "Rima (grado 2)\nDetective de sonidos (grado 2)",
+      "20/11/2026\nLaura Gómez",
+      "24/11/2026",
+    ])
+    expect(ta.tabla?.filas[1][3]).toBe("Todavía no")
+    expect(ta.tabla?.filas[1][2]).toBe("25/11/2026\nAna Arias")
+  })
+
+  it("tareas con fecha límite (columnas de la 0009), misiones, sin nombre ni juegos y de un profesional que borró su cuenta", () => {
+    const base = fotoEjemplo()
+    const foto2 = {
+      ...base,
+      tareas: [
+        { ...base.tareas[0], fecha_limite: "2026-11-30" },
+        { ...base.tareas[1], nombre: null, es_mision: true, profesional: null, juegos: [] },
+        { ...base.tareas[1], nombre: "  ", es_mision: false },
+      ],
+    }
+    const ta = construirInforme(foto2, null, "tutor", HOY_EJEMPLO).tutor!.tareas
+    expect(ta.tabla?.columnas.map((c) => c.titulo)).toContain("Para hacer hasta")
+    expect(ta.tabla?.filas[0][3]).toBe("30/11/2026")
+    expect(ta.tabla?.filas[1].slice(0, 4)).toEqual(["Misión", "—", `25/11/2026\n${OTRO_PROFESIONAL}`, "—"])
+    expect(ta.tabla?.filas[2][0]).toBe("Tarea")
+  })
+
+  it("sin evaluaciones, partidas ni tareas: cada sección dice por qué está vacía", () => {
+    const vacio = construirInforme(fotoEjemplo({ tests: [], partidas: [], tareas: [] }), null, "tutor", HOY_EJEMPLO)
+    expect(vacio.tutor?.evaluaciones.vacio).toBe("Todavía no hay evaluaciones registradas.")
+    expect(vacio.tutor?.entrenamiento.vacio).toBe("Todavía no jugó ningún juego.")
+    expect(vacio.tutor?.tareas.vacio).toBe("Todavía no tiene tareas.")
+    expect(vacio.nino.map((f) => f.etiqueta)).not.toContain("Profesionales")
+    const uno = construirInforme(fotoEjemplo({ tests: [ULTIMA], tareas: [] }), null, "tutor", HOY_EJEMPLO)
+    expect(uno.nino.at(-1)).toEqual({ etiqueta: "Profesional", valor: "Laura Gómez" })
+  })
+
+  it("evaluaciones del mismo día por hora de carga; fechas inválidas y bloques desconocidos no rompen", () => {
+    const manana: TestInforme = { ...INICIAL, id: "a", created_at: "2026-03-10T09:00:00-03:00" }
+    const tarde: TestInforme = { ...INICIAL, id: "b", created_at: "2026-03-10T18:00:00-03:00", profesional_id: OTRO_EJEMPLO }
+    const rota: TestInforme = { ...INICIAL, id: "c", fecha: "x", created_at: "x", bloques: [] }
+    const foto = fotoEjemplo({ tests: [rota, manana, tarde] })
+    foto.evaluaciones[0].bloques.push({ bloque_codigo: "otro" as never, orden: 9, correctas: 1, total: 2, tiempo_ms: null, errores: null })
+    const lista = construirInforme(foto, null, "tutor", HOY_EJEMPLO).tutor!.evaluaciones.lista
+    expect(lista.map((e) => e.registradoPor)).toEqual(["Ana Arias", "Laura Gómez", "Laura Gómez"])
+    expect(lista[2].subtitulo).toBe("Evaluación del — · Nivel Inicial")
+    expect(lista[2].tabla.filas).toEqual([["otro", "Respondió bien 1 de 2."]])
+  })
+
+  it("con una fecha de pedido inválida no falla", () => {
+    expect(construirInforme(fotoEjemplo(), null, "tutor", new Date("x")).fechaEmision).toBe("01/01/1970")
   })
 })
 
