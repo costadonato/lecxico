@@ -15,7 +15,7 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 
 ## Módulos medidos
 
-37 módulos.
+44 módulos.
 
 | Área | Módulo | Qué tiene |
 | --- | --- | --- |
@@ -52,6 +52,13 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 | Seguimiento | `lib/seguimiento/entrenamiento.ts` | Partidas por semana y por origen, resumen por juego |
 | Seguimiento | `lib/seguimiento/datos.ts` | Lectura de los datos del seguimiento (recibe el cliente de Supabase) |
 | Tareas | `lib/tareas/tareas.ts` | Tareas para el hogar (S15a): reglas de fechas (las mismas que `crear_tarea`), estado para el profesional, avance, filtros y orden del listado, armado de la lista de juegos y lectura de `tareas_del_nino` |
+| Informes | `lib/informes/opciones.ts` | Informe del profesional (S17a): opciones por defecto, evaluaciones elegibles, autoría incluida y validación de las opciones |
+| Informes | `lib/informes/periodo.ts` | Período del informe (S17a): rango de cada opción en días de Argentina, día válido y `enRango` |
+| Informes | `lib/informes/modelo.ts` | Modelo del informe (`construirInforme`): variante del profesional (con franjas y recomendación si se pide) y del tutor (S17b, sin franjas ni recomendación); nombre del archivo |
+| Informes | `lib/informes/tutor.ts` | Informe del tutor (S17b): token del enlace y su hash, enmascarado del correo, configuración del envío y mensajes de error |
+| Informes | `lib/informes/correo.ts` | Correo del informe del tutor (S17b): asunto, texto y HTML escapado, sin resultados |
+| Informes | `lib/informes/foto.ts` | Foto del informe del tutor (S17b): armado de la foto (sin franjas ni ids), autores y validación de la foto guardada |
+| Informes | `lib/informes/acciones-tutor.ts` | Acciones del informe del tutor (S17b): pedir el informe, abrir el enlace y fecha del último pedido (las pruebas reemplazan Supabase y el envío) |
 | Inicio | `lib/inicio/actividad.ts` | Actividad reciente del inicio del profesional |
 | Interfaz | `lib/personajes.ts` | Personajes y poses de Lex y Lumo |
 | Interfaz | `lib/niveles.ts` | Nivel de color de un porcentaje de acierto |
@@ -61,21 +68,22 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 
 | Categoría | Archivos | Motivo |
 | --- | --- | --- |
-| Acceso a Supabase o al servidor | `lib/supabase/admin.ts`, `client.ts`, `server.ts`; `lib/tutor/acciones.ts`, `verificar-contrasena.ts`; `lib/test/guardar-test.ts`, `ninos-para-test.ts`; `lib/ninos/detalle.ts`; `lib/vinculos.ts`; `lib/tareas/datos.ts` (S15a: envoltorios de `crear_tarea`, `cancelar_tarea`, `tareas_del_nino` y `autores_de_tareas` y lecturas de tareas; las reglas están en la 0009 y se prueban en `supabase/tests/0009_tareas.sql`) | Dependen de la base, de la sesión o del servidor de Next.js. Se verifican con las pruebas SQL (`supabase/tests/`) y en la aplicación |
+| Acceso a Supabase o al servidor | `lib/supabase/admin.ts`, `client.ts`, `server.ts`; `lib/tutor/acciones.ts`, `verificar-contrasena.ts`; `lib/test/guardar-test.ts`, `ninos-para-test.ts`; `lib/ninos/detalle.ts`; `lib/vinculos.ts`; `lib/tareas/datos.ts` (S15a: envoltorios de `crear_tarea`, `cancelar_tarea`, `tareas_del_nino` y `autores_de_tareas` y lecturas de tareas; las reglas están en la 0009 y se prueban en `supabase/tests/0009_tareas.sql`); `lib/informes/datos.ts` (S17a: lecturas del informe del profesional con el cliente de Supabase), `envio.ts` (S17b: envío del correo por SMTP) y `foto-servidor.ts` (S17b: lectura con `service_role` de la foto del informe del tutor) | Dependen de la base, de la sesión o del servidor de Next.js. Se verifican con las pruebas SQL (`supabase/tests/`) y en la aplicación |
 | Hooks de React | `lib/auth/use-nombre-usuario.ts`, `use-perfil-pagina.ts`; `lib/entrenamiento/use-audio.ts`; `lib/hooks/use-voz.ts`; `lib/test/use-acceso-test.ts`, `use-salida-test.tsx` | Necesitan el DOM y un componente montado; las pruebas de Vitest corren en Node |
 | Tipos, textos y constantes | `lib/types/database.ts`; `lib/sitio.ts`; `lib/compromiso.ts`; `lib/utils.ts` (envoltorio de librerías) | No tienen lógica propia para probar |
+| Datos ficticios | `lib/informes/ejemplo.ts` (S17a: datos de una niña ficticia para las pruebas y para los informes de ejemplo de `docs/evidencias/`) | Son datos de prueba, no lógica |
 
 ## Resultado de hoy
 
-`npm run coverage` del 29/11/2026, con S15b y su ajuste (el recorrido de la misión como reductor en `lib/entrenamiento/misiones.ts`, al 100 % de líneas y ramas):
+`npm run coverage` del 29/11/2026, con S15, S16 y S17 integrados en `main` (suma los módulos de `lib/informes/` y la prueba del PDF en `components/informes/pdf/`):
 
 | Medida | Resultado |
 | --- | --- |
-| Líneas | 99,91 % (1156/1157) |
-| Ramas | 98,74 % (947/959) |
-| Sentencias | 99,66 % (1480/1485) |
-| Funciones | 100 % (474/474) |
-| Archivos de prueba | 36 |
-| Pruebas | 693 |
+| Líneas | 99,93 % (1557/1558) |
+| Ramas | 97,99 % (1317/1344) |
+| Sentencias | 99,69 % (1966/1972) |
+| Funciones | 100 % (633/633) |
+| Archivos de prueba | 45 |
+| Pruebas | 834 |
 
-Resultados anteriores: 28/11/2026 (S15a), líneas 99,9 % (1107/1108), ramas 98,67 % (893/905), 35 archivos y 664 pruebas; 27/11/2026, líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.
+Resultados anteriores: 29/11/2026 (S15b), líneas 99,91 % (1156/1157), ramas 98,74 % (947/959), 36 archivos y 693 pruebas; 28/11/2026 (S15a), líneas 99,9 % (1107/1108), ramas 98,67 % (893/905), 35 archivos y 664 pruebas; 27/11/2026, líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.
