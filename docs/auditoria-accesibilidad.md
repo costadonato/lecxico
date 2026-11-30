@@ -1,0 +1,92 @@
+# Auditoría de accesibilidad (WCAG 2.2 AA)
+
+Métrica AC de la propuesta V6.1: cumplimiento de los criterios WCAG 2.2 de nivel AA en las pantallas principales, evaluado con una auditoría automática y una revisión manual de contraste, navegación por teclado, textos alternativos y tamaño de texto. Meta: ningún incumplimiento de nivel A o AA.
+
+## Primera pasada — 29/11/2026
+
+- **Entorno:** https://lecxico-three.vercel.app, versión de `main` del 29/11 (S15 y S17 integrados).
+- **Cuentas de prueba:** profesional (con un niño de nivel inicial y uno de primario) y cuenta de niño de nivel inicial. El tutor usa la cuenta del niño.
+- **Responsable:** Donato Costa.
+
+### Herramientas y método
+
+1. **Auditoría automática:** axe-core 4.10.2 con las reglas de WCAG 2.0, 2.1 y 2.2 de nivel A y AA, ejecutada en cada pantalla. La corrida se hace después de que terminan las animaciones de entrada, para no medir colores a mitad de transición.
+2. **Contraste sobre degradados:** axe no puede medir el contraste del texto que está sobre un degradado (el fondo rosado del profesional, el bloque rojo de la landing). Esos casos se calcularon aparte:
+   - se compone la pila real de fondos debajo del texto (colores, opacidades y degradados radiales evaluados en las esquinas y el centro del texto);
+   - los casos dudosos se verificaron midiendo los píxeles de una captura.
+3. **Anchos:** 375 px (teléfono), 320 px (equivale al zoom de 400 % para 1.4.10) y 1280 px (escritorio).
+4. **Teclado:** recorrido con Tab real en el inicio del profesional, el detalle del niño, el armado de tareas y un juego. Se revisó:
+   - el orden del foco;
+   - el foco visible (`:focus-visible`);
+   - que el foco no quede tapado por elementos fijos;
+   - que los diálogos atrapen el foco, se cierren con Escape y devuelvan el foco.
+5. **Espaciado de texto (1.4.12):** se aplicaron interlineado 1,5, espaciado entre letras 0,12 em, entre palabras 0,16 em y entre párrafos 2 em, buscando texto recortado.
+6. **Otros:**
+   - movimiento en bucle (2.2.2);
+   - títulos de página (2.4.2);
+   - idioma del documento;
+   - textos alternativos;
+   - tamaño de los objetivos táctiles (2.5.8, incluido en axe).
+
+### Pantallas revisadas
+
+| Grupo | Pantallas |
+| --- | --- |
+| Públicas | `/`, `/login`, `/register`, `/recuperar`, `/dislexia`, `/terminos`, `/privacidad` |
+| Profesional | `/dashboard` (con el panel de actividad reciente), `/ninos`, `/ninos/[id]` de los dos niños (franjas, historial, seguimiento con sus dos pestañas, "Ver datos en tabla", modal de ampliar y diálogo "Generar informe"), `/tareas`, `/tareas/nueva` (pasos 1 y 2), `/entrenar`, `/ninos/[id]/entrenamiento`, juegos en consulta (Detective de sonidos, Eco de palabras, Leé y descubrí), `/test`, `/test/inicial` y `/test/primaria` (primer bloque), `/perfil` |
+| Niño y tutor | `/dashboard`, `/entrenamiento`, juego en práctica (Rima), misión (`/entrenamiento/misiones/jardin-sonidos`), `/mis-tareas`, `/mis-profesionales`, `/perfil` con el diálogo "Pedir informe", `/informe/[token]` con un enlace no válido |
+
+### Resultado de la auditoría automática
+
+axe no encontró violaciones de nivel A ni AA en ninguna de las pantallas, en ninguno de los tres anchos.
+
+Los avisos de "necesita revisión" fueron de tres tipos, y se revisaron uno por uno:
+
+- **`aria-controls` que apunta a un panel cerrado:** es esperable.
+- **`aria-hidden` en el fondo mientras un diálogo de Radix tiene el foco:** es esperable.
+- **Contraste sobre degradados:** se resolvió con el método del punto 2.
+
+### Incumplimientos encontrados
+
+| # | Criterio | Nivel | Dónde | Detalle |
+| --- | --- | --- | --- | --- |
+| 1 | 1.4.11 Contraste no textual | AA | Toda la app | Los anillos de foco son translúcidos. El componente `Button` usa `ring-ring/40` y hay más de 80 usos de `ring-*/40`, `/50` y `/60` (rojo, celeste, menta, lavanda, mandarina). El rojo al 40 % da 1,8:1 contra el fondo rosado y 2,4:1 contra el propio botón rojo; el celeste, 1,2–1,4:1. El indicador de foco necesita 3:1 contra los colores adyacentes. Los campos de texto cumplen porque además cambian el borde a rojo opaco (4,3:1). |
+| 2 | 2.4.2 Página titulada | A | Casi todas las pantallas | Solo `/terminos`, `/privacidad` e `/informe/[token]` tienen título propio. El resto muestra el título general "Lecxico — Evaluación de indicadores de dislexia y entrenamiento lector", así que el título no dice en qué pantalla se está. |
+| 3 | 2.4.3 Orden del foco | A | Diálogos de confirmación y de contraseña del tutor | Al cerrar el diálogo (Escape o "Volver"), el foco queda en el `body` en vez de volver al botón que lo abrió. Se comprobó con teclado en "Pedir informe" (`/perfil`). Tienen el mismo armado (diálogo controlado sin `Trigger`) `ConfirmarDialog` (dar de baja, cancelar tarea, invitaciones) y `DialogoContrasenaTutor` (acciones del tutor). |
+| 4 | 1.4.10 Reflow | AA | `/login` | El botón "Continuar con Google (profesionales)" no hace salto de línea (`whitespace-nowrap`) y lleva la página a 464 px de ancho en un teléfono de 375 px: hay scroll horizontal. |
+| 5 | 1.4.10 Reflow | AA | Encabezado de los juegos y de la misión | A 320 px el título se corta con puntos suspensivos ("Misión de Lex y Lu…"); pasa lo mismo con los nombres largos de juego. |
+| 6 | 1.4.3 Contraste mínimo | AA | Bloque rojo final de `/` y de `/dislexia` | El párrafo en blanco al 90 % (20 px y 18 px) da unos 4,3:1. El botón "Qué es la dislexia" / "Cómo funciona" (blanco sobre rojo con 10 % de blanco, 18 px seminegrita) da unos 4,4:1. Hace falta 4,5:1. |
+| 7 | 2.2.2 Pausar, detener, ocultar | A | Fondos decorados y personajes | Hay animaciones decorativas en bucle infinito (objetos flotantes de `FondoDecorado`, sombra que late debajo de los personajes, gestos de Lumo) que solo se detienen con "reducir movimiento" del sistema y no tienen un control en la página. Se toma como incumplimiento para no dejar dudas. Quedan exceptuadas las animaciones que son parte de la actividad (las gotas de Lluvia) y las que acompañan un audio mientras suena. |
+
+### Lo que cumple
+
+- **Contraste del texto (1.4.3):** todo el texto del profesional y del niño llega a 4,5:1 o más, o a 3:1 en texto grande. El gris apagado sobre el fondo rosado da unos 5,3–5,5:1 donde aparece.
+- **Teclado (2.1.1, 2.1.2):** todo se puede hacer con teclado. Las pestañas del seguimiento usan flechas, y los diálogos atrapan el foco y se cierran con Escape. El modal de ampliar gráfico y el diálogo del informe devuelven el foco al cerrar.
+- **Foco visible (2.4.7):** cada parada tiene `:focus-visible` con indicador; el problema es su contraste (punto 1).
+- **Foco no tapado (2.4.11):** en escritorio nada queda tapado. En `/tareas/nueva`, a 375 px, la barra fija "Tu tarea" tapa hasta el 79 % de algunas tarjetas de juego, pero nunca entera.
+- **Reflow (1.4.10):** sin scroll horizontal a 320 px en el profesional, los juegos, la evaluación y el lado del niño (salvo los puntos 4 y 5). Las tablas pasan a tarjetas en el teléfono.
+- **Espaciado de texto (1.4.12):** no se pierde texto visible.
+- **Nombres y roles (4.1.2):** botones, enlaces, interruptores y campos tienen nombre. Los enlaces de grado dicen "Jugar Detective de sonidos, grado 1" y están en un grupo con nombre. Los dibujos de los juegos tienen el nombre de la palabra.
+- **Imágenes (1.1.1):** las imágenes de Lex y Lumo tienen texto alternativo, o `alt` vacío cuando son decorativas.
+- **Idioma del documento (3.1.1):** `lang="es"`.
+- **Tamaño de los objetivos (2.5.8):** se cumple; los botones de los juegos miden 44 px o más.
+- **Mensajes de estado (4.1.3):** el error del enlace no válido usa `role="alert"` y los avisos usan `role="status"`.
+
+### Mejoras que no son incumplimientos
+
+- Asociar el mensaje de error de cada campo con `aria-describedby` (`components/auth/campos.tsx`), para que el lector de pantalla lo lea al volver al campo.
+- En la evaluación, los dos botones "Escuchar" del par de palabras tienen el mismo nombre; conviene "Escuchar PALA" y "Escuchar BALA".
+- En el inicio del profesional, cada tarjeta tiene dos paradas de Tab con el mismo nombre; sobra una.
+- En `/tareas/nueva`, un `scroll-padding-bottom` evitaría que la barra fija tape las tarjetas al recibir el foco.
+
+### Fuera de esta pasada
+
+- El informe del tutor con un enlace válido; se revisó la pantalla con un enlace no válido, que tiene la misma estructura.
+- El bloque de denominación rápida de la evaluación.
+- `/mis-tareas` con tareas cargadas (el niño de prueba no tenía).
+- Los mensajes de error del login.
+- Una pasada con lector de pantalla (NVDA).
+
+## Segunda pasada — después de las correcciones
+
+Pendiente.
