@@ -28,7 +28,7 @@ yarn-error.log*
 next-env.d.ts
 
 # claude code
-.claude/
+.claude/settings.local.json
 
 # vitest
 /coverage
