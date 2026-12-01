@@ -475,7 +475,10 @@ function TestInicial() {
                 <div key={i} className="flex items-center gap-4">
                   <div className="flex flex-col items-center gap-2">
                     <ChipEstimulo className="px-5 py-2 text-2xl font-extrabold tracking-wide sm:text-3xl">{word}</ChipEstimulo>
-                    <BotonAudio onClick={() => speak(word)}>Escuchar</BotonAudio>
+                    {/* Un nombre distinto por palabra: "Escuchar PALA", "Escuchar BALA". */}
+                    <BotonAudio onClick={() => speak(word)} aria-label={`Escuchar ${word}`}>
+                      Escuchar
+                    </BotonAudio>
                   </div>
                   {i < arr.length - 1 && (
                     <span className="hidden text-3xl font-bold text-muted-foreground/60 sm:inline sm:text-4xl">–</span>

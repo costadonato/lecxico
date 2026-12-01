@@ -371,14 +371,14 @@ export default function LandingPage() {
 
       {/* CTA */}
       <section className="px-4 pb-8 pt-20">
-        <div className="fondo-rojo relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] px-6 py-14 shadow-elevada sm:px-12 md:py-16">
+        <div className="fondo-rojo foco-claro relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] px-6 py-14 shadow-elevada sm:px-12 md:py-16">
           <div aria-hidden="true" className="textura-puntos absolute inset-0 opacity-30 invert" />
           <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
             <div className="space-y-6 text-center md:text-left">
               <h2 className="text-balance text-3xl font-bold text-white md:text-5xl">
                 ¿Trabajás con niños que están aprendiendo a leer?
               </h2>
-              <p className="text-pretty text-xl leading-relaxed text-white/90">
+              <p className="text-pretty text-xl leading-relaxed text-white">
                 Creá tu cuenta y vinculá a los niños con los que trabajás.
               </p>
               <div className="flex flex-col justify-center gap-4 pt-2 sm:flex-row md:justify-start">
@@ -388,7 +388,7 @@ export default function LandingPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-white/40 bg-white/10 text-white shadow-none hover:border-white/60 hover:bg-white/20 hover:text-white"
+                  className="border-white/60 bg-transparent text-white shadow-none hover:border-white hover:bg-rojo-fuerte/40 hover:text-white"
                   asChild
                 >
                   <Link href="/dislexia">Qué es la dislexia</Link>

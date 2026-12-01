@@ -1,7 +1,8 @@
 "use client"
 
-import { useId } from "react"
+import { useId, useState } from "react"
 import { motion, useReducedMotion, type Transition } from "motion/react"
+import { bucleFinito } from "@/lib/movimiento"
 import { cn } from "@/lib/utils"
 
 export type EstadoLumo = "normal" | "feliz" | "pensando" | "dormido"
@@ -29,7 +30,20 @@ const C = {
 const ORIGEN_CENTRO = { transformBox: "fill-box", transformOrigin: "50% 50%" } as const
 const ORIGEN_BASE = { transformBox: "fill-box", transformOrigin: "50% 100%" } as const
 
-const BUCLE = (duration: number, extra?: Transition): Transition => ({
+type ExtraBucle = { delay?: number; repeatDelay?: number; times?: number[]; ease?: "easeOut" | "easeInOut" }
+
+/**
+ * Gestos decorativos (saltito, respiración, antenas, mirada, parpadeo, "z"):
+ * se repiten mientras entren en 5 segundos y quedan quietos en reposo
+ * (WCAG 2.2.2, bucleFinito de lib/movimiento.ts).
+ */
+const BUCLE = (duration: number, extra?: ExtraBucle): Transition => bucleFinito({ duration, ease: "easeInOut", ...extra })
+
+/**
+ * Indicador de carga de "pensando" (luces de las antenas y puntitos): sigue
+ * mientras dure la carga, como un ícono que gira. Es solo opacidad.
+ */
+const CARGA = (duration: number, extra?: ExtraBucle): Transition => ({
   duration,
   repeat: Infinity,
   ease: "easeInOut",
@@ -47,7 +61,8 @@ const BUCLE = (duration: number, extra?: Transition): Transition => ({
  * - dormido: ojos cerrados y "z" que suben (para estados vacíos).
  *
  * Con reduced-motion queda quieto: solo los puntitos de "pensando" cambian
- * de opacidad, para que se siga notando que algo está cargando.
+ * de opacidad, para que se siga notando que algo está cargando. Sin
+ * reduced-motion, los gestos se detienen solos antes de los 5 segundos.
  */
 export function LumoCara({
   estado = "normal",
@@ -173,7 +188,7 @@ function Antenas({ estado, animar }: { estado: EstadoLumo; animar: boolean }) {
               style={{ fill: C.celeste }}
               initial={{ opacity: 0 }}
               animate={{ opacity: [0, 1, 0] }}
-              transition={BUCLE(1.2, { delay: i * 0.6 })}
+              transition={CARGA(1.2, { delay: i * 0.6 })}
             />
           )}
         </motion.g>
@@ -208,7 +223,7 @@ function Ojos({ estado, animar }: { estado: EstadoLumo; animar: boolean }) {
     return (
       <motion.g
         initial={{ x: 0 }}
-        animate={animar ? { x: [-4, 4, 4, -4, -4] } : { x: 0 }}
+        animate={animar ? { x: [0, 4, 4, -4, 0] } : { x: 0 }}
         transition={BUCLE(2.6, { times: [0, 0.3, 0.5, 0.8, 1] })}
       >
         <ellipse cx={49} cy={60} rx={5} ry={6.2} style={{ fill: C.celeste }} />
@@ -223,12 +238,7 @@ function Ojos({ estado, animar }: { estado: EstadoLumo; animar: boolean }) {
       style={ORIGEN_CENTRO}
       initial={{ scaleY: 1 }}
       animate={animar ? { scaleY: [1, 1, 0.08, 1, 1, 0.08, 1] } : { scaleY: 1 }}
-      transition={{
-        duration: 6,
-        times: [0, 0.46, 0.48, 0.5, 0.92, 0.94, 0.96],
-        repeat: Infinity,
-        ease: "easeInOut",
-      }}
+      transition={BUCLE(6, { times: [0, 0.46, 0.48, 0.5, 0.92, 0.94, 0.96] })}
     >
       <ellipse cx={48} cy={63} rx={5.6} ry={7.2} style={{ fill: C.celeste }} />
       <ellipse cx={72} cy={63} rx={5.6} ry={7.2} style={{ fill: C.celeste }} />
@@ -257,7 +267,7 @@ function Boca({ estado }: { estado: EstadoLumo }) {
             style={{ fill: C.celeste }}
             initial={{ opacity: 0.3 }}
             animate={{ opacity: [0.3, 1, 0.3] }}
-            transition={BUCLE(1.2, { delay: i * 0.2 })}
+            transition={CARGA(1.2, { delay: i * 0.2 })}
           />
         ))}
       </>
@@ -267,6 +277,9 @@ function Boca({ estado }: { estado: EstadoLumo }) {
 }
 
 function Zetas({ animar }: { animar: boolean }) {
+  // Cada "z" sube y se apaga; al terminar el último ciclo queda quieta y visible.
+  const [quietas, setQuietas] = useState(false)
+  const mover = animar && !quietas
   return (
     <g style={{ fill: C.zeta }} fontWeight={700} fontFamily="inherit">
       {[
@@ -280,8 +293,10 @@ function Zetas({ animar }: { animar: boolean }) {
           y={z.y}
           fontSize={z.size}
           initial={{ opacity: 0, y: 0 }}
-          animate={animar ? { opacity: [0, 1, 0], y: [4, -6] } : { opacity: 0.8, y: 0 }}
-          transition={BUCLE(3, { delay: i * 0.9, ease: "easeOut" })}
+          animate={mover ? { opacity: [0, 1, 0], y: [4, -6] } : { opacity: 0.8, y: 0 }}
+          // Límite de 4,5 s: con los 0,4 s de volver a reposo, todo termina antes de los 5.
+          transition={mover ? bucleFinito({ duration: 3, delay: i * 0.9, ease: "easeOut" }, 4.5) : { duration: 0.4 }}
+          onAnimationComplete={() => mover && i === 2 && setQuietas(true)}
         >
           z
         </motion.text>

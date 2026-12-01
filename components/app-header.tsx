@@ -45,7 +45,7 @@ export function AppHeader({ profile }: { profile: Pick<Profile, "nombre" | "rol"
         <Link
           href="/dashboard"
           aria-label="Lecxico - Inicio"
-          className="rounded-lg py-2 outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+          className="rounded-lg py-2 outline-none foco-visible"
         >
           <LogoLecxico titulo="" className="h-5 sm:h-6" />
         </Link>
@@ -66,7 +66,7 @@ export function AppHeader({ profile }: { profile: Pick<Profile, "nombre" | "rol"
             type="button"
             onClick={handleLogout}
             aria-label="Cerrar sesión"
-            className="flex h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-rojo-suave hover:text-rojo-fuerte focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 sm:px-4"
+            className="flex h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-rojo-suave hover:text-rojo-fuerte sm:px-4 foco-visible"
           >
             <LogOut className="size-5" />
             <span className="hidden sm:inline">Cerrar sesión</span>

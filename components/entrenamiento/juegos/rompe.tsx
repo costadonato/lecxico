@@ -187,7 +187,7 @@ function RondaRompe({ item, ronda: r }: { item: ItemRompe; ronda: ReturnType<typ
             type="button"
             onClick={() => setCasilleros(item.silabas.map(() => null))}
             disabled={casilleros.every((c) => c === null)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted disabled:opacity-50 foco-visible"
           >
             <Eraser className="size-5" aria-hidden="true" />
             Borrar
@@ -196,7 +196,7 @@ function RondaRompe({ item, ronda: r }: { item: ItemRompe; ronda: ReturnType<typ
             type="button"
             onClick={listo}
             disabled={!llenos}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-menta/50 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 disabled:opacity-50 foco-visible"
           >
             <Check className="size-5" aria-hidden="true" strokeWidth={3} />
             Listo
@@ -272,7 +272,7 @@ function FichaSilaba({
       }}
       className={cn(
         "relative z-10 grid size-full touch-none select-none place-items-center rounded-2xl border-2 px-1.5 text-xl font-bold shadow-media outline-none sm:px-2 sm:text-2xl",
-        "cursor-grab active:cursor-grabbing focus-visible:ring-4 focus-visible:ring-mandarina/50 disabled:cursor-default",
+        "cursor-grab active:cursor-grabbing disabled:cursor-default foco-visible",
         verde
           ? "border-white bg-menta-fuerte text-white"
           : enCasillero

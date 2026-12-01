@@ -33,7 +33,15 @@ export function BotonGoogle({ texto, next }: { texto: string; next?: string }) {
 
   return (
     <div className="space-y-2">
-      <Button type="button" variant="outline" size="lg" className="w-full" onClick={handleClick} disabled={cargando}>
+      {/* El texto puede saltar de línea (1.4.10): sin esto, en 375 px el botón ensancha la página. */}
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="h-auto min-h-13 w-full whitespace-normal py-3 text-center"
+        onClick={handleClick}
+        disabled={cargando}
+      >
         {cargando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <IconoGoogle />}
         {texto}
       </Button>

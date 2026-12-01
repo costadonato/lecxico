@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { useDevolverFoco } from "@/components/use-devolver-foco"
 
 export interface Confirmacion {
   titulo: string
@@ -27,15 +28,20 @@ export interface Confirmacion {
 /**
  * Diálogo de confirmación controlado: abierto mientras `confirmacion` no
  * sea null. Se renderiza fuera de popovers/menús para que no se cierre
- * junto con ellos.
+ * junto con ellos. Al cerrarse, el foco vuelve al botón que lo abrió (o a
+ * `focoAlCerrar`, o al título de la página, si ese botón ya no está).
  */
 export function ConfirmarDialog({
   confirmacion,
   onCerrar,
+  focoAlCerrar,
 }: {
   confirmacion: Confirmacion | null
   onCerrar: () => void
+  /** Adónde va el foco si el botón que abrió el diálogo ya no está (por ejemplo, estaba en un popover). */
+  focoAlCerrar?: React.RefObject<HTMLElement | null>
 }) {
+  const alCerrar = useDevolverFoco(confirmacion !== null, focoAlCerrar)
   const [ejecutando, setEjecutando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -61,7 +67,7 @@ export function ConfirmarDialog({
 
   return (
     <AlertDialog open={confirmacion !== null} onOpenChange={(abierto) => !abierto && cerrar()}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={alCerrar}>
         <AlertDialogHeader>
           <AlertDialogTitle>{confirmacion?.titulo}</AlertDialogTitle>
           <AlertDialogDescription asChild>

@@ -138,7 +138,7 @@ export function Tocalo({ items, onRonda }: PropsJuego<ItemTocalo>) {
             autoFocus
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.96 }}
-            className="inline-flex min-h-16 items-center justify-center gap-3 rounded-full bg-sol-fuerte px-8 text-xl font-bold text-white shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-sol/60 sm:min-h-20 sm:px-10 sm:text-2xl"
+            className="inline-flex min-h-16 items-center justify-center gap-3 rounded-full bg-sol-fuerte px-8 text-xl font-bold text-white shadow-boton outline-none sm:min-h-20 sm:px-10 sm:text-2xl foco-visible"
           >
             <Zap className="size-7 fill-current" aria-hidden="true" />
             ¡Listo, empezá!
@@ -150,7 +150,7 @@ export function Tocalo({ items, onRonda }: PropsJuego<ItemTocalo>) {
             type="button"
             onClick={() => nombrar(actual)}
             disabled={!r.puedeResponder || hablando}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-celeste-suave px-4 text-base font-bold text-celeste-fuerte shadow-suave outline-none transition-colors hover:bg-celeste/30 focus-visible:ring-4 focus-visible:ring-celeste/50 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-celeste-suave px-4 text-base font-bold text-celeste-fuerte shadow-suave outline-none transition-colors hover:bg-celeste/30 disabled:opacity-50 foco-visible"
           >
             <RotateCcw className="size-5" aria-hidden="true" />
             Escuchar otra vez
@@ -257,7 +257,7 @@ function Celda({
       whileTap={deshabilitada ? undefined : { scale: 0.94 }}
       className={cn(
         "relative grid aspect-square min-h-11 place-items-center rounded-3xl border-[3px] p-2 shadow-suave outline-none transition-[background-color,border-color,box-shadow] duration-200 sm:p-3",
-        "focus-visible:ring-4 focus-visible:ring-ring/50 disabled:cursor-default",
+        "disabled:cursor-default foco-visible",
         ESTILO_CELDA[estado],
       )}
     >

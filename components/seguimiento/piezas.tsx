@@ -30,7 +30,7 @@ export const COLOR_SERIE = "var(--celeste-fuerte)"
  * se maneja con Tab y las flechas.
  */
 export const CLASE_GRAFICO =
-  "aspect-auto w-full [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ring [&_.recharts-surface:focus-visible]:rounded-md"
+  "aspect-auto w-full [&_.recharts-surface:focus-visible]:outline-3 [&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-(color:--foco) [&_.recharts-surface:focus-visible]:rounded-md"
 
 /** false si el sistema pide reducir el movimiento: los gráficos aparecen sin animación. */
 export function useAnimarGraficos(): boolean {
@@ -83,7 +83,7 @@ export function DatosEnTabla({ children, className }: { children: ReactNode; cla
               tabIndex={0}
               role="region"
               aria-label="Datos en tabla"
-              className="mt-2 overflow-x-auto rounded-xl border border-border/80 bg-background/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="mt-2 overflow-x-auto rounded-xl border border-border/80 bg-background/70 foco-visible"
             >
               {children}
             </motion.div>

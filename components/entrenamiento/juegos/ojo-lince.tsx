@@ -120,7 +120,7 @@ function RondaOjo({
                 transition={{ duration: 0.3, ease: "easeOut" }}
                 className={cn(
                   "relative grid aspect-square min-h-11 min-w-11 place-items-center rounded-2xl border-[3px] shadow-suave outline-none transition-[background-color,border-color,box-shadow] duration-200",
-                  "focus-visible:ring-4 focus-visible:ring-ring/50 disabled:cursor-default",
+                  "disabled:cursor-default foco-visible",
                   ESTILO_TARJETA[estado],
                 )}
               >

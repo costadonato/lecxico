@@ -154,7 +154,7 @@ function RondaCaza({
                   transition={{ duration: 0.35, ease: "easeOut" }}
                   className={cn(
                     "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-1 outline-none transition-colors duration-200",
-                    "focus-visible:ring-4 focus-visible:ring-celeste-fuerte/40 disabled:cursor-default",
+                    "disabled:cursor-default foco-visible",
                     ESTILO[estado],
                   )}
                 >

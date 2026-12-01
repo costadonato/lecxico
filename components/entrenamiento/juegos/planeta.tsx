@@ -10,6 +10,7 @@ import type { PropsJuego } from "@/components/entrenamiento/juegos/tipos"
 import { useRondas } from "@/components/entrenamiento/use-rondas"
 import { RESORTE } from "@/components/motion/transiciones"
 import { mezclar, type ItemPlaneta } from "@/lib/entrenamiento/bancos"
+import { bucleFinito } from "@/lib/movimiento"
 import { cn } from "@/lib/utils"
 
 /** En consulta, la ronda resuelta pasa sola a la siguiente después de este tiempo. */
@@ -65,7 +66,8 @@ function TarjetaPlaneta({ palabra }: { palabra: string }) {
           aria-hidden="true"
           className={cn("absolute text-lavanda", pos)}
           animate={{ opacity: [0.35, 1, 0.35] }}
-          transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.4, ease: "easeInOut" }}
+          // Destellos decorativos: se apagan solos antes de los 5 segundos (WCAG 2.2.2).
+          transition={bucleFinito({ duration: 2.4, delay: i * 0.4, ease: "easeInOut" })}
         >
           <Sparkles className="size-full" />
         </motion.span>
@@ -131,7 +133,7 @@ function RondaAudios({ item, audios, ronda: r }: { item: ItemPlaneta; audios: st
                   disabled={!r.puedeResponder || elegidas.includes(i)}
                   aria-label={`¡Es esta! (audio ${i + 1})${estado === "correcto" ? ", correcta" : estado === "incorrecto" ? ", incorrecta" : ""}`}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-base font-bold shadow-suave outline-none transition-[filter,background-color] focus-visible:ring-4 focus-visible:ring-lavanda/50 disabled:cursor-default",
+                    "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-base font-bold shadow-suave outline-none transition-[filter,background-color] disabled:cursor-default foco-visible",
                     estado === "normal"
                       ? "bg-lavanda-fuerte text-white hover:brightness-110 disabled:opacity-50"
                       : estado === "correcto"
@@ -213,8 +215,8 @@ function BotonMarca({
       animate={elegido ? { scale: [1, 1.06, 1] } : {}}
       transition={{ duration: 0.35 }}
       className={cn(
-        "inline-flex min-h-16 items-center justify-center gap-2 rounded-3xl text-xl font-bold text-white shadow-boton outline-none transition-[filter,opacity] focus-visible:ring-4 sm:min-h-20 sm:text-2xl",
-        bien ? "bg-menta-fuerte focus-visible:ring-menta/50" : "bg-rojo-fuerte focus-visible:ring-rojo/40",
+        "inline-flex min-h-16 items-center justify-center gap-2 rounded-3xl text-xl font-bold text-white shadow-boton outline-none transition-[filter,opacity] sm:min-h-20 sm:text-2xl foco-visible",
+        bien ? "bg-menta-fuerte" : "bg-rojo-fuerte",
         !deshabilitado && "hover:brightness-110",
         deshabilitado && !elegido && "opacity-40",
         elegido && "ring-4 ring-offset-2 ring-offset-card " + (bien ? "ring-menta" : "ring-rojo"),

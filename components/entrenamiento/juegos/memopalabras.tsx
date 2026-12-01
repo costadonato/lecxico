@@ -136,7 +136,7 @@ function RondaMemopalabras({
           onClick={yaLasLei}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          className="inline-flex min-h-16 items-center justify-center gap-3 rounded-full bg-celeste-fuerte px-10 text-xl font-bold text-white shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-celeste/60 sm:text-2xl"
+          className="inline-flex min-h-16 items-center justify-center gap-3 rounded-full bg-celeste-fuerte px-10 text-xl font-bold text-white shadow-boton outline-none sm:text-2xl foco-visible"
         >
           <Eye className="size-7" aria-hidden="true" />
           Ya las leí
@@ -167,7 +167,7 @@ function RondaMemopalabras({
               transition={{ duration: 0.35, ease: "easeOut" }}
               className={cn(
                 "relative grid min-h-20 place-items-center rounded-3xl border-[3px] px-2 py-4 text-center text-xl font-bold tracking-wide text-foreground shadow-suave outline-none transition-[background-color,border-color,box-shadow] duration-200 sm:text-2xl",
-                "focus-visible:ring-4 focus-visible:ring-ring/50 disabled:cursor-default",
+                "disabled:cursor-default foco-visible",
                 ESTILO_TARJETA[estado],
               )}
             >

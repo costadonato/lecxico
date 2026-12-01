@@ -50,7 +50,7 @@ export function MarcoEvaluacion({
             <button
               type="button"
               onClick={onVolver}
-              className="flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-foreground outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40"
+              className="flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-foreground outline-none transition-colors duration-200 hover:bg-muted foco-visible"
             >
               <ArrowLeft className="size-4" />
               Volver

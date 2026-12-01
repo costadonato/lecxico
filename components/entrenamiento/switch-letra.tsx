@@ -25,7 +25,7 @@ export function SwitchLetra({ className }: { className?: string }) {
         aria-label="Letra minúscula"
         title={minuscula ? "Pasar a MAYÚSCULA" : "Pasar a minúscula"}
         onClick={() => cambiar(minuscula ? "mayuscula" : "minuscula")}
-        className="relative inline-flex h-11 shrink-0 items-center rounded-full normal-case border border-border bg-muted p-1 text-lg font-bold outline-none transition-colors hover:border-lavanda focus-visible:ring-4 focus-visible:ring-ring/40"
+        className="relative inline-flex h-11 shrink-0 items-center rounded-full normal-case border border-border bg-muted p-1 text-lg font-bold outline-none transition-colors hover:border-lavanda foco-visible"
       >
         <motion.span
           aria-hidden="true"

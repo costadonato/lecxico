@@ -285,3 +285,8 @@ export function rutaConsulta(ninoId: string, juego?: string, grado?: Grado): str
 export function nombreJuego(codigo: string): string {
   return esCodigoJuego(codigo) ? JUEGOS[codigo].nombre : codigo
 }
+
+/** Título de la pestaña de un juego: su nombre, o "Juego" si el código no está en el catálogo. */
+export function tituloJuego(codigo: string): string {
+  return esCodigoJuego(codigo) ? JUEGOS[codigo].nombre : "Juego"
+}

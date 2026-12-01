@@ -97,7 +97,7 @@ export default function RegisterPage() {
       personaje="lex"
       mensaje={emailConfirmacion ? "¡Ya casi! Revisá tu email." : "¡Hola! Soy Lex. ¡Qué bueno que quieras sumarte!"}
       accion={
-        <Button variant="ghost" asChild>
+        <Button variant="ghost" className="max-[359px]:px-3!" asChild>
           <Link href="/login">Iniciar sesión</Link>
         </Button>
       }
@@ -113,7 +113,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setPaso(1)}
-                className="mb-4 flex items-center gap-1 rounded-full px-1 text-base text-primary hover:underline font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+                className="mb-4 flex items-center gap-1 rounded-full px-1 text-base text-primary hover:underline font-semibold foco-visible"
               >
                 <ArrowLeft className="w-4 h-4" /> Cambiar tipo de cuenta
               </button>
@@ -181,7 +181,7 @@ function SeleccionTipo({
               aria-pressed={elegido}
               onClick={() => onTipo(o.valor)}
               className={cn(
-                "group relative rounded-3xl border-2 p-6 text-left transition-[border-color,background-color,box-shadow,translate] duration-200 hover:-translate-y-1 motion-reduce:hover:translate-y-0 focus:outline-none focus-visible:ring-4 focus-visible:ring-ring/40",
+                "group relative rounded-3xl border-2 p-6 text-left transition-[border-color,background-color,box-shadow,translate] duration-200 hover:-translate-y-1 motion-reduce:hover:translate-y-0 foco-visible",
                 elegido
                   ? "border-primary bg-rojo-suave/60 shadow-brillo-rojo"
                   : "border-border bg-card shadow-suave hover:border-primary/40 hover:shadow-media",
@@ -413,7 +413,7 @@ function FormNino({ onRegistrado }: { onRegistrado: OnRegistrado }) {
                     aria-checked={etapa === e.valor}
                     onClick={() => setEtapa(e.valor)}
                     className={cn(
-                      "rounded-full border-2 px-4 py-2 text-base font-semibold transition-[background-color,border-color,color,translate] active:translate-y-px focus:outline-none focus-visible:ring-4 focus-visible:ring-ring/40",
+                      "rounded-full border-2 px-4 py-2 text-base font-semibold transition-[background-color,border-color,color,translate] active:translate-y-px foco-visible",
                       etapa === e.valor
                         ? "bg-primary border-primary text-primary-foreground shadow-boton"
                         : "bg-card border-border text-foreground hover:border-primary/50 hover:bg-rojo-suave/40",

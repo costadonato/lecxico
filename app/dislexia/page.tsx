@@ -270,14 +270,14 @@ export default function DislexiaPage() {
           </section>
 
           {/* CTA final */}
-          <section className="fondo-rojo relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] px-6 py-12 shadow-elevada sm:px-12">
+          <section className="fondo-rojo foco-claro relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] px-6 py-12 shadow-elevada sm:px-12">
             <div aria-hidden="true" className="textura-puntos absolute inset-0 opacity-30 invert" />
             <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
               <div className="space-y-6 text-center md:text-left">
                 <h2 className="text-3xl font-bold text-white md:text-4xl">
                   ¿Trabajás con niños que están aprendiendo a leer?
                 </h2>
-                <p className="text-lg leading-relaxed text-white/90">
+                <p className="text-lg leading-relaxed text-white">
                   Creá tu cuenta de profesional y tomá la evaluación de indicadores con los niños que acompañás.
                 </p>
                 <div className="flex flex-col justify-center gap-4 pt-2 sm:flex-row md:justify-start">
@@ -290,7 +290,7 @@ export default function DislexiaPage() {
                   <Button
                     size="lg"
                     variant="outline"
-                    className="w-full border-white/40 bg-white/10 text-white shadow-none hover:border-white/60 hover:bg-white/20 hover:text-white sm:w-auto"
+                    className="w-full border-white/60 bg-transparent text-white shadow-none hover:border-white hover:bg-rojo-fuerte/40 hover:text-white sm:w-auto"
                     asChild
                   >
                     <Link href="/#how-it-works">Cómo funciona</Link>
@@ -310,7 +310,7 @@ export default function DislexiaPage() {
               href="https://disfam.org/dislexia/definicion/"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded font-medium text-foreground underline underline-offset-2 hover:text-primary foco-visible"
             >
               DISFAM
               <span className="sr-only"> (se abre en una pestaña nueva)</span>

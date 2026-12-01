@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useDevolverFoco } from "@/components/use-devolver-foco"
 import { MENSAJE_ERROR_ACCION, type ResultadoAccion } from "@/lib/tutor/errores"
 
 /**
@@ -29,6 +30,8 @@ import { MENSAJE_ERROR_ACCION, type ResultadoAccion } from "@/lib/tutor/errores"
  * - Al cerrar o al terminar, la contraseña se borra del estado.
  * - Como ConfirmarDialog, se renderiza fuera de popovers/menús para que no
  *   se cierre junto con ellos.
+ * - Al cerrarse, el foco vuelve al botón que lo abrió (o a `focoAlCerrar`,
+ *   o al título de la página, si ese botón ya no está).
  */
 export function DialogoContrasenaTutor({
   abierto,
@@ -41,6 +44,7 @@ export function DialogoContrasenaTutor({
   destructivo = true,
   accion,
   onExito,
+  focoAlCerrar,
 }: {
   abierto: boolean
   onCerrar: () => void
@@ -57,7 +61,10 @@ export function DialogoContrasenaTutor({
   accion: (password: string) => Promise<ResultadoAccion>
   /** Se llama después de una acción exitosa, antes de cerrar. */
   onExito?: () => void
+  /** Adónde va el foco si el botón que abrió el diálogo ya no está (por ejemplo, estaba en un popover). */
+  focoAlCerrar?: React.RefObject<HTMLElement | null>
 }) {
+  const alCerrar = useDevolverFoco(abierto, focoAlCerrar)
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const enCurso = useRef(false)
@@ -113,6 +120,7 @@ export function DialogoContrasenaTutor({
     <AlertDialog open={abierto} onOpenChange={(abrir) => !abrir && cerrar()}>
       <AlertDialogContent
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={alCerrar}
         onOpenAutoFocus={(e) => {
           // Sin contenido extra, lo primero es escribir la contraseña.
           if (!children) {
@@ -156,7 +164,7 @@ export function DialogoContrasenaTutor({
                 aria-label={mostrar ? "Ocultar contraseña" : "Mostrar contraseña"}
                 aria-pressed={mostrar}
                 aria-controls={`${id}-password`}
-                className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+                className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground foco-visible"
               >
                 {mostrar ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
               </button>

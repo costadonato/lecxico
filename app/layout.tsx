@@ -6,7 +6,7 @@ import { Suspense } from "react"
 import { DetenerAudioAlNavegar } from "@/components/detener-audio-al-navegar"
 import { ProveedorMovimiento } from "@/components/motion/proveedor-movimiento"
 import { Toaster } from "@/components/ui/sonner"
-import { SITIO_URL } from "@/lib/sitio"
+import { PLANTILLA_TITULO, SITIO_URL } from "@/lib/sitio"
 import "./globals.css"
 
 // Lexend: diseñada para reducir el estrés visual al leer (útil con dislexia).
@@ -26,7 +26,9 @@ const DESCRIPCION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO_URL),
-  title: TITULO,
+  // Cada pantalla pone su título con un layout (WCAG 2.4.2): "Mis niños - Lecxico".
+  // La landing usa el título por defecto.
+  title: { default: TITULO, template: PLANTILLA_TITULO },
   description: DESCRIPCION,
   keywords: [
     "dislexia",

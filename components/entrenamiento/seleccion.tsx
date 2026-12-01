@@ -96,7 +96,7 @@ export function BotonFinalizar({ onClick, texto = "Finalizar" }: { onClick: () =
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-14 items-center gap-2 rounded-full bg-menta-fuerte px-8 text-lg font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-menta/50"
+      className="inline-flex min-h-14 items-center gap-2 rounded-full bg-menta-fuerte px-8 text-lg font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 foco-visible"
     >
       {texto === "Finalizar" ? (
         <Flag className="size-5" aria-hidden="true" strokeWidth={2.5} />

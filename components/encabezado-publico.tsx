@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { LogoLecxico } from "@/components/logo-lecxico"
 
 const claseNav =
-  "rounded-full px-4 py-2 font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+  "rounded-full px-4 py-2 font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground foco-visible"
 
 /** Encabezado de las páginas públicas (portada y /dislexia): píldora flotante y fija. */
 export function EncabezadoPublico() {
@@ -13,10 +13,10 @@ export function EncabezadoPublico() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full border border-border/70 bg-card/80 pl-4 pr-2 shadow-media backdrop-blur-md sm:pl-6">
         <Link
           href="/"
-          className="rounded-lg py-2 outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+          className="rounded-lg py-2 outline-none foco-visible"
           aria-label="Lecxico - Inicio"
         >
-          <LogoLecxico titulo="" className="h-[18px] sm:h-6" />
+          <LogoLecxico titulo="" className="h-[18px] max-[359px]:h-[14px] sm:h-6" />
         </Link>
         <nav className="hidden items-center gap-1 md:flex" role="navigation" aria-label="Navegación principal">
           <Link href="/#how-it-works" className={claseNav} aria-label="Conocer cómo funciona Lecxico">
@@ -33,7 +33,9 @@ export function EncabezadoPublico() {
               <span className="max-sm:sr-only">Iniciar Sesión</span>
             </Link>
           </Button>
-          <Button className="max-sm:h-10 max-sm:px-4" asChild>
+          {/* Por debajo de 360 px, logo y botón más angostos: si no, los botones se salen
+              de la píldora y la página se pasa del ancho de la pantalla (1.4.10). */}
+          <Button className="max-sm:h-10 max-sm:px-4 max-[359px]:px-3!" asChild>
             <Link href="/register">Registrarse</Link>
           </Button>
         </div>

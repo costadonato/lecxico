@@ -218,7 +218,7 @@ function Filtros({
                 aria-pressed={activo}
                 onClick={() => onCambiar({ estado: f.valor })}
                 className={cn(
-                  "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40",
+                  "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors foco-visible",
                   activo
                     ? "border-lavanda-fuerte bg-lavanda-fuerte text-white"
                     : "border-border bg-white/80 text-foreground hover:border-lavanda hover:bg-lavanda-suave",

@@ -107,7 +107,7 @@ function RondaMemotono({
         data-sonando={hablando || undefined}
         className={cn(
           "relative inline-flex min-h-16 items-center justify-center gap-3 rounded-full px-7 text-lg font-bold outline-none transition-[background-color,color,box-shadow] duration-200 sm:px-9 sm:text-xl",
-          "focus-visible:ring-4 focus-visible:ring-menta/50",
+          "foco-visible",
           agotado || resuelta
             ? "cursor-not-allowed bg-muted text-muted-foreground"
             : hablando
@@ -160,7 +160,7 @@ function RondaMemotono({
               aria-label={numero !== null ? `${nombre(p)}, número ${numero}` : nombre(p)}
               className={cn(
                 "relative flex aspect-square min-h-11 items-center justify-center rounded-3xl border-[3px] bg-card p-3 shadow-suave outline-none transition-[background-color,border-color,box-shadow] duration-200 sm:p-4",
-                "focus-visible:ring-4 focus-visible:ring-ring/50 disabled:cursor-default",
+                "disabled:cursor-default foco-visible",
                 verde
                   ? "border-menta bg-menta-suave ring-4 ring-menta/30"
                   : numero !== null
@@ -235,7 +235,7 @@ function RondaMemotono({
             type="button"
             onClick={() => setTocadas([])}
             disabled={tocadas.length === 0}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted disabled:opacity-50 foco-visible"
           >
             <Eraser className="size-5" aria-hidden="true" />
             Borrar
@@ -244,7 +244,7 @@ function RondaMemotono({
             type="button"
             onClick={listo}
             disabled={tocadas.length !== item.secuencia.length}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-menta/50 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 disabled:opacity-50 foco-visible"
           >
             <Check className="size-5" aria-hidden="true" strokeWidth={3} />
             Listo

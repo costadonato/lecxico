@@ -313,7 +313,7 @@ function Teclado({
             aria-pressed={distribucion === d}
             onClick={() => onDistribucion(d)}
             className={cn(
-              "min-h-11 rounded-full px-4 text-sm font-bold outline-none transition-colors focus-visible:ring-4 focus-visible:ring-rojo/40",
+              "min-h-11 rounded-full px-4 text-sm font-bold outline-none transition-colors foco-visible",
               distribucion === d ? "bg-rojo-fuerte text-white" : "bg-white text-rojo-fuerte hover:bg-rojo-suave",
             )}
           >
@@ -349,7 +349,7 @@ function Teclado({
                   className={cn(
                     "grid min-h-12 min-w-0 shrink-0 place-items-center rounded-xl bg-white text-xl font-bold text-foreground shadow-suave outline-none transition-colors sm:min-h-14 sm:text-2xl",
                     distribucion === "abc" ? "max-w-16" : "max-w-14",
-                    "hover:bg-rojo-suave focus-visible:ring-4 focus-visible:ring-rojo/40 disabled:opacity-50",
+                    "hover:bg-rojo-suave disabled:opacity-50 foco-visible",
                   )}
                 >
                   {letra}
@@ -365,7 +365,7 @@ function Teclado({
           type="button"
           onClick={onBorrar}
           disabled={vacio}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-50"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted disabled:opacity-50 foco-visible"
         >
           <Delete className="size-5" aria-hidden="true" />
           Borrar
@@ -374,7 +374,7 @@ function Teclado({
           type="button"
           onClick={onListo}
           disabled={vacio}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-menta/50 disabled:opacity-50"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 disabled:opacity-50 foco-visible"
         >
           <Check className="size-5" aria-hidden="true" strokeWidth={3} />
           Listo

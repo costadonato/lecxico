@@ -19,7 +19,7 @@ export function BotonSeguir({ ultima, onClick, className }: { ultima: boolean; o
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={RESORTE}
       className={cn(
-        "inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-primary px-8 text-lg font-bold text-primary-foreground shadow-boton outline-none transition-[box-shadow,transform] hover:brightness-105 focus-visible:ring-4 focus-visible:ring-ring/50 active:translate-y-0.5 active:shadow-boton-presionado motion-reduce:active:translate-y-0",
+        "inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-primary px-8 text-lg font-bold text-primary-foreground shadow-boton outline-none transition-[box-shadow,transform] hover:brightness-105 active:translate-y-0.5 active:shadow-boton-presionado motion-reduce:active:translate-y-0 foco-visible",
         className,
       )}
     >

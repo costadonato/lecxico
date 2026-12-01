@@ -62,7 +62,7 @@ export function OpcionDibujo({
         transition={{ duration: estado === "incorrecto" ? 0.45 : 0.5, ease: "easeOut" }}
         className={cn(
           "relative flex w-full min-h-11 flex-col items-center justify-center rounded-3xl border-[3px] p-3 shadow-suave outline-none transition-[background-color,border-color,box-shadow] duration-200",
-          "focus-visible:ring-4 focus-visible:ring-ring/50 disabled:cursor-default",
+          "disabled:cursor-default foco-visible",
           conDibujo ? "aspect-square sm:p-4" : "min-h-16 px-4 py-4 sm:min-h-20",
           ESTILO[estado],
           deshabilitada && estado === "normal" && "opacity-60",
