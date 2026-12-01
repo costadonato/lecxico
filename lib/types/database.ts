@@ -69,6 +69,12 @@ export interface Test {
   porcentaje_total: number
   conclusion: ConclusionTest | null
   created_at: string
+  /**
+   * Etapa del niño al tomar la evaluación (0011, PB-58): la fija la base al
+   * guardarla y no cambia. Da el grado de las franjas (gradoDeEvaluacion).
+   * null en las evaluaciones anteriores a la 0011.
+   */
+  etapa_escolar: EtapaEscolar | null
 }
 
 /** Un ejercicio (cuadrícula) de denominación rápida, dentro de test_bloque_resultado.detalle (0006). */

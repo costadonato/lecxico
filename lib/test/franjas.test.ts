@@ -8,10 +8,12 @@ import {
   dependeDelGrado,
   franjaDeBloque,
   franjasDeEvaluacion,
+  gradoDeEvaluacion,
   gradoParaFranja,
   recomendacion,
   recomendacionParaNino,
   textoGradoFranjas,
+  tieneEtapaGuardada,
   ultimaEvaluacion,
   type BloqueParaFranja,
   type Franja,
@@ -216,6 +218,41 @@ describe("gradoParaFranja", () => {
     expect(gradoParaFranja("primario", undefined)).toBeNull()
     expect(gradoParaFranja("inicial", "primero")).toBeNull()
     expect(gradoParaFranja("inicial", "sala_4")).toBeNull()
+  })
+})
+
+describe("gradoDeEvaluacion (0011: la etapa guardada con la evaluación)", () => {
+  const csl = bloque("correspondencia_sonido_letra", 6, 5, 6)
+
+  it("una evaluación de 1.º mirada cuando el niño está en 2.º usa los cortes de 1.º", () => {
+    const grado = gradoDeEvaluacion({ nivel: "primario", etapa_escolar: "primero" }, "segundo")
+    expect(grado).toBe("primero")
+    // 5 de 6: correcto en 1.º; con el grado actual (2.º) hubiera sido intermedio.
+    expect(franjaDeBloque("primario", csl, grado)).toBe("correcto")
+    expect(franjaDeBloque("primario", csl, "segundo")).toBe("intermedio")
+  })
+
+  it("con etapa_escolar en null o ausente (anterior a la 0011), usa la etapa actual del niño", () => {
+    expect(gradoDeEvaluacion({ nivel: "primario", etapa_escolar: null }, "segundo")).toBe("segundo")
+    expect(gradoDeEvaluacion({ nivel: "primario" }, "tercero")).toBe("tercero")
+    expect(gradoDeEvaluacion({ nivel: "primario", etapa_escolar: null }, null)).toBeNull()
+    expect(gradoDeEvaluacion({ nivel: "primario" }, undefined)).toBeNull()
+  })
+
+  it("inicial no usa grado, tenga o no la etapa guardada", () => {
+    expect(gradoDeEvaluacion({ nivel: "inicial", etapa_escolar: "sala_5" }, "primero")).toBeNull()
+    expect(gradoDeEvaluacion({ nivel: "inicial", etapa_escolar: null }, "segundo")).toBeNull()
+    expect(gradoDeEvaluacion({ nivel: "inicial", etapa_escolar: "primero" }, "primero")).toBeNull()
+  })
+
+  it("una etapa guardada que no es de primario no se reemplaza por la actual: grado desconocido", () => {
+    expect(gradoDeEvaluacion({ nivel: "primario", etapa_escolar: "sala_5" }, "primero")).toBeNull()
+  })
+
+  it("tieneEtapaGuardada", () => {
+    expect(tieneEtapaGuardada({ nivel: "primario", etapa_escolar: "primero" })).toBe(true)
+    expect(tieneEtapaGuardada({ nivel: "primario", etapa_escolar: null })).toBe(false)
+    expect(tieneEtapaGuardada({ nivel: "primario" })).toBe(false)
   })
 })
 
@@ -464,6 +501,31 @@ describe("recomendacionParaNino", () => {
     })
   })
 
+  it("usa el grado guardado con la última evaluación, no el actual del niño", () => {
+    const vieja = { ...evaluacion("primario", "2026-03-01", [bloque("correspondencia_sonido_letra", 6, 0, 6)]), etapa_escolar: "tercero" as const }
+    const ultima = {
+      ...evaluacion("primario", "2026-09-01", [bloque("correspondencia_sonido_letra", 6, 5, 6), denominacion(140_000, 0)]),
+      etapa_escolar: "primero" as const,
+    }
+    const r = recomendacionParaNino([vieja, ultima], "segundo")
+    // Con los cortes de 1.º: 5 de 6 es correcto y 2:20 es intermedio (con los de 2.º serían intermedio y a observar).
+    expect(r).toEqual({
+      estado: "disponible",
+      test: ultima,
+      grado: "primero",
+      franjas: { correspondencia_sonido_letra: "correcto", denominacion_rapida: "intermedio" },
+    })
+  })
+
+  it("si la última es anterior a la 0011 (sin etapa guardada), usa la etapa actual", () => {
+    const ultima = { ...evaluacion("primario", "2026-09-01", [bloque("correspondencia_sonido_letra", 6, 5, 6)]), etapa_escolar: null }
+    expect(recomendacionParaNino([ultima], "segundo")).toMatchObject({
+      estado: "disponible",
+      grado: "segundo",
+      franjas: { correspondencia_sonido_letra: "intermedio" },
+    })
+  })
+
   it("en inicial no hay grado y denominación rápida queda sin franja", () => {
     const ultima = evaluacion("inicial", "2026-11-20", [
       bloque("discriminacion_auditiva", 1, 6, 6),
@@ -478,18 +540,27 @@ describe("textoGradoFranjas", () => {
   const csl = { bloque_codigo: "correspondencia_sonido_letra" as const, franja: "correcto" as const }
   const den = { bloque_codigo: "denominacion_rapida" as const, franja: "intermedio" as const }
 
-  it("nombra los bloques que dependen del grado y tienen franja", () => {
-    expect(textoGradoFranjas("primario", [csl], "primero")).toBe(
-      "La franja de correspondencia sonido-letra usa el grado actual del niño (1er grado).",
+  it("con la etapa guardada (0011), nombra el grado del niño al tomar la evaluación", () => {
+    expect(textoGradoFranjas("primario", [csl], "primero", true)).toBe(
+      "La franja de correspondencia sonido-letra usa el grado del niño al tomar la evaluación (1er grado).",
     )
-    expect(textoGradoFranjas("primario", [csl, den], "segundo")).toBe(
-      "La franja de correspondencia sonido-letra y la de denominación rápida usan el grado actual del niño (2do grado).",
+    expect(textoGradoFranjas("primario", [csl, den], "segundo", true)).toBe(
+      "La franja de correspondencia sonido-letra y la de denominación rápida usan el grado del niño al tomar la evaluación (2do grado).",
+    )
+  })
+
+  it("sin la etapa guardada (anterior a la 0011), aclara que usa el grado actual", () => {
+    expect(textoGradoFranjas("primario", [csl], "primero", false)).toBe(
+      "La franja de correspondencia sonido-letra usa el grado actual del niño (1er grado). Esta evaluación no guardó el grado.",
+    )
+    expect(textoGradoFranjas("primario", [csl, den], "segundo", false)).toBe(
+      "La franja de correspondencia sonido-letra y la de denominación rápida usan el grado actual del niño (2do grado). Esta evaluación no guardó el grado.",
     )
   })
 
   it("null sin grado, sin bloques que dependan del grado o si esos quedaron sin franja", () => {
-    expect(textoGradoFranjas("primario", [csl], null)).toBeNull()
-    expect(textoGradoFranjas("primario", [{ bloque_codigo: "conciencia_silabica", franja: "correcto" }], "tercero")).toBeNull()
-    expect(textoGradoFranjas("primario", [{ ...csl, franja: null }], "tercero")).toBeNull()
+    expect(textoGradoFranjas("primario", [csl], null, true)).toBeNull()
+    expect(textoGradoFranjas("primario", [{ bloque_codigo: "conciencia_silabica", franja: "correcto" }], "tercero", false)).toBeNull()
+    expect(textoGradoFranjas("primario", [{ ...csl, franja: null }], "tercero", true)).toBeNull()
   })
 })

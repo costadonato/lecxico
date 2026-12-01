@@ -37,6 +37,7 @@ import {
 } from "@/lib/seguimiento/entrenamiento"
 import {
   bandasDeFranja,
+  gradoDeBandas,
   nivelesConEvaluaciones,
   resumenBloque,
   resumenDenominacion,
@@ -63,11 +64,13 @@ import {
   TEXTO_QUE_SON_FRANJAS,
   TEXTO_SIN_FRANJA,
   franjaDeBloque,
-  gradoParaFranja,
+  gradoDeEvaluacion,
   recomendacion,
   textoGradoFranjas,
+  tieneEtapaGuardada,
   type BloqueParaFranja,
   type Franja,
+  type GradoFranja,
 } from "@/lib/test/franjas"
 import type { DetalleEjercicioDenominacion, TestBloqueResultado } from "@/lib/types/database"
 import type { FotoInformeTutor } from "@/lib/informes/foto"
@@ -466,7 +469,7 @@ const testsPorAutoria = (ctx: Contexto) =>
 
 /* ---------------------------- Evaluación ---------------------------- */
 
-function filaBloque(nivel: Nivel, b: BloqueInforme, grado: ReturnType<typeof gradoParaFranja>): FilaBloqueModelo {
+function filaBloque(nivel: Nivel, b: BloqueInforme, grado: GradoFranja | null): FilaBloqueModelo {
   const esDenominacion = b.bloque_codigo === "denominacion_rapida"
   const detalle: string[] = []
   if (esDenominacion) {
@@ -504,7 +507,8 @@ function seccionEvaluacion(ctx: Contexto): EvaluacionModelo {
       filas: [],
     }
   }
-  const grado = gradoParaFranja(test.nivel, ctx.datos.nino.etapa_escolar)
+  // El grado de ESTA evaluación (0011); la etapa actual, solo si es anterior.
+  const grado = gradoDeEvaluacion(test, ctx.datos.nino.etapa_escolar)
   const bloques = [...test.bloques].sort((a, b) => a.orden - b.orden)
   const modelo: EvaluacionModelo = {
     titulo,
@@ -515,7 +519,7 @@ function seccionEvaluacion(ctx: Contexto): EvaluacionModelo {
   }
 
   const conFranja = bloques.map((b) => ({ bloque_codigo: b.bloque_codigo, franja: franjaDeBloque(test.nivel, b, grado) }))
-  modelo.leyendas = leyendasFranjas(test.nivel, conFranja, grado)
+  modelo.leyendas = leyendasFranjas(test.nivel, conFranja, grado, tieneEtapaGuardada(test))
   if (ctx.opciones.incluirRecomendacion) {
     const juegos = new Map(
       juegosPorBloque(test.nivel, { incluirSoloConsulta: true }).map((g) => [g.bloque, g.juegos.map((j) => j.nombre)]),
@@ -540,11 +544,12 @@ function seccionEvaluacion(ctx: Contexto): EvaluacionModelo {
 function leyendasFranjas(
   nivel: Nivel,
   bloques: { bloque_codigo: BloqueInforme["bloque_codigo"]; franja: Franja | null }[],
-  grado: ReturnType<typeof gradoParaFranja>,
+  grado: GradoFranja | null,
+  gradoGuardado: boolean,
 ): string[] {
   const leyendas = [TEXTO_QUE_SON_FRANJAS]
   if (bloques.some((b) => b.franja === null)) leyendas.push(`${SIN_FRANJA_LABEL}: ${TEXTO_SIN_FRANJA}`)
-  const textoGrado = textoGradoFranjas(nivel, bloques, grado)
+  const textoGrado = textoGradoFranjas(nivel, bloques, grado, gradoGuardado)
   if (textoGrado) leyendas.push(textoGrado)
   return leyendas
 }
@@ -579,8 +584,8 @@ function evolucion(ctx: Contexto, tests: readonly TestInforme[], niveles: Nivel[
 
   let haySinReferencia = false
   const porNivel = niveles.map((nivel) => {
-    const grado = gradoParaFranja(nivel, ctx.datos.nino.etapa_escolar)
-    const serie = serieEvaluaciones(tests, nivel, grado)
+    // Cada evaluación con su grado (0011); la etapa actual, solo en las anteriores.
+    const serie = serieEvaluaciones(tests, nivel, ctx.datos.nino.etapa_escolar)
     const graficos = BLOQUES_POR_NIVEL[nivel]
       // Denominación rápida tiene su propia sección (tiempo y errores).
       .filter((b) => b !== "denominacion_rapida")
@@ -589,7 +594,8 @@ function evolucion(ctx: Contexto, tests: readonly TestInforme[], niveles: Nivel[
         if (puntos.length === 0) return []
         const nombre = BLOQUE_NOMBRES[bloque]
         const base = puntos.map((p) => ({ etiqueta: fechaCorta(p.fecha), fecha: fecha(p.fecha), valor: p.porcentaje }))
-        const bandas = bandasDeFranja(nivel, bloque, grado)
+        // Bandas con el grado de la última evaluación del bloque; cada punto conserva su franja.
+        const bandas = bandasDeFranja(nivel, bloque, gradoDeBandas(puntos))
         if (!bandas) haySinReferencia = true
         return [
           {
@@ -641,8 +647,7 @@ function denominacion(ctx: Contexto, tests: readonly TestInforme[], niveles: Niv
   const porNivel = niveles
     .filter((nivel) => tests.some((t) => t.nivel === nivel && t.bloques.some((b) => b.bloque_codigo === "denominacion_rapida")))
     .map((nivel) => {
-      const grado = gradoParaFranja(nivel, ctx.datos.nino.etapa_escolar)
-      const serie: PuntoDenominacion[] = serieDenominacion(tests, nivel, grado)
+      const serie: PuntoDenominacion[] = serieDenominacion(tests, nivel, ctx.datos.nino.etapa_escolar)
       const puntos: PuntoDenominacionModelo[] = serie.map((p) => ({
         etiqueta: fechaCorta(p.fecha),
         fecha: fecha(p.fecha),

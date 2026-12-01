@@ -77,15 +77,15 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 
 ## Resultado de hoy
 
-`npm run coverage` del 01/12/2026, en la rama `modo-prueba` (suma `lib/prueba.ts`, con 100 % de líneas y de ramas):
+`npm run coverage` del 01/12/2026, con la rama `modo-prueba` integrada sobre `main` (que ya tiene PB-58): suma `lib/prueba.ts` y los cambios de PB-58 en `lib/test/franjas.ts`, `lib/seguimiento/evaluaciones.ts` y `lib/informes/modelo.ts`:
 
 | Medida | Resultado |
 | --- | --- |
-| Líneas | 99,93 % (1594/1595) |
-| Ramas | 98,03 % (1348/1375) |
-| Sentencias | 99,7 % (2010/2016) |
-| Funciones | 100 % (650/650) |
+| Líneas | 99,93 % (1597/1598) |
+| Ramas | 98,04 % (1354/1381) |
+| Sentencias | 99,7 % (2014/2020) |
+| Funciones | 100 % (653/653) |
 | Archivos de prueba | 47 |
-| Pruebas | 863 |
+| Pruebas | 876 |
 
-Resultados anteriores: 30/11/2026 (`a11y-correcciones`), líneas 99,93 % (1568/1569), ramas 98,01 % (1332/1359), 46 archivos y 843 pruebas; 29/11/2026 (S15, S16 y S17 en `main`), líneas 99,93 % (1557/1558), ramas 97,99 % (1317/1344), 45 archivos y 834 pruebas; 29/11/2026 (S15b), líneas 99,91 % (1156/1157), ramas 98,74 % (947/959), 36 archivos y 693 pruebas; 28/11/2026 (S15a), líneas 99,9 % (1107/1108), ramas 98,67 % (893/905), 35 archivos y 664 pruebas; 27/11/2026, líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.
+Resultados anteriores: 01/12/2026 (`modo-prueba`, antes de integrar PB-58), líneas 99,93 % (1594/1595), ramas 98,03 % (1348/1375), 47 archivos y 863 pruebas; 01/12/2026 (`pb58-etapa-en-test`), líneas 99,93 % (1571/1572), ramas 98,02 % (1338/1365), 46 archivos y 856 pruebas; 30/11/2026 (`a11y-correcciones`), líneas 99,93 % (1568/1569), ramas 98,01 % (1332/1359), 46 archivos y 843 pruebas; 29/11/2026 (S15, S16 y S17 en `main`), líneas 99,93 % (1557/1558), ramas 97,99 % (1317/1344), 45 archivos y 834 pruebas; 29/11/2026 (S15b), líneas 99,91 % (1156/1157), ramas 98,74 % (947/959), 36 archivos y 693 pruebas; 28/11/2026 (S15a), líneas 99,9 % (1107/1108), ramas 98,67 % (893/905), 35 archivos y 664 pruebas; 27/11/2026, líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.
