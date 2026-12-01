@@ -2,7 +2,7 @@
 
 Métrica AC de la propuesta V6.1: cumplimiento de los criterios WCAG 2.2 de nivel AA en las pantallas principales, evaluado con una auditoría automática y una revisión manual de contraste, navegación por teclado, textos alternativos y tamaño de texto. Meta: ningún incumplimiento de nivel A o AA.
 
-## Primera pasada — 29/11/2026
+## Primera pasada — 30/11/2026
 
 - **Entorno:** https://lecxico-three.vercel.app, versión de `main` del 29/11 (S15 y S17 integrados).
 - **Cuentas de prueba:** profesional (con un niño de nivel inicial y uno de primario) y cuenta de niño de nivel inicial. El tutor usa la cuenta del niño.
@@ -87,6 +87,46 @@ Los avisos de "necesita revisión" fueron de tres tipos, y se revisaron uno por 
 - Los mensajes de error del login.
 - Una pasada con lector de pantalla (NVDA).
 
-## Segunda pasada — después de las correcciones
+## Segunda pasada — 01/12/2026
 
-Pendiente.
+- **Entorno:** https://lecxico-three.vercel.app, versión de `main` del 01/12 (commit 4c87f60). Incluye las correcciones de la primera pasada (PB-57, PR #35), el modo prueba y la tarjeta "Mi perfil" (PR #38) y la etapa guardada con la evaluación (PB-58, PR #37).
+- **Cuentas de prueba:** profesional (con un niño de nivel inicial y uno de primario) y la cuenta de niño de primario, que tiene una tarea (misión) asignada.
+- **Responsable:** Donato Costa.
+- **Método:** el mismo de la primera pasada: axe-core 4.10.2, contraste calculado sobre los degradados, Tab real, 375, 320 y 1280 px, espaciado de texto y movimiento.
+
+### Verificación de los 7 incumplimientos
+
+| # | Criterio | Resultado | Cómo se verificó |
+| --- | --- | --- | --- |
+| 1 | 1.4.11 Contraste no textual | Resuelto | Todas las paradas de Tab (login, inicio del profesional y del niño, diálogos) muestran el mismo indicador: contorno sólido `#a81d22` de 3 px con 2 px de separación. Da 6,8:1 sobre el fondo crema y 6,2:1 sobre el rosado. |
+| 2 | 2.4.2 Página titulada | Resuelto | Cada pantalla tiene título propio con la forma "… - Lecxico": "Iniciar sesión", "Inicio", "Mis niños", "Detalle del niño", "Asignar una tarea", "Evaluación — nivel inicial", "Probar: Palabras de otro planeta", "Mis tareas", "Misión", etc. |
+| 3 | 2.4.3 Orden del foco | Resuelto | "Dar de baja" (profesional), "Pedir informe" (tutor) y "Probar entrenamientos": al cerrar el diálogo con Escape, el foco vuelve al botón que lo abrió. |
+| 4 | 1.4.10 Reflow (login) | Resuelto | `/login` a 375 px: sin scroll horizontal; el botón de Google parte el texto en dos líneas. |
+| 5 | 1.4.10 Reflow (títulos de juego) | Resuelto | A 320 px, "Palabras de otro planeta", "¡Rápido, tocalo!" y "Misión de Lex y Lumo" se leen enteros. |
+| 6 | 1.4.3 Contraste mínimo | Resuelto | Bloque rojo de `/` y `/dislexia`: el párrafo y el botón con borde dan 5,0:1 (piden 4,5:1); el título, 4,2:1 (texto grande, pide 3:1). |
+| 7 | 2.2.2 Pausar, detener, ocultar | Resuelto | En la landing y en el inicio del niño, las animaciones decorativas se mueven al cargar y a los 7 s no queda ninguna en movimiento ni ninguna animación infinita activa. |
+
+### Pantallas revisadas
+
+| Grupo | Pantallas |
+| --- | --- |
+| Públicas | `/`, `/login`, `/register`, `/recuperar`, `/dislexia`, `/terminos`, `/privacidad` |
+| Profesional | `/dashboard` (con la tarjeta "Mi perfil"), `/ninos`, `/ninos/[id]` (las dos pestañas del seguimiento y el diálogo "Dar de baja"), `/tareas`, `/tareas/nueva`, `/entrenar`, `/test`, `/perfil` |
+| Modo prueba (nuevo) | Diálogo "Probar entrenamientos", `/entrenar/prueba` (nivel inicial y primario), un juego de prueba (inicio y ronda), y la evaluación de prueba de nivel inicial completa: los 5 bloques, incluida denominación rápida (práctica, cuadrícula con cronómetro y carga de errores), y la pantalla final |
+| Niño y tutor | `/dashboard`, `/entrenamiento`, juego en práctica (Eco de palabras), `/mis-tareas` con una tarea, la misión de la tarea, una misión genérica, `/mis-profesionales`, `/perfil` con el diálogo "Pedir informe" |
+
+### Resultado
+
+- **Auditoría automática:** 0 violaciones de nivel A y AA en todas las pantallas, en los tres anchos.
+- **Contraste del texto:** ningún texto por debajo de 4,5:1 (3:1 en texto grande), incluido el que está sobre degradados.
+- **Reflow (1.4.10):** sin scroll horizontal a 320 px en ninguna pantalla.
+- **Teclado:** todo se alcanza con Tab, con el indicador visible. En el inicio del profesional, cada tarjeta tiene ahora una sola parada.
+- **Diálogo nuevo "Probar":** el grupo de radios tiene nombre ("Etapa escolar"), cada opción tiene nombre con la edad y la fila clicable mide 44 px.
+- **Mejoras de la primera pasada:** quedan hechas. Los botones de la evaluación tienen nombre propio ("Escuchar PALA" / "Escuchar BALA"), los errores de los campos están asociados con `aria-describedby`, hay una parada de Tab por tarjeta y la barra de "Tu tarea" tiene `scroll-padding`.
+
+**Ningún incumplimiento de nivel A o AA en las pantallas revisadas: la meta de la métrica AC se cumple.**
+
+### Fuera de esta pasada
+
+- El informe del tutor con un enlace vigente. Se revisó con un enlace no válido en la primera pasada; la pantalla es la misma, con el botón de descarga.
+- Una pasada con lector de pantalla (NVDA). Las dos auditorías revisan nombres, roles y estados con axe y con el árbol de accesibilidad, pero no con un lector de pantalla real.
