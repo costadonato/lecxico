@@ -2,11 +2,9 @@
 
 import { useCallback, useMemo, useState } from "react"
 import Link from "next/link"
-import { Search } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Cargando, EstadoVacio } from "@/components/estados"
 import { Iniciales } from "@/components/iniciales"
@@ -15,6 +13,8 @@ import { NumeroAnimado } from "@/components/motion/numero-animado"
 import { PaginaApp } from "@/components/pagina-app"
 import { CuerpoTablaAnimado, FilaTablaAnimada } from "@/components/tabla-animada"
 import { DialogoVincularNino } from "@/components/dialogo-vincular-nino"
+import { BotonProbar } from "@/components/dialogo-probar"
+import { FilaBuscador } from "@/components/fila-buscador"
 import { MensajeAlerta } from "@/components/mensaje-alerta"
 import { usePerfilPagina } from "@/lib/auth/use-perfil-pagina"
 import { formatearFecha } from "@/lib/fechas"
@@ -72,38 +72,47 @@ function TablaNinosParaTest() {
     )
   }, [ninos, busqueda])
 
-  if (errorCarga) return <MensajeAlerta tipo="error" texto={errorCarga} />
+  // El botón del modo prueba está siempre, aunque no haya niños.
+  const probar = <BotonProbar tipo="evaluacion" />
+
+  if (errorCarga) {
+    return (
+      <div className="space-y-4">
+        <FilaBuscador accion={probar} />
+        <MensajeAlerta tipo="error" texto={errorCarga} />
+      </div>
+    )
+  }
   if (!ninos) {
-    return <Cargando />
+    return (
+      <div className="space-y-4">
+        <FilaBuscador accion={probar} />
+        <Cargando />
+      </div>
+    )
   }
 
   if (ninos.length === 0) {
     return (
-      <EstadoVacio
-        titulo="Todavía no hay niños para evaluar."
-        descripcion={
-          <p>
-            Solo podés evaluar a niños con los que tenés un vínculo activo. Pedile el nombre de usuario del niño a su
-            madre, padre o tutor/a y enviale una invitación; cuando la acepten, el niño va a aparecer en esta lista.
-          </p>
-        }
-        accion={<DialogoVincularNino variant="outline" />}
-      />
+      <div className="space-y-4">
+        <FilaBuscador accion={probar} />
+        <EstadoVacio
+          titulo="Todavía no hay niños para evaluar."
+          descripcion={
+            <p>
+              Solo podés evaluar a niños con los que tenés un vínculo activo. Pedile el nombre de usuario del niño a su
+              madre, padre o tutor/a y enviale una invitación; cuando la acepten, el niño va a aparecer en esta lista.
+            </p>
+          }
+          accion={<DialogoVincularNino variant="outline" />}
+        />
+      </div>
     )
   }
 
   return (
     <div className="space-y-4">
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por nombre, apellido o usuario"
-          className="h-12 rounded-full pl-12 shadow-suave"
-          aria-label="Buscar niño"
-        />
-      </div>
+      <FilaBuscador busqueda={busqueda} onBuscar={setBusqueda} accion={probar} />
 
       <Card className="overflow-hidden py-0 max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:[--filtro-tarjeta:none]">
         <Table tarjetasEnCelular>

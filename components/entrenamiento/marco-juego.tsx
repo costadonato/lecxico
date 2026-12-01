@@ -36,7 +36,7 @@ import {
 import { estiloNivel } from "@/lib/niveles"
 import { formatearTiempo } from "@/lib/test/denominacion"
 import { useSalidaDelTest, type TextosSalida } from "@/lib/test/use-salida-test"
-import { BLOQUE_NOMBRES } from "@/lib/test/bloques"
+import { BLOQUE_NOMBRES, type EtapaEscolar } from "@/lib/test/bloques"
 import { cn } from "@/lib/utils"
 
 type Fase = "consigna" | "jugando" | "guardando" | "error" | "final"
@@ -89,6 +89,15 @@ export interface PropsMarcoJuego {
   mision?: { id: string; textoSeguir: string; alTerminar: () => void; alSalir: () => void } | null
   /** Avisa cuando cambia la letra con el switch "A a". */
   onCambiarLetra?: (letra: LetraEntrenamiento) => void
+  /**
+   * Modo prueba del profesional (sin niño, lib/prueba.ts): no se llama a
+   * guardarPartida (el final se arma con el resultado calculado en el
+   * cliente, sin desbloqueo ni avisos de grado), el switch "A a" no guarda
+   * y la banda dice "Entrenamiento de prueba · <etapa>" con el chip gris.
+   */
+  prueba?: boolean
+  /** Etapa elegida en el modo prueba, para la banda. */
+  etapaPrueba?: EtapaEscolar | null
 }
 
 /** Datos de la misión dentro del marco. */
@@ -103,7 +112,13 @@ export type MisionEnMarco = NonNullable<PropsMarcoJuego["mision"]>
  */
 export function MarcoJuego(props: PropsMarcoJuego) {
   return (
-    <ProveedorLetra ninoId={props.nino.id} inicial={props.letraInicial} fija={props.letraFija} alCambiar={props.onCambiarLetra}>
+    <ProveedorLetra
+      ninoId={props.nino.id}
+      inicial={props.letraInicial}
+      fija={props.letraFija}
+      sinGuardar={props.prueba}
+      alCambiar={props.onCambiarLetra}
+    >
       <MarcoInterno {...props} />
     </ProveedorLetra>
   )
@@ -122,6 +137,8 @@ function MarcoInterno({
   letraFija,
   etiquetaVolver = "Volver al entrenamiento",
   mision,
+  prueba = false,
+  etapaPrueba,
 }: PropsMarcoJuego) {
   const ficha = JUEGOS[juego]
   const nivelFicha = ficha.niveles[nivel]!
@@ -162,8 +179,15 @@ function MarcoInterno({
 
   const guardar = useCallback(
     async (res: ResultadoJuego) => {
-      setFase("guardando")
       setError(null)
+      // Modo prueba: no se guarda nada; el final usa el resultado del cliente, sin desbloqueo.
+      if (prueba) {
+        setDesbloqueado(null)
+        setMomento("final")
+        setFase("final")
+        return
+      }
+      setFase("guardando")
       // La 0008 exige el tiempo y los errores juntos, o ninguno.
       const conTiempo = res.tiempoMs != null && res.errores != null
       try {
@@ -191,7 +215,7 @@ function MarcoInterno({
         setFase("error")
       }
     },
-    [nino.id, juego, grado, origen, tareaId, habilitado, mision],
+    [nino.id, juego, grado, origen, tareaId, habilitado, mision, prueba],
   )
 
   const alEvento = useCallback(
@@ -231,7 +255,7 @@ function MarcoInterno({
             </span>
             <h1 className="min-w-0 line-clamp-2 text-sm font-bold leading-snug text-foreground sm:text-lg">{ficha.nombre}</h1>
             <div className="hidden items-center gap-1.5 md:flex">
-              <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} enMision={Boolean(mision)} />
+              <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} enMision={Boolean(mision)} enPrueba={prueba} />
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -247,11 +271,18 @@ function MarcoInterno({
           </div>
         </div>
         <div className="mt-2 flex flex-wrap justify-center gap-1.5 md:hidden">
-          <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} enMision={Boolean(mision)} />
+          <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} enMision={Boolean(mision)} enPrueba={prueba} />
         </div>
       </header>
 
-      {modo === "profesional" && <TestBandaNino nino={nino} nivel={nivel} prefijo="Entrenamiento de" />}
+      {modo === "profesional" && (
+        <TestBandaNino
+          nino={nino}
+          nivel={nivel}
+          prefijo={prueba ? "Entrenamiento de prueba" : "Entrenamiento de"}
+          prueba={prueba ? etapaPrueba : null}
+        />
+      )}
 
       <AreaLetra as="main" className="container mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-12 pt-4 sm:pt-6">
         {/* El lector de pantalla escucha las frases del personaje (las imágenes son decorativas). */}
@@ -328,7 +359,7 @@ function MarcoInterno({
           </div>
         )}
 
-        {fase === "final" && guardada && resultado && final && (
+        {fase === "final" && (guardada || prueba) && resultado && final && (
           modo === "nino" ? (
             <FinalNino
               personaje={ficha.personaje}
@@ -348,6 +379,7 @@ function MarcoInterno({
               habilitado={habilitado}
               desbloqueado={desbloqueado}
               soloConsulta={ficha.soloConsulta}
+              prueba={prueba}
               onOtraVez={empezar}
               volverA={volverA}
             />
@@ -369,19 +401,21 @@ function Chips({
   grado,
   origen,
   enMision = false,
+  enPrueba = false,
 }: {
   bloque: string | null
   claseBloque: string
   grado: Grado
   origen: Origen
   enMision?: boolean
+  enPrueba?: boolean
 }) {
   const chip = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
   return (
     <>
       {bloque && <span className={cn(chip, claseBloque)}>{bloque}</span>}
       <span className={cn(chip, "bg-sol-suave text-sol-fuerte")}>Grado {grado}</span>
-      <span className={cn(chip, "bg-muted text-muted-foreground")}>{enMision ? "Misión" : ORIGEN_LABEL[origen]}</span>
+      <span className={cn(chip, "bg-muted text-muted-foreground")}>{enPrueba ? "Prueba" : enMision ? "Misión" : ORIGEN_LABEL[origen]}</span>
     </>
   )
 }
@@ -668,6 +702,7 @@ function FinalProfesional({
   habilitado,
   desbloqueado,
   soloConsulta,
+  prueba = false,
   onOtraVez,
   volverA,
 }: {
@@ -677,6 +712,8 @@ function FinalProfesional({
   habilitado: Grado
   desbloqueado: Grado | null
   soloConsulta: boolean
+  /** Modo prueba: sin la línea del grado habilitado en casa (no hay niño ni desbloqueo). */
+  prueba?: boolean
   onOtraVez: () => void
   volverA: string
 }) {
@@ -718,7 +755,8 @@ function FinalProfesional({
         {juego === "nombra" && (
           <p className="mt-3 text-sm text-muted-foreground">El tiempo no cuenta para desbloquear grados.</p>
         )}
-        {!soloConsulta && (
+        {prueba && <p className="mt-4 text-base text-muted-foreground">Partida de prueba: no se guardó.</p>}
+        {!soloConsulta && !prueba && (
           <p className="mt-4 flex items-start gap-2 rounded-2xl border border-border/80 bg-muted/50 px-4 py-3 text-base">
             <Home className="mt-0.5 size-5 shrink-0 text-lavanda-fuerte" aria-hidden="true" />
             <span>

@@ -5,14 +5,7 @@ import Link from "next/link"
 import { History } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useIsMobile } from "@/hooks/use-mobile"
-import {
-  cargarActividadReciente,
-  contarRecientes,
-  DIAS_INSIGNIA,
-  filasActividad,
-  textoInsignia,
-  type FilaActividad,
-} from "@/lib/inicio/actividad"
+import { cargarActividadReciente, filasActividad, type FilaActividad } from "@/lib/inicio/actividad"
 import { createClient } from "@/lib/supabase/client"
 import { ninosParaTest } from "@/lib/test/ninos-para-test"
 import { cn } from "@/lib/utils"
@@ -20,7 +13,7 @@ import { cn } from "@/lib/utils"
 type Estado =
   | { tipo: "cargando" }
   | { tipo: "error" }
-  | { tipo: "listo"; filas: FilaActividad[]; recientes: number }
+  | { tipo: "listo"; filas: FilaActividad[] }
 
 /*
  * Opacidad del panel. vidrio-fuerte (80 %) no llega a 4,5:1 con el texto
@@ -33,7 +26,7 @@ const DURACION = 0.18
 
 /**
  * Botón circular del inicio del profesional con las últimas evaluaciones y
- * partidas de sus niños. Lleva una insignia con las de los últimos 7 días.
+ * partidas de sus niños. Desde el 01/12 no lleva insignia con la cantidad.
  * En escritorio abre un popover hacia abajo; en celular, un panel que sube
  * desde abajo. Se cierra con Escape, tocando afuera o con el mismo botón, y
  * el foco vuelve al botón.
@@ -48,7 +41,6 @@ export function ActividadReciente({ className }: { className?: string }) {
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const idPanel = useId()
   const idTitulo = useId()
-  const idInsignia = useId()
 
   useEffect(() => {
     let vigente = true
@@ -61,7 +53,6 @@ export function ActividadReciente({ className }: { className?: string }) {
           setEstado({
             tipo: "listo",
             filas: filasActividad(actividades, ninos, ahora),
-            recientes: contarRecientes(actividades, ahora),
           })
         }
       } catch (e) {
@@ -110,8 +101,6 @@ export function ActividadReciente({ className }: { className?: string }) {
     }
   }, [abierto, cerrar])
 
-  const insignia = estado.tipo === "listo" ? textoInsignia(estado.recientes) : null
-
   // Escritorio: escala y fundido desde la esquina del botón. Celular: sube
   // desde abajo. Con reducir movimiento, solo fundido.
   const animacion = reducir
@@ -128,27 +117,11 @@ export function ActividadReciente({ className }: { className?: string }) {
         aria-label="Actividad reciente"
         aria-expanded={abierto}
         aria-controls={idPanel}
-        aria-describedby={insignia ? idInsignia : undefined}
         onClick={() => (abierto ? cerrar() : setAbierto(true))}
         className="vidrio relative grid size-12 place-items-center rounded-full text-rojo-fuerte transition-colors hover:bg-white/90 foco-visible"
       >
         <History className="size-[22px]" aria-hidden="true" />
-        {insignia && (
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-rojo px-1 text-[0.6875rem] font-bold leading-none text-white"
-          >
-            {insignia}
-          </span>
-        )}
       </button>
-      {insignia && (
-        <span id={idInsignia} className="sr-only">
-          {insignia === "9+"
-            ? `Más de 9 actividades en los últimos ${DIAS_INSIGNIA} días`
-            : `${insignia} ${insignia === "1" ? "actividad" : "actividades"} en los últimos ${DIAS_INSIGNIA} días`}
-        </span>
-      )}
 
       <AnimatePresence>
         {abierto && celular && (

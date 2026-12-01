@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
+import { NINO_PRUEBA, accesoPrueba } from "@/lib/prueba"
 import { NIVEL_LABEL, nivelParaEtapa, type EtapaEscolar, type Nivel } from "@/lib/test/bloques"
 
 export const MENSAJE_SOLO_PROFESIONAL =
@@ -13,7 +14,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export type AccesoTest =
   | { estado: "cargando" }
   /** `etapaEscolar`: la actual del niño, para el grado de las franjas en la pantalla final (S11). */
-  | { estado: "permitido"; ninoId: string; nino: { nombre: string; apellido: string }; etapaEscolar: EtapaEscolar }
+  | { estado: "permitido"; prueba: false; ninoId: string; nino: { nombre: string; apellido: string }; etapaEscolar: EtapaEscolar }
+  /**
+   * Modo prueba (`?prueba=<etapa>`): el profesional toma la evaluación sin
+   * niño. No hay `ninoId` y no se guarda nada (la página no llama a guardarTest).
+   */
+  | { estado: "permitido"; prueba: true; ninoId: null; nino: { nombre: string; apellido: string }; etapaEscolar: EtapaEscolar }
   /** `elegirNino`: el usuario es profesional; se le ofrece volver a /test a elegir otro. */
   | { estado: "denegado"; motivo: string; elegirNino: boolean }
 
@@ -21,10 +27,15 @@ export type AccesoTest =
  * Decide si se puede tomar el test `nivel` al niño del query param `nino`.
  * Requiere un usuario con rol 'profesional', vinculado (activo) con el niño,
  * y que la etapa escolar del niño corresponda a `nivel`.
+ * Con `?prueba=<etapa>` (modo prueba, lib/prueba.ts) no hay niño: basta el
+ * rol profesional y una etapa del nivel de la página; no se lee ningún
+ * dato de niños.
  * Usa useSearchParams: el componente que lo llame debe estar dentro de <Suspense>.
  */
 export function useAccesoTest(nivel: Nivel): AccesoTest {
-  const ninoParam = useSearchParams().get("nino")
+  const params = useSearchParams()
+  const ninoParam = params.get("nino")
+  const pruebaParam = params.get("prueba")
   const [acceso, setAcceso] = useState<AccesoTest>({ estado: "cargando" })
 
   useEffect(() => {
@@ -44,6 +55,13 @@ export function useAccesoTest(nivel: Nivel): AccesoTest {
         .maybeSingle()
       if (perfilError) return denegar(`No se pudo verificar tu cuenta: ${perfilError.message}`, false)
       if (perfil?.rol !== "profesional") return denegar(MENSAJE_SOLO_PROFESIONAL, false)
+
+      // Modo prueba: sin niño ni consultas a sus datos; manda sobre `nino`.
+      if (pruebaParam !== null) {
+        const p = accesoPrueba(pruebaParam, nivel)
+        if (!p.permitido) return denegar(p.motivo ?? MENSAJE_SOLO_PROFESIONAL, true)
+        return resolver({ estado: "permitido", prueba: true, ninoId: null, nino: { ...NINO_PRUEBA }, etapaEscolar: p.etapa })
+      }
 
       if (!ninoParam || !UUID_RE.test(ninoParam)) return denegar(MENSAJE_SOLO_PROFESIONAL, true)
 
@@ -67,6 +85,7 @@ export function useAccesoTest(nivel: Nivel): AccesoTest {
       const perfilNino = nino.perfil as unknown as { nombre: string; apellido: string } | null
       resolver({
         estado: "permitido",
+        prueba: false,
         ninoId: ninoParam,
         nino: { nombre: perfilNino?.nombre ?? "", apellido: perfilNino?.apellido ?? "" },
         etapaEscolar: nino.etapa_escolar,
@@ -75,7 +94,7 @@ export function useAccesoTest(nivel: Nivel): AccesoTest {
 
     verificar()
     return () => { cancelado = true }
-  }, [ninoParam, nivel])
+  }, [ninoParam, pruebaParam, nivel])
 
   return acceso
 }

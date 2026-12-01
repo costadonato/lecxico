@@ -37,7 +37,7 @@ const TARJETAS = {
     href: "/entrenar",
   },
   perfil: {
-    title: "Mi Perfil",
+    title: "Mi perfil",
     description: "Tus datos y tu cuenta",
     icono: UserRound,
     // Menta desde S15a: lavanda es ahora de "Mis tareas".
@@ -77,7 +77,8 @@ const TARJETAS = {
 } satisfies Record<string, TarjetaInicio>
 
 const TARJETAS_POR_ROL: Record<Rol, TarjetaInicio[]> = {
-  profesional: [TARJETAS.test, TARJETAS.entrenar, TARJETAS.ninos, TARJETAS.tareas],
+  // La quinta (Mi perfil) ocupa las dos columnas en escritorio (InicioProfesional).
+  profesional: [TARJETAS.test, TARJETAS.entrenar, TARJETAS.ninos, TARJETAS.tareas, TARJETAS.perfil],
   nino: [TARJETAS.entrenamiento, TARJETAS.misTareas, TARJETAS.profesionales, TARJETAS.perfil],
 }
 

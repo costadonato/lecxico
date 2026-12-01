@@ -3,14 +3,15 @@
 import type React from "react"
 import { useCallback, useMemo, useState } from "react"
 import Link from "next/link"
-import { Gamepad2, Search } from "lucide-react"
+import { Gamepad2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { BotonProbar } from "@/components/dialogo-probar"
 import { DialogoVincularNino } from "@/components/dialogo-vincular-nino"
 import { Cargando, EstadoVacio } from "@/components/estados"
+import { FilaBuscador } from "@/components/fila-buscador"
 import { Iniciales } from "@/components/iniciales"
 import { MensajeAlerta } from "@/components/mensaje-alerta"
 import { CuerpoTablaAnimado, FilaTablaAnimada } from "@/components/tabla-animada"
@@ -41,6 +42,7 @@ export function TablaNinosParaEntrenar() {
   return (
     <TablaNinosVinculados
       conUltimoEntrenamiento
+      accionBusqueda={<BotonProbar tipo="entrenamiento" />}
       tituloVacio="Todavía no hay niños para entrenar."
       textoVacio="Solo podés entrenar con niños con los que tenés un vínculo activo."
       accion={(n) => (
@@ -63,11 +65,17 @@ export function TablaNinosParaEntrenar() {
  */
 export function TablaNinosVinculados({
   conUltimoEntrenamiento = false,
+  accionBusqueda,
   tituloVacio,
   textoVacio,
   accion,
 }: {
   conUltimoEntrenamiento?: boolean
+  /**
+   * Acción a la derecha del buscador ("Probar entrenamientos" en /entrenar).
+   * Se ve siempre, también sin niños, cargando o con error.
+   */
+  accionBusqueda?: React.ReactNode
   tituloVacio: string
   /** Primera frase de la explicación del estado vacío. */
   textoVacio: string
@@ -106,36 +114,47 @@ export function TablaNinosVinculados({
     )
   }, [datos, busqueda])
 
-  if (errorCarga) return <MensajeAlerta tipo="error" texto={errorCarga} />
-  if (!datos) return <Cargando />
+  // Sin niños (o mientras carga) queda solo la acción del buscador, si hay.
+  const soloAccion = accionBusqueda ? <FilaBuscador accion={accionBusqueda} /> : null
+
+  if (errorCarga) {
+    return (
+      <div className="space-y-4">
+        {soloAccion}
+        <MensajeAlerta tipo="error" texto={errorCarga} />
+      </div>
+    )
+  }
+  if (!datos) {
+    return (
+      <div className="space-y-4">
+        {soloAccion}
+        <Cargando />
+      </div>
+    )
+  }
 
   if (datos.ninos.length === 0) {
     return (
-      <EstadoVacio
-        titulo={tituloVacio}
-        descripcion={
-          <p>
-            {textoVacio} Pedile el nombre de usuario del niño a su madre, padre o tutor/a y enviale una invitación;
-            cuando la acepten, el niño va a aparecer en esta lista.
-          </p>
-        }
-        accion={<DialogoVincularNino variant="outline" />}
-      />
+      <div className="space-y-4">
+        {soloAccion}
+        <EstadoVacio
+          titulo={tituloVacio}
+          descripcion={
+            <p>
+              {textoVacio} Pedile el nombre de usuario del niño a su madre, padre o tutor/a y enviale una invitación;
+              cuando la acepten, el niño va a aparecer en esta lista.
+            </p>
+          }
+          accion={<DialogoVincularNino variant="outline" />}
+        />
+      </div>
     )
   }
 
   return (
     <div className="space-y-4">
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por nombre, apellido o usuario"
-          className="h-12 rounded-full pl-12 shadow-suave"
-          aria-label="Buscar niño"
-        />
-      </div>
+      <FilaBuscador busqueda={busqueda} onBuscar={setBusqueda} accion={accionBusqueda} />
 
       <Card className="overflow-hidden py-0 max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:[--filtro-tarjeta:none]">
         <Table tarjetasEnCelular>

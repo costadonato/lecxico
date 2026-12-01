@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react"
 import { FondoDecorado } from "@/components/fondo-decorado"
 import { LogoLecxico } from "@/components/logo-lecxico"
 import { TestBandaNino } from "@/components/test-banda-nino"
-import type { Nivel } from "@/lib/test/bloques"
+import type { EtapaEscolar, Nivel } from "@/lib/test/bloques"
 
 /**
  * Marco de las pantallas de la evaluación: fondo del niño, header en píldora
@@ -23,6 +23,7 @@ export function MarcoEvaluacion({
   nino,
   nivel,
   decorado = false,
+  prueba,
   children,
 }: {
   /** Texto a la derecha del header (nombre del bloque); oculto en celular. */
@@ -32,6 +33,8 @@ export function MarcoEvaluacion({
   nivel?: Nivel
   /** Agrega las formas flotantes de FondoDecorado (variante "nino"). */
   decorado?: boolean
+  /** Modo prueba (sin niño): la banda dice "Evaluación de prueba · <etapa>" con el chip gris. */
+  prueba?: EtapaEscolar | null
   children: React.ReactNode
 }) {
   return (
@@ -59,7 +62,9 @@ export function MarcoEvaluacion({
         </div>
       </header>
 
-      {nino && nivel && <TestBandaNino nino={nino} nivel={nivel} />}
+      {nino && nivel && (
+        <TestBandaNino nino={nino} nivel={nivel} prefijo={prueba ? "Evaluación de prueba" : undefined} prueba={prueba} />
+      )}
 
       {children}
     </div>

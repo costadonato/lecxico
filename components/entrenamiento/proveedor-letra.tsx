@@ -24,17 +24,22 @@ const Contexto = createContext<ContextoLetra | null>(null)
  *
  * Con `fija` (una partida de una tarea, S15a) la letra es la de la tarea:
  * no se puede cambiar y no toca la preferencia guardada del niño.
+ *
+ * Con `sinGuardar` (modo prueba del profesional, sin niño) el switch
+ * funciona en la pantalla, pero no llama a cambiar_letra_entrenamiento.
  */
 export function ProveedorLetra({
   ninoId,
   inicial,
   fija,
+  sinGuardar = false,
   alCambiar,
   children,
 }: {
   ninoId: string
   inicial: LetraEntrenamiento
   fija?: LetraEntrenamiento | null
+  sinGuardar?: boolean
   /** Avisa cada cambio (la misión, S15b, lo usa para seguir con la misma letra en el próximo desafío). */
   alCambiar?: (letra: LetraEntrenamiento) => void
   children: React.ReactNode
@@ -50,13 +55,14 @@ export function ProveedorLetra({
       setLetra(nueva)
       alCambiar?.(nueva)
       setError(null)
+      if (sinGuardar) return
       const turno = ++ultimo.current
       cambiarLetraEntrenamiento(createClient(), ninoId, nueva).catch((e: Error) => {
         console.error("cambiar letra:", e)
         if (turno === ultimo.current) setError(e.message)
       })
     },
-    [ninoId, fija, alCambiar],
+    [ninoId, fija, sinGuardar, alCambiar],
   )
 
   const valor = useMemo(() => ({ letra, cambiar, error }), [letra, cambiar, error])

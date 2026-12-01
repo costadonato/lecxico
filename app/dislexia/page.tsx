@@ -12,7 +12,6 @@ import {
   Lightbulb,
   Sparkles,
 } from "lucide-react"
-import { ChipEnDesarrollo } from "@/components/chip-en-desarrollo"
 import { EncabezadoPublico } from "@/components/encabezado-publico"
 import { Footer } from "@/components/footer"
 import { FondoDecorado } from "@/components/fondo-decorado"
@@ -46,7 +45,7 @@ const CARACTERISTICAS_EVALUACION = [
   "Resultados orientativos para el profesional",
 ]
 
-const COMO_ACOMPANA: { titulo: string; descripcion: string; icono: typeof Brain; enDesarrollo?: boolean }[] = [
+const COMO_ACOMPANA: { titulo: string; descripcion: string; icono: typeof Brain }[] = [
   {
     titulo: "Evaluación por bloques",
     descripcion: "El profesional toma la evaluación de indicadores, con un recorrido para cada nivel.",
@@ -56,13 +55,11 @@ const COMO_ACOMPANA: { titulo: string; descripcion: string; icono: typeof Brain;
     titulo: "Juegos para practicar",
     descripcion: "Juegos vinculados a los bloques de la evaluación, en tres grados de dificultad.",
     icono: Gamepad2,
-    enDesarrollo: true,
   },
   {
     titulo: "Siempre acompañado",
     descripcion: "El niño practica en casa con su tutor y hace las tareas que le asigna el profesional.",
     icono: Home,
-    enDesarrollo: true,
   },
   {
     titulo: "Lex y Lumo",
@@ -237,13 +234,12 @@ export default function DislexiaPage() {
                 <h2 className="text-3xl font-bold md:text-4xl">Cómo acompaña Lecxico</h2>
               </div>
               <p className="mx-auto max-w-3xl text-xl leading-relaxed text-muted-foreground">
-                Lecxico es una plataforma para profesionales. Las funciones marcadas “En desarrollo” todavía no están
-                disponibles.
+                Lecxico es una plataforma para profesionales.
               </p>
             </div>
 
             <ListaCascada enVista className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {COMO_ACOMPANA.map(({ titulo, descripcion, icono: Icono, enDesarrollo }, index) => (
+              {COMO_ACOMPANA.map(({ titulo, descripcion, icono: Icono }, index) => (
                 <ItemCascada
                   key={titulo}
                   elevar
@@ -253,7 +249,6 @@ export default function DislexiaPage() {
                     <div className={cn("grid size-14 shrink-0 place-items-center rounded-2xl", TONOS[index])}>
                       <Icono className="size-7" />
                     </div>
-                    {enDesarrollo && <ChipEnDesarrollo />}
                   </div>
                   <h3 className="mb-2 text-xl font-bold">{titulo}</h3>
                   <p className="text-base leading-relaxed text-muted-foreground">{descripcion}</p>
