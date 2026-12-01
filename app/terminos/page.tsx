@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { AuthShell } from "@/components/auth/auth-shell"
 
-export const metadata: Metadata = { title: "Términos y Condiciones - Lecxico" }
+export const metadata: Metadata = { title: "Términos y Condiciones" }
 
 // TODO: reemplazar por el texto definitivo de los Términos y Condiciones.
 export default function TerminosPage() {

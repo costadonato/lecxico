@@ -102,6 +102,9 @@
   --sidebar-border: #ebe1d3;
   --sidebar-ring: var(--rojo);
 
+  /* Anillo de foco (ver "FOCO VISIBLE" más abajo): rojo-fuerte opaco. */
+  --foco: var(--rojo-fuerte);
+
   /* Superficie de las <Card> (components/ui/card.tsx). Fuera del lado del
      profesional son las de siempre; .fondo-profesional las pasa a vidrio. */
   --borde-tarjeta: color-mix(in oklab, var(--border) 80%, transparent);
@@ -249,9 +252,63 @@
   --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ==================================================================
+   FOCO VISIBLE (WCAG 1.4.11 y 2.4.7)
+   ------------------------------------------------------------------
+   Un solo estilo de foco para toda la app: anillo opaco de 3 px en
+   rojo-fuerte, separado 2 px del componente. Es un outline con
+   outline-offset: el separador es transparente, así que muestra el fondo
+   real donde está el componente (crema, rosado, vidrio, degradados) y el
+   anillo nunca queda pegado al color del botón. Contraste del anillo:
+   ~6,8:1 contra el crema, ~6,2:1 contra el rosado, ~7,2:1 contra la tarjeta
+   y 4,4:1 en la esquina más oscura del fondo del profesional.
+   - foco-visible: en cualquier elemento enfocable (botón, enlace, tarjeta).
+   - foco-visible-adentro: el anillo va por dentro del borde, para los
+     elementos que están dentro de un contenedor con overflow-hidden.
+   - foco-contenido: en un contenedor cuyo hijo enfocable no se ve (un
+     select invisible, un input dentro de un grupo).
+   - foco-claro: en un fondo rojo u oscuro (bloque rojo de la landing,
+     footer). Pasa el anillo a blanco; se hereda, así que va en el
+     contenedor. Blanco contra el rojo #d42a2a: 5,0:1.
+   Lo nuevo usa estas utilidades, no anillos translúcidos (ring con opacidad).
+   El color del anillo es --foco (en :root, arriba).
+   ================================================================== */
+
+@utility foco-visible {
+  &:focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+  }
+}
+
+@utility foco-visible-adentro {
+  &:focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: -5px;
+  }
+}
+
+@utility foco-contenido {
+  &:has(:focus-visible) {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+  }
+}
+
+@utility foco-claro {
+  --foco: #ffffff;
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    outline-color: var(--foco);
+  }
+  /* Lo que no tiene clase propia (enlaces dentro de un texto, campos
+     nativos) recibe el mismo anillo. */
+  :focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
   }
   html {
     -webkit-text-size-adjust: 100%;

@@ -167,12 +167,12 @@ export function ReproductorMision(props: PropsReproductorMision) {
       {etapa.tipo === "final" && <FondoDecorado variante="nino" />}
       <header className="sticky top-0 z-30 space-y-2 px-3 pt-3 sm:px-4">
         <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 rounded-full border border-border/70 bg-card/85 py-1.5 pl-4 pr-2 shadow-media backdrop-blur-md">
-          <span className="min-w-0 truncate text-base font-bold sm:text-lg">Misión de Lex y Lumo</span>
+          <span className="min-w-0 line-clamp-2 text-base font-bold leading-snug sm:text-lg">Misión de Lex y Lumo</span>
           {etapa.tipo !== "final" && (
             <button
               type="button"
               onClick={() => (empezo ? salirDeLaMision() : router.push(volverA))}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40"
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted foco-visible"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               Salir
@@ -328,7 +328,7 @@ function BotonGrande({
       aria-busy={deshabilitado || undefined}
       whileHover={deshabilitado ? undefined : { scale: 1.03 }}
       whileTap={deshabilitado ? undefined : { scale: 0.97 }}
-      className="flex min-h-16 disabled:cursor-wait disabled:opacity-70 w-full max-w-sm items-center justify-center gap-3 rounded-full bg-primary px-8 text-xl font-bold text-primary-foreground shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50 sm:w-auto"
+      className="flex min-h-16 disabled:cursor-wait disabled:opacity-70 w-full max-w-sm items-center justify-center gap-3 rounded-full bg-primary px-8 text-xl font-bold text-primary-foreground shadow-boton outline-none sm:w-auto foco-visible"
     >
       {icono}
       {children}

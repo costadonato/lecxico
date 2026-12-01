@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowDown, ArrowUp, Check, ChevronUp, Home, X } from "lucide-react"
 import { CatalogoJuegos } from "@/components/entrenamiento/catalogo-juegos"
@@ -174,7 +174,7 @@ function TarjetaJuegoElegible({
         aria-describedby={deshabilitado ? "aviso-tope-tarea" : undefined}
         onClick={() => !deshabilitado && onAlternar()}
         className={cn(
-          "flex w-full items-center gap-3 p-4 text-left outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring/40",
+          "flex w-full items-center gap-3 p-4 text-left outline-none foco-visible-adentro",
           deshabilitado ? "cursor-not-allowed opacity-60" : "hover:bg-muted/40",
         )}
       >
@@ -214,7 +214,7 @@ function TarjetaJuegoElegible({
                 aria-label={`Grado ${g}`}
                 onClick={() => onGrado(g)}
                 className={cn(
-                  "min-h-11 rounded-2xl border-2 text-base font-bold outline-none transition-colors focus-visible:ring-4 focus-visible:ring-ring/40",
+                  "min-h-11 rounded-2xl border-2 text-base font-bold outline-none transition-colors foco-visible",
                   grado === g ? "border-menta-fuerte bg-menta-fuerte text-white" : cn(color.borde, "bg-white", color.texto),
                 )}
               >
@@ -248,7 +248,7 @@ function ListaElegidos({
   }
   const mision = tipo === "mision"
   const boton =
-    "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-foreground hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-40 disabled:hover:bg-transparent"
+    "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-foreground hover:bg-white disabled:opacity-40 disabled:hover:bg-transparent foco-visible"
   return (
     <ol className="space-y-2">
       {seleccion.map((s, i) => {
@@ -312,7 +312,28 @@ export function PanelTarea({
   onMover: (j: JuegoElegido, paso: -1 | 1) => void
 }) {
   const [abierto, setAbierto] = useState(false)
+  const barra = useRef<HTMLDivElement>(null)
   const lleno = !puedeAgregar(seleccion, tipo)
+
+  // La barra fija de abajo no tapa lo que recibe el foco (WCAG 2.4.11): mientras se
+  // ve, la página reserva su alto (más un margen) con scroll-padding-bottom. En
+  // escritorio está oculta (alto 0) y no se reserva nada.
+  useEffect(() => {
+    const el = barra.current
+    if (!el) return
+    const raiz = document.documentElement
+    const ajustar = () => {
+      const alto = el.offsetHeight
+      raiz.style.scrollPaddingBottom = alto > 0 ? `${alto + 16}px` : ""
+    }
+    ajustar()
+    const observador = new ResizeObserver(ajustar)
+    observador.observe(el)
+    return () => {
+      observador.disconnect()
+      raiz.style.scrollPaddingBottom = ""
+    }
+  }, [])
   const contador = `${seleccion.length} de ${topeJuegos(tipo)}`
   const titulo = tipo === "mision" ? "Tu misión" : "Tu tarea"
   const lista = <ListaElegidos seleccion={seleccion} tipo={tipo} onQuitar={onQuitar} onMover={onMover} />
@@ -340,14 +361,14 @@ export function PanelTarea({
       </aside>
 
       {/* Celular y tableta */}
-      <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden">
+      <div ref={barra} className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden">
         <div className="mx-auto max-w-xl rounded-3xl border border-border/80 bg-card shadow-elevada">
           <button
             type="button"
             aria-expanded={abierto}
             aria-controls="lista-tu-tarea"
             onClick={() => setAbierto((a) => !a)}
-            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-3xl px-5 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-3xl px-5 text-left foco-visible"
           >
             <span className="font-bold">
               {titulo} <span className="font-semibold text-muted-foreground">· {contador}</span>

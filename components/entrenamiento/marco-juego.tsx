@@ -224,10 +224,12 @@ function MarcoInterno({
       <header className="sticky top-0 z-30 shrink-0 px-3 pt-3 sm:px-4">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 rounded-full border border-border/70 bg-card/85 py-1.5 pl-2 pr-2 shadow-media backdrop-blur-md sm:gap-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <span className={cn("grid size-12 shrink-0 place-items-center rounded-full", color.suave)}>
+            {/* A 320 px el nombre entra entero en dos líneas (1.4.10): letra más chica en pantallas
+                angostas y, por debajo de 360 px, sin el ícono, que es decorativo. */}
+            <span className={cn("grid size-12 shrink-0 place-items-center rounded-full max-[359px]:hidden", color.suave)}>
               <Emoji char={ficha.icono} className="size-8" />
             </span>
-            <h1 className="min-w-0 truncate text-base font-bold text-foreground sm:text-lg">{ficha.nombre}</h1>
+            <h1 className="min-w-0 line-clamp-2 text-sm font-bold leading-snug text-foreground sm:text-lg">{ficha.nombre}</h1>
             <div className="hidden items-center gap-1.5 md:flex">
               <Chips bloque={modo === "profesional" ? BLOQUE_NOMBRES[nivelFicha.bloque] : null} claseBloque={color.chip} grado={grado} origen={origen} enMision={Boolean(mision)} />
             </div>
@@ -237,7 +239,7 @@ function MarcoInterno({
             <button
               type="button"
               onClick={() => (mision ? mision.alSalir() : salir(volverA))}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-foreground outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40 sm:px-4"
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-foreground outline-none transition-colors duration-200 hover:bg-muted sm:px-4 foco-visible"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               Salir
@@ -537,7 +539,7 @@ function Consigna({
               onClick={onComenzar}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-primary px-8 text-xl font-bold text-primary-foreground shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50 sm:w-auto"
+              className="flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-primary px-8 text-xl font-bold text-primary-foreground shadow-boton outline-none sm:w-auto foco-visible"
             >
               <Play className="size-6 fill-current" aria-hidden="true" />
               Comenzar

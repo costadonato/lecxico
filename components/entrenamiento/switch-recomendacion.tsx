@@ -66,7 +66,7 @@ export function SwitchRecomendacion({
       disabled={deshabilitado}
       aria-describedby={idMotivo}
       className={cn(
-        "relative h-7 w-12 border-border shadow-none outline-none hover:border-lavanda focus-visible:ring-4 focus-visible:ring-ring/40",
+        "relative h-7 w-12 border-border shadow-none outline-none hover:border-lavanda foco-visible",
         "data-[state=checked]:border-lavanda-fuerte data-[state=checked]:bg-lavanda-fuerte data-[state=unchecked]:bg-muted",
         "after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']",
         "[&_[data-slot=switch-thumb]]:size-5 [&_[data-slot=switch-thumb]]:bg-white [&_[data-slot=switch-thumb]]:shadow-suave",

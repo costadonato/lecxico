@@ -23,12 +23,22 @@ import {
   COMPROMISO_TITULO,
 } from "@/lib/compromiso"
 
-/** Label + input + mensaje de error/ayuda, con el estilo de los formularios de cuenta. */
+/** Ids de la ayuda y del error que describen un campo, unidos por un espacio (o undefined si no hay). */
+function descripciones(...ids: (string | false | null | undefined)[]): string | undefined {
+  return ids.filter(Boolean).join(" ") || undefined
+}
+
+/**
+ * Label + input + mensaje de error/ayuda, con el estilo de los formularios de
+ * cuenta. La ayuda y el error están asociados al campo (aria-describedby):
+ * el lector de pantalla los lee al volver a él.
+ */
 export function Campo({
   id,
   label,
   error,
   ayuda,
+  "aria-describedby": describedby,
   ...inputProps
 }: { id: string; label: string; error?: string | null; ayuda?: React.ReactNode } & React.ComponentProps<typeof Input>) {
   return (
@@ -36,9 +46,22 @@ export function Campo({
       <Label htmlFor={id} className="text-base font-semibold">
         {label}
       </Label>
-      <Input id={id} aria-invalid={!!error} {...inputProps} />
-      {ayuda && <p className="text-sm text-muted-foreground">{ayuda}</p>}
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      <Input
+        id={id}
+        aria-invalid={!!error}
+        aria-describedby={descripciones(describedby, ayuda ? `${id}-ayuda` : null, error && `${id}-error`)}
+        {...inputProps}
+      />
+      {ayuda && (
+        <p id={`${id}-ayuda`} className="text-sm text-muted-foreground">
+          {ayuda}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
@@ -69,6 +92,8 @@ export function CasillaTyC({
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={!!error}
+          aria-describedby={descripciones(error && `${id}-error`)}
           className="mt-1 size-5 shrink-0 cursor-pointer accent-primary"
         />
         <span>
@@ -83,7 +108,11 @@ export function CasillaTyC({
           {sufijo}.
         </span>
       </label>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
@@ -113,6 +142,7 @@ export function CasillaCompromiso({
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={!!error}
+          aria-describedby={descripciones(error && `${id}-error`)}
           className="mt-1 size-5 shrink-0 cursor-pointer accent-primary"
         />
         <div className="space-y-1">
@@ -123,7 +153,7 @@ export function CasillaCompromiso({
             <DialogTrigger asChild>
               <button
                 type="button"
-                className="block rounded-full font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+                className="block rounded-full font-semibold text-primary hover:underline foco-visible"
               >
                 Leer el compromiso
               </button>
@@ -152,7 +182,11 @@ export function CasillaCompromiso({
           </Dialog>
         </div>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

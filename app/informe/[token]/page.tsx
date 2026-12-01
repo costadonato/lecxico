@@ -17,7 +17,7 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Informe para el tutor - Lecxico",
+  title: "Informe para el tutor",
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 }

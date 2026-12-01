@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { motion, useReducedMotion } from "motion/react"
+import { bucleFinito } from "@/lib/movimiento"
 import { cn } from "@/lib/utils"
 
 /*
@@ -127,7 +128,10 @@ function FondoFestivo({ variante }: { variante: Exclude<Variante, "profesional">
 /*  Formas                                                              */
 /* ------------------------------------------------------------------ */
 
-/** Envoltorio que flota en bucle (quieto con reduced-motion). */
+/**
+ * Envoltorio que flota (quieto con reduced-motion). Es decorativo: repite el
+ * ciclo mientras entre en 5 segundos y se queda quieto en reposo (WCAG 2.2.2).
+ */
 export function Flotante({
   children,
   className,
@@ -147,7 +151,7 @@ export function Flotante({
       className={className}
       initial={{ y: 0, rotate: 0 }}
       animate={reducir ? { y: 0, rotate: 0 } : { y: [0, -amplitud, 0], rotate: [0, 6, 0] }}
-      transition={{ duration: duracion, repeat: Infinity, ease: "easeInOut", delay: retraso }}
+      transition={bucleFinito({ duration: duracion, ease: "easeInOut", delay: retraso })}
     >
       {children}
     </motion.div>

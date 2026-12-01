@@ -63,7 +63,7 @@ export function PaginaApp({
 }
 
 const CLASE_VOLVER =
-  "group grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground shadow-suave transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+  "group grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground shadow-suave transition-colors hover:border-primary/40 hover:text-primary foco-visible"
 
 /**
  * Parte visual del marco: fondo según el rol (festivo para el niño, sereno
@@ -108,7 +108,10 @@ export function MarcoPagina({
                   <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
                 </Link>
               )}
-              <h1 className="min-w-0 text-balance text-2xl font-bold leading-tight text-foreground sm:text-3xl">{titulo}</h1>
+              {/* tabIndex=-1: a donde vuelve el foco si el botón que abrió un diálogo ya no está (useDevolverFoco). */}
+              <h1 tabIndex={-1} className="min-w-0 text-balance text-2xl font-bold leading-tight text-foreground sm:text-3xl">
+                {titulo}
+              </h1>
             </div>
             {acciones}
           </div>

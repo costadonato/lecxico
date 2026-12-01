@@ -2,7 +2,7 @@ import Link from "next/link"
 import { LogoLecxico } from "@/components/logo-lecxico"
 
 const claseLink =
-  "inline-flex items-center rounded text-pantalla-foreground/75 transition-colors duration-200 hover:text-celeste focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste/60"
+  "inline-flex items-center rounded text-pantalla-foreground/75 transition-colors duration-200 hover:text-celeste foco-visible"
 
 const COLUMNAS = [
   {
@@ -30,7 +30,7 @@ const COLUMNAS = [
 
 export function Footer() {
   return (
-    <footer className="relative bg-pantalla text-pantalla-foreground" role="contentinfo">
+    <footer className="foco-claro relative bg-pantalla text-pantalla-foreground" role="contentinfo">
       {/* Onda que une el footer con la página */}
       <svg
         aria-hidden="true"

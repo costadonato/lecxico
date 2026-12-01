@@ -245,7 +245,7 @@ function RondaLluvia({
           onClick={empezar}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.96 }}
-          className="inline-flex min-h-16 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-celeste-fuerte px-6 text-lg font-bold text-white shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-celeste/60 sm:px-10 sm:text-2xl"
+          className="inline-flex min-h-16 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-celeste-fuerte px-6 text-lg font-bold text-white shadow-boton outline-none sm:px-10 sm:text-2xl foco-visible"
         >
           <CloudRain className="size-7" aria-hidden="true" />
           ¡Que empiece la lluvia!
@@ -375,7 +375,7 @@ function GotaBoton({
       transition={estado ? { duration: EFECTO_TOQUE_MS / 1000, ease: "easeOut" } : RESORTE}
       className={cn(
         "relative grid place-items-center rounded-2xl border-[3px] bg-white shadow-media outline-none",
-        "focus-visible:ring-4 focus-visible:ring-celeste-fuerte/60 disabled:cursor-default",
+        "disabled:cursor-default foco-visible",
         esPalabra ? "h-14 w-full min-w-11 px-1" : "size-[4.5rem] max-w-full",
         estado === "bien"
           ? "border-menta bg-menta-suave"

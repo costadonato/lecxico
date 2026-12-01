@@ -102,7 +102,7 @@ function TarjetaNino({ tarjeta, onClick }: { tarjeta: TarjetaInicio; onClick: ()
       initial="reposo"
       whileHover="activo"
       whileFocus="activo"
-      className="group relative flex h-full w-full flex-col overflow-hidden rounded-[2rem] border-2 border-white bg-card text-left shadow-media transition-shadow hover:shadow-elevada focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+      className="group relative flex h-full w-full flex-col overflow-hidden rounded-[2rem] border-2 border-white bg-card text-left shadow-media transition-shadow hover:shadow-elevada foco-visible"
     >
       {tarjeta.insignia && (
         // Mismo estilo que la insignia del botón de actividad del profesional (blanco sobre rojo, 5,04:1), más grande.

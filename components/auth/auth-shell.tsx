@@ -32,13 +32,15 @@ export function AuthShell({
     <div className="relative isolate flex min-h-screen flex-col">
       <FondoDecorado variante="auth" />
       <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-full border border-border/70 bg-card/80 pl-5 pr-2 shadow-media backdrop-blur-md sm:pl-6">
+        {/* Por debajo de 360 px, menos separación y logo más chico: el botón de la derecha
+            ("Iniciar sesión") no entraba y la página se pasaba del ancho (1.4.10). */}
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 max-[359px]:gap-2 rounded-full border border-border/70 bg-card/80 pl-5 pr-2 shadow-media backdrop-blur-md sm:pl-6">
           <Link
             href="/"
             aria-label="Lecxico - Inicio"
-            className="rounded-lg py-2 outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+            className="rounded-lg py-2 outline-none foco-visible"
           >
-            <LogoLecxico titulo="" className="h-5 sm:h-6" />
+            <LogoLecxico titulo="" className="h-5 max-[359px]:h-4 sm:h-6" />
           </Link>
           {accion ?? (titulo && <span className="pr-4 text-base font-semibold sm:text-lg">{titulo}</span>)}
         </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { AuthShell } from "@/components/auth/auth-shell"
 
-export const metadata: Metadata = { title: "Política de Privacidad - Lecxico" }
+export const metadata: Metadata = { title: "Política de Privacidad" }
 
 // TODO: reemplazar por el texto definitivo de la Política de Privacidad.
 export default function PrivacidadPage() {

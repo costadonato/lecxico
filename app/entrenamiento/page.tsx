@@ -126,7 +126,7 @@ function AvisoTareas({ cantidad }: { cantidad: number }) {
       </p>
       <Link
         href="/mis-tareas"
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-lavanda-fuerte px-5 text-base font-bold text-white shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-lavanda-fuerte px-5 text-base font-bold text-white shadow-boton outline-none foco-visible"
       >
         Ver mis tareas
         <ArrowRight className="size-4" aria-hidden="true" />

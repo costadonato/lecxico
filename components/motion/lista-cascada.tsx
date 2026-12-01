@@ -73,6 +73,11 @@ type PropsItem = Omit<HTMLMotionProps<"div">, "variants"> & {
   elevar?: boolean | "suave"
 }
 
+/*
+ * whileTap hace que Motion le ponga tabIndex=0 al envoltorio si no tiene uno.
+ * El envoltorio solo anima: lo enfocable es el botón o enlace de adentro, así
+ * que va con tabIndex=-1 para no sumar una parada de Tab con el mismo nombre.
+ */
 export function ItemCascada({ as = "div", elevar = false, children, ...props }: PropsItem) {
   const Comp = ITEMS[as] as typeof motion.div
   return (
@@ -80,6 +85,7 @@ export function ItemCascada({ as = "div", elevar = false, children, ...props }: 
       variants={VARIANTES_ITEM}
       whileHover={elevar === "suave" ? { y: -3 } : elevar ? { y: -6, scale: 1.015 } : undefined}
       whileTap={elevar ? { scale: 0.98 } : undefined}
+      tabIndex={elevar ? -1 : undefined}
       transition={RESORTE}
       {...props}
     >
@@ -98,6 +104,7 @@ export function Elevable({
     <motion.div
       whileHover={elevar === "suave" ? { y: -3 } : { y: -6, scale: 1.015 }}
       whileTap={{ scale: 0.98 }}
+      tabIndex={-1}
       transition={RESORTE}
       {...props}
     >

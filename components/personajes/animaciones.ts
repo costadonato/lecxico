@@ -5,7 +5,10 @@ import type { TargetAndTransition, Transition } from "motion/react"
  * puede flotar, saltar o saludar. Para sumar una animación nueva, agregá una
  * entrada con su `animate` (valores en bucle) y su `transition`.
  *
- * Con reduced-motion, <Personaje> no aplica ninguna.
+ * Con reduced-motion, <Personaje> no aplica ninguna. Sin reduced-motion,
+ * <Personaje> pasa `repeat: Infinity` a un número finito de vueltas
+ * (bucleFinito de lib/movimiento.ts): se detienen antes de los 5 segundos y
+ * terminan en reposo, porque cada ciclo vuelve al primer valor.
  */
 
 export interface AnimacionPersonaje {

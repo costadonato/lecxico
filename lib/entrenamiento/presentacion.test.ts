@@ -15,6 +15,7 @@ import {
   jugadaValida,
   leerGrado,
   nombreJuego,
+  tituloJuego,
   partidaConReintento,
   rutaConsulta,
   rutaJugar,
@@ -304,6 +305,13 @@ describe("textos y validaciones", () => {
     expect(esCodigoJuego("toString")).toBe(false)
     expect(nombreJuego("rima")).toBe("Rima")
     expect(nombreJuego("viejo")).toBe("viejo")
+  })
+
+  it("tituloJuego: el nombre del catálogo, o «Juego» si el código no existe", () => {
+    expect(tituloJuego("planeta")).toBe("Palabras de otro planeta")
+    expect(tituloJuego("tocalo")).toBe("¡Rápido, tocalo!")
+    expect(tituloJuego("viejo")).toBe("Juego")
+    expect(tituloJuego("toString")).toBe("Juego")
   })
 })
 

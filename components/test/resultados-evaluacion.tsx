@@ -202,7 +202,7 @@ function FilaDenominacion({
                 aria-expanded={abierto}
                 aria-controls={detalle.map((_, i) => idFila(i)).join(" ")}
                 aria-label="Ver el detalle por ejercicio"
-                className="grid size-8 shrink-0 place-items-center rounded-full border border-foreground/30 bg-card text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40"
+                className="grid size-8 shrink-0 place-items-center rounded-full border border-foreground/30 bg-card text-foreground outline-none transition-colors hover:bg-muted foco-visible"
               >
                 {abierto ? <Minus className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
               </button>

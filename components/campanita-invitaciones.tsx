@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Bell } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -43,6 +43,7 @@ export function CampanitaInvitaciones({ rol }: { rol: Rol }) {
   const [rechazando, setRechazando] = useState<VinculoDelNino | null>(null)
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null)
   const [abierto, setAbierto] = useState(false)
+  const refCampanita = useRef<HTMLButtonElement>(null)
   const [ahora, setAhora] = useState(() => new Date())
   const reducir = useReducedMotion()
 
@@ -88,8 +89,9 @@ export function CampanitaInvitaciones({ rol }: { rol: Rol }) {
       <Popover open={abierto} onOpenChange={setAbierto}>
         <PopoverTrigger asChild>
           <button
+            ref={refCampanita}
             type="button"
-            className="relative flex size-11 items-center justify-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted focus:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 data-[state=open]:bg-muted"
+            className="relative flex size-11 items-center justify-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted data-[state=open]:bg-muted foco-visible"
             aria-label={cantidad > 0 ? `Invitaciones pendientes: ${cantidad}` : "Invitaciones"}
           >
             {/* La campanita se sacude cuando llegan invitaciones nuevas. */}
@@ -192,13 +194,20 @@ export function CampanitaInvitaciones({ rol }: { rol: Rol }) {
         </PopoverContent>
       </Popover>
 
-      <ConfirmarDialog confirmacion={confirmacion} onCerrar={() => setConfirmacion(null)} />
+      {/* Los botones que abren los diálogos están en el popover, que se cierra:
+          al cerrar el diálogo, el foco vuelve a la campanita. */}
+      <ConfirmarDialog
+        confirmacion={confirmacion}
+        onCerrar={() => setConfirmacion(null)}
+        focoAlCerrar={refCampanita}
+      />
 
       {rol === "nino" && (
         <>
           <DialogoContrasenaTutor
             abierto={aceptando !== null}
             onCerrar={() => setAceptando(null)}
+            focoAlCerrar={refCampanita}
             titulo={aceptando ? `Aceptar la invitación de ${nombreProfesional(aceptando)}` : ""}
             descripcion={aceptando && <QueVaAVer profesional={nombreProfesional(aceptando)} />}
             textoConfirmar="Aceptar invitación"
@@ -219,6 +228,7 @@ export function CampanitaInvitaciones({ rol }: { rol: Rol }) {
           <DialogoContrasenaTutor
             abierto={rechazando !== null}
             onCerrar={() => setRechazando(null)}
+            focoAlCerrar={refCampanita}
             titulo="¿Rechazar la invitación?"
             descripcion={
               rechazando && (

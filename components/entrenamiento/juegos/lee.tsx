@@ -119,7 +119,7 @@ function Lectura({
         onClick={() => onLeida(performance.now() - inicio.current)}
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
-        className="inline-flex min-h-16 items-center justify-center gap-3 rounded-full bg-sol-fuerte px-10 text-xl font-bold text-white shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-sol/60 sm:text-2xl"
+        className="inline-flex min-h-16 items-center justify-center gap-3 rounded-full bg-sol-fuerte px-10 text-xl font-bold text-white shadow-boton outline-none sm:text-2xl foco-visible"
       >
         <BookOpenCheck className="size-7" aria-hidden="true" />
         Ya la leí

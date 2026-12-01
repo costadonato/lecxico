@@ -57,7 +57,7 @@ export function MisionesNino({ nivel }: { nivel: Nivel }) {
                 <Link
                   href={`/entrenamiento/misiones/${m.codigo}`}
                   aria-label={`Empezar la misión ${m.titulo}`}
-                  className="mt-auto inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-base font-bold text-primary-foreground shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50"
+                  className="mt-auto inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-base font-bold text-primary-foreground shadow-boton outline-none foco-visible"
                 >
                   <Play className="size-4 fill-current" aria-hidden="true" />
                   Empezar misión

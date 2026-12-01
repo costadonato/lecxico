@@ -67,6 +67,7 @@ export default defineConfig({
         "lib/informes/correo.ts",
         "lib/informes/foto.ts",
         "lib/informes/acciones-tutor.ts",
+        "lib/movimiento.ts",
       ],
       thresholds: {
         lines: 80,

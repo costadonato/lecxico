@@ -130,7 +130,7 @@ export function ActividadReciente({ className }: { className?: string }) {
         aria-controls={idPanel}
         aria-describedby={insignia ? idInsignia : undefined}
         onClick={() => (abierto ? cerrar() : setAbierto(true))}
-        className="vidrio relative grid size-12 place-items-center rounded-full text-rojo-fuerte transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+        className="vidrio relative grid size-12 place-items-center rounded-full text-rojo-fuerte transition-colors hover:bg-white/90 foco-visible"
       >
         <History className="size-[22px]" aria-hidden="true" />
         {insignia && (
@@ -235,7 +235,7 @@ function ContenidoPanel({ estado }: { estado: Estado }) {
         <li key={f.clave}>
           <Link
             href={f.href}
-            className="flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-rojo-suave/70 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+            className="flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-rojo-suave/70 foco-visible"
           >
             <span
               aria-hidden="true"

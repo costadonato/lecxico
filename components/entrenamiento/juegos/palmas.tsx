@@ -70,7 +70,7 @@ function RondaPalmas({ item, ronda: r }: { item: ItemPalmas; ronda: ReturnType<t
         whileTap={{ scale: 0.92 }}
         className={cn(
           "relative grid size-40 place-items-center rounded-full border-4 border-white bg-mandarina shadow-elevada outline-none transition-[filter] sm:size-48",
-          "focus-visible:ring-8 focus-visible:ring-mandarina/40 disabled:cursor-default disabled:saturate-50",
+          "disabled:cursor-default disabled:saturate-50 foco-visible",
         )}
       >
         <span aria-hidden="true" className="absolute inset-3 rounded-full border-4 border-dashed border-white/40" />
@@ -132,7 +132,7 @@ function RondaPalmas({ item, ronda: r }: { item: ItemPalmas; ronda: ReturnType<t
             type="button"
             onClick={() => setGolpes(0)}
             disabled={golpes === 0}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-border bg-card px-5 text-base font-bold text-foreground shadow-suave outline-none transition-colors hover:bg-muted disabled:opacity-50 foco-visible"
           >
             <Eraser className="size-5" aria-hidden="true" />
             Borrar
@@ -141,7 +141,7 @@ function RondaPalmas({ item, ronda: r }: { item: ItemPalmas; ronda: ReturnType<t
             type="button"
             onClick={listo}
             disabled={golpes === 0}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-menta/50 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-menta-fuerte px-6 text-base font-bold text-white shadow-boton outline-none transition-[filter] hover:brightness-110 disabled:opacity-50 foco-visible"
           >
             <Check className="size-5" aria-hidden="true" strokeWidth={3} />
             Listo

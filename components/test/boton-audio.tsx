@@ -24,7 +24,7 @@ export function BotonAudio({
       type="button"
       className={cn(
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold outline-none transition-all",
-        "focus-visible:ring-4 focus-visible:ring-celeste/50",
+        "foco-visible",
         activo
           ? "animate-pulse bg-celeste-suave text-celeste-fuerte ring-2 ring-celeste"
           : agotado

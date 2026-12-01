@@ -164,7 +164,7 @@ function TarjetaGrafico({
               tabIndex={0}
               role="region"
               aria-label="Datos en tabla"
-              className="overflow-x-auto rounded-xl border border-border/80 bg-background/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="overflow-x-auto rounded-xl border border-border/80 bg-background/70 foco-visible"
             >
               {tabla(false)}
             </div>

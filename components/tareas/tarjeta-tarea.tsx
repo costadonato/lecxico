@@ -76,7 +76,7 @@ export function TarjetaTarea({
           {mostrarNino && tarea.nino && (
             <Link
               href={`/ninos/${tarea.nino_id}`}
-              className="inline-block rounded-md font-semibold text-celeste-fuerte underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+              className="inline-block rounded-md font-semibold text-celeste-fuerte underline-offset-4 hover:underline foco-visible"
             >
               {tarea.nino.nombre} {tarea.nino.apellido}
             </Link>
@@ -128,7 +128,7 @@ export function TarjetaTarea({
           aria-expanded={abierta}
           aria-controls={idJuegos}
           onClick={() => setAbierta((a) => !a)}
-          className="flex min-h-11 items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 md:hidden"
+          className="flex min-h-11 items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-foreground md:hidden foco-visible"
         >
           <ChevronDown className={cn("size-4 transition-transform motion-reduce:transition-none", abierta && "rotate-180")} aria-hidden="true" />
           {abierta ? "Ocultar juegos" : "Ver juegos"}

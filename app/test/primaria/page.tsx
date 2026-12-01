@@ -805,12 +805,16 @@ function TestPrimaria() {
             <div className="mb-4 flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
               <div className="flex flex-col items-center gap-2">
                 <ChipEstimulo className="px-5 py-2 text-2xl font-extrabold tracking-wide sm:text-3xl">{current.word1}</ChipEstimulo>
-                <BotonAudio onClick={() => speak(current.word1)}>Escuchar</BotonAudio>
+                <BotonAudio onClick={() => speak(current.word1)} aria-label={`Escuchar ${current.word1}`}>
+                  Escuchar
+                </BotonAudio>
               </div>
               <span className="hidden text-3xl font-bold text-muted-foreground/60 sm:inline sm:text-4xl">–</span>
               <div className="flex flex-col items-center gap-2">
                 <ChipEstimulo className="px-5 py-2 text-2xl font-extrabold tracking-wide sm:text-3xl">{current.word2}</ChipEstimulo>
-                <BotonAudio onClick={() => speak(current.word2)}>Escuchar</BotonAudio>
+                <BotonAudio onClick={() => speak(current.word2)} aria-label={`Escuchar ${current.word2}`}>
+                  Escuchar
+                </BotonAudio>
               </div>
             </div>
           ) : showingStoryText && current.type === "reading_comprehension" ? (

@@ -132,7 +132,7 @@ function TarjetaTareaNino({ tarea }: { tarea: TareaDelNino }) {
         // Una misión se juega entera, en orden: un solo botón (S15b).
         <Link
           href={`/mis-tareas/${encodeURIComponent(tarea.id)}/mision`}
-          className="mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50 sm:w-auto"
+          className="mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground shadow-boton outline-none sm:w-auto foco-visible"
         >
           <Play className="size-5 fill-current" aria-hidden="true" />
           {empezada ? "Seguir la misión" : "Empezar la misión"}
@@ -176,7 +176,7 @@ function JuegoDeTarea({ item, tareaId, desafio }: { item: ItemTareaNino; tareaId
         href={rutaJugar(item.juego, item.grado, tareaId)}
         aria-label={`${item.jugado ? "Jugar otra vez" : "Jugar"} ${ficha.nombre}, grado ${item.grado}`}
         className={cn(
-          "inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-base font-bold shadow-boton outline-none focus-visible:ring-4 focus-visible:ring-ring/50 max-sm:w-full max-sm:justify-center",
+          "inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-base font-bold shadow-boton outline-none max-sm:w-full max-sm:justify-center foco-visible",
           item.jugado ? "border-2 border-border bg-white text-foreground" : "bg-primary text-primary-foreground",
         )}
       >

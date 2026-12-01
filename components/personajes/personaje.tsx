@@ -7,6 +7,7 @@ import { Square, Volume2 } from "lucide-react"
 import { ANIMACIONES, type NombreAnimacion } from "@/components/personajes/animaciones"
 import { RESORTE } from "@/components/motion/transiciones"
 import { useVoz } from "@/lib/hooks/use-voz"
+import { bucleFinito } from "@/lib/movimiento"
 import { anchoPorCara, obtenerPose, PERSONAJES, type NombrePersonaje, type Pose, type PoseDe } from "@/lib/personajes"
 import { cn } from "@/lib/utils"
 
@@ -82,6 +83,8 @@ export function Personaje<P extends NombrePersonaje>({
   const reducir = useReducedMotion()
   const datosPose = obtenerPose(personaje, pose)
   const bucle = animacion !== "ninguna" && !reducir ? ANIMACIONES[animacion] : null
+  // El bucle es decorativo: se detiene solo antes de los 5 segundos, en reposo (WCAG 2.2.2).
+  const transicionBucle = bucle ? bucleFinito(bucle.transition) : undefined
   const flota = animacion === "flotar" || animacion === "flotarSuave"
   const proporcion = tamanoCara ? anchoPorCara(datosPose) : null
 
@@ -101,7 +104,7 @@ export function Personaje<P extends NombrePersonaje>({
           }}
           initial={QUIETO}
           animate={bucle ? bucle.animate : QUIETO}
-          transition={bucle?.transition}
+          transition={transicionBucle}
         >
           <ImagenPose pose={datosPose} alt={decorativo ? "" : datosPose.alt} prioridad={prioridad} />
         </motion.div>
@@ -111,7 +114,7 @@ export function Personaje<P extends NombrePersonaje>({
             className="absolute -bottom-3 left-1/2 h-4 w-3/5 -translate-x-1/2 rounded-[50%] bg-pantalla/15 blur-[6px]"
             initial={{ scaleX: 1, opacity: 0.7 }}
             animate={bucle && flota ? { scaleX: [1, 0.8, 1], opacity: [0.7, 0.4, 0.7] } : { scaleX: 1, opacity: 0.7 }}
-            transition={bucle?.transition}
+            transition={transicionBucle}
           />
         )}
       </motion.div>
@@ -226,7 +229,7 @@ export function GloboDialogo({
         <button
           type="button"
           onClick={() => (hablando ? detener() : hablar(texto))}
-          className="relative mt-2 inline-flex items-center gap-1.5 rounded-full bg-celeste-suave px-3 py-1 text-sm font-semibold text-celeste-fuerte transition-colors hover:bg-celeste/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-celeste/40"
+          className="relative mt-2 inline-flex items-center gap-1.5 rounded-full bg-celeste-suave px-3 py-1 text-sm font-semibold text-celeste-fuerte transition-colors hover:bg-celeste/30 foco-visible"
           aria-label={hablando ? "Dejar de escuchar" : `Escuchar a ${nombre}`}
         >
           {hablando ? <Square className="size-3.5 fill-current" /> : <Volume2 className="size-4" />}

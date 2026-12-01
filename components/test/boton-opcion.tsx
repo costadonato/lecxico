@@ -32,7 +32,7 @@ export function BotonOpcion({
       aria-pressed={seleccionada}
       className={cn(
         "relative flex min-h-11 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-6 py-5 text-lg font-bold outline-none transition-colors duration-200",
-        "focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40",
+        "disabled:cursor-not-allowed disabled:opacity-40 foco-visible",
         seleccionada
           ? SELECCIONADA[tono]
           : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted",

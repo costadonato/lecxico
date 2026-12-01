@@ -70,7 +70,7 @@ export function BotonEscuchar({
       data-sonando={hablando || undefined}
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-bold outline-none transition-[background-color,color,box-shadow,transform] duration-200",
-        "focus-visible:ring-4 focus-visible:ring-celeste/50 active:scale-[0.97] motion-reduce:active:scale-100",
+        "active:scale-[0.97] motion-reduce:active:scale-100 foco-visible",
         tamano === "grande" && "min-h-14 px-6 text-lg sm:min-h-16 sm:px-8 sm:text-xl",
         tamano === "chico" && "min-h-11 px-4 text-base",
         tamano === "icono" && "size-11",

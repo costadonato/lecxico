@@ -108,7 +108,7 @@ export function TarjetaJuego({
                     key={g}
                     etiqueta={`Grado ${g}, bloqueado`}
                     explicacion={textoGradoBloqueado(g)}
-                    className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 border-sol/60 bg-sol-suave/70 text-base font-bold text-sol-fuerte outline-none transition-colors hover:bg-sol-suave focus-visible:ring-4 focus-visible:ring-ring/40"
+                    className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 border-sol/60 bg-sol-suave/70 text-base font-bold text-sol-fuerte outline-none transition-colors hover:bg-sol-suave foco-visible"
                   >
                     <Lock className="size-4" aria-hidden="true" />
                     {g}
@@ -119,7 +119,7 @@ export function TarjetaJuego({
                     href={hrefGrado(g)}
                     aria-label={`Jugar ${juego.nombre}, grado ${g}`}
                     className={cn(
-                      "flex min-h-12 items-center justify-center gap-1 rounded-2xl border-2 text-base font-bold shadow-suave outline-none transition-[transform,background-color] duration-200 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-ring/40 motion-reduce:hover:translate-y-0",
+                      "flex min-h-12 items-center justify-center gap-1 rounded-2xl border-2 text-base font-bold shadow-suave outline-none transition-[transform,background-color] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 foco-visible",
                       color.borde,
                       color.suave,
                       color.texto,

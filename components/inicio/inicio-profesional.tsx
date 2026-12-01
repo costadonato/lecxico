@@ -104,7 +104,7 @@ function TarjetaOpcion({ tarjeta: t, onElegir }: { tarjeta: TarjetaInicio; onEle
       onClick={() => onElegir(t.href)}
       className={cn(
         CLASE_TARJETA,
-        "group transition-[border-color,box-shadow] hover:border-rojo/35 hover:shadow-media focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40",
+        "group transition-[border-color,box-shadow] hover:border-rojo/35 hover:shadow-media foco-visible",
       )}
     >
       <span className={cn("grid size-16 shrink-0 place-items-center rounded-2xl", ICONO_PRO[t.tono])}>
