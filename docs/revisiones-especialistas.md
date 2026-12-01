@@ -10,15 +10,17 @@ Especialistas asesoras: Lic. Mónica Chávez y Lic. Melisa Julieta Spillmann (ps
 
 | Fecha | Asistentes | Qué se revisó | Resultado y correcciones pedidas | Slice o PR |
 | --- | --- | --- | --- | --- |
-| 14/08/2026 | Equipo, especialistas | Evaluación de ambos niveles, revisión general | Algunos cambios pedidos se revirtieron después | Etapa 1 |
-| 27/08/2026 | Equipo, Lic. Chávez | Evaluación bloque por bloque | Conteo de sílabas: palabras de 2 sílabas en vez de 1. Evitar pares con la misma sílaba inicial (sol/sopa). Recordar el orden: máximo 2 reproducciones y secuencias de largo progresivo. "Memoria fonológica" pasa a "Memoria auditiva". Construir la palabra: una de 2 y una de 3 sílabas. Pseudopalabras más cortas y de sílabas simples. Audio en el texto de comprensión lectora. Palabras más cortas en reconocimiento visual | PR #3 |
-| 04/09/2026 | Equipo, Lic. Chávez | Definición del proyecto | El profesional pasa a ser el usuario principal y toma la evaluación | PR #4, PR #5 |
-| 14/10/2026 | Equipo, Lic. Chávez, Lic. Spillmann | Evaluación completa (la revisión más profunda) y definición del proyecto | Muchas correcciones a denominación rápida. El niño entrena siempre acompañado; denominación rápida se suma a primeros lectores; el perfil del niño no muestra resultados. Se planteó que el tutor no viera nada desde la cuenta del niño | S9, S10 |
+| 14/08/2026 | Equipo, especialistas, B. Stampone | Evaluación de ambos niveles, revisión general | Algunos cambios pedidos se revirtieron después | Etapa 1 |
+| 27/08/2026 | Equipo, Lic. Chávez, B. Stampone | Evaluación bloque por bloque | Conteo de sílabas: palabras de 2 sílabas en vez de 1. Evitar pares con la misma sílaba inicial (sol/sopa). Recordar el orden: máximo 2 reproducciones y secuencias de largo progresivo. "Memoria fonológica" pasa a "Memoria auditiva". Construir la palabra: una de 2 y una de 3 sílabas. Pseudopalabras más cortas y de sílabas simples. Audio en el texto de comprensión lectora. Palabras más cortas en reconocimiento visual | PR #3 |
+| 04/09/2026 | Equipo, Lic. Chávez, B. Stampone | Definición del proyecto | El profesional pasa a ser el usuario principal y toma la evaluación | PR #4, PR #5 |
+| 14/10/2026 | Equipo, Lic. Chávez, Lic. Spillmann (se retiró antes), B. Stampone | Evaluación completa (la revisión más profunda) y definición del proyecto | Muchas correcciones a denominación rápida. El niño entrena siempre acompañado; denominación rápida se suma a primeros lectores; el perfil del niño no muestra resultados. Se planteó que el tutor no viera nada desde la cuenta del niño | S9, S10 |
 | 23/10/2026 | Equipo, director | Cambios de requerimientos | El equipo congeló los requerimientos en la definición vigente, con la orientación del director; los cambios posteriores pasan a trabajo futuro. | Propuesta |
 | 28/10/2026 | Equipo, director | Definición del proyecto | El equipo definió que el tutor accede por un informe a pedido por correo y, por indicación del director, que los cortes de las franjas se fijan por revisión bibliográfica, provisorios. | S11, S17 |
-| 19/11/2026 | Equipo, Lic. Chávez | Validación del mockup de entrenamientos: mapa de juegos y diseño de cada juego | Se aprobó el mapa de juegos. Observaciones generales y cambios por juego en "Reunión del 19/11/2026". La especialista se lleva el mockup para revisarlo y envía correcciones específicas hasta el 25 o 26/11. | S12, S13a, S13b, S14 |
+| 19/11/2026 | Equipo, Lic. Chávez, B. Stampone | Validación del mockup de entrenamientos: mapa de juegos y diseño de cada juego | Se aprobó el mapa de juegos. Observaciones generales y cambios por juego en "Reunión del 19/11/2026". La especialista se lleva el mockup para revisarlo y envía correcciones específicas hasta el 25 o 26/11. | S12, S13a, S13b, S14 |
 | 26/11/2026 | Lic. Chávez, Donato Costa (virtual) | Correcciones específicas de los juegos del entrenamiento tras revisar el mockup | Cinco correcciones a los juegos; ver "Reunión del 26/11/2026: correcciones a los juegos del entrenamiento" | S13, S14 |
 | 03/12/2026 | | Juegos del entrenamiento | | S14 |
+
+El promotor asiste a las reuniones con las especialistas, pero no pidió correcciones; las correcciones las pidió la Lic. Chávez.
 
 Los valores de corte de las franjas los fijó el equipo el 23/11/2026 por revisión bibliográfica (docs/valores-de-corte.md). El director indicó el método; no participó en fijar los cortes.
 
@@ -54,20 +56,22 @@ Estado al 27/11/2026; lo confirma el equipo al integrar las correcciones.
 
 | Nivel | Bloque | Última revisión | Conforme |
 | --- | --- | --- | --- |
-| Pre-lectores | Discriminación auditiva | | |
-| Pre-lectores | Conciencia fonológica | | |
-| Pre-lectores | Conciencia silábica | | |
-| Pre-lectores | Memoria auditiva | | |
-| Pre-lectores | Denominación rápida | | |
-| Primeros lectores | Discriminación auditiva | | |
-| Primeros lectores | Conciencia fonológica | | |
-| Primeros lectores | Conciencia silábica | | |
-| Primeros lectores | Memoria auditiva | | |
-| Primeros lectores | Denominación rápida (rediseñado) | | |
-| Primeros lectores | Comprensión lectora | | |
-| Primeros lectores | Correspondencia sonido-letra | | |
-| Primeros lectores | Reconocimiento visual | | |
-| Primeros lectores | Lectura de pseudopalabras | | |
+| Pre-lectores | Discriminación auditiva | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Pre-lectores | Conciencia fonológica | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Pre-lectores | Conciencia silábica | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Pre-lectores | Memoria auditiva | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Pre-lectores | Denominación rápida | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Discriminación auditiva | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Conciencia fonológica | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Conciencia silábica | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Memoria auditiva | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Denominación rápida (rediseñado) | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Comprensión lectora | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Correspondencia sonido-letra | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Reconocimiento visual | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+| Primeros lectores | Lectura de pseudopalabras | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
+
+Constancia firmada por la Lic. Mónica Chávez (matrícula 020) el 30/11/2026: `docs/evidencias/conformidad-evaluacion-firmada.pdf`. No alcanza a los valores de corte ni a los juegos.
 
 ## Conformidad de los juegos (objetivo 3)
 
@@ -75,13 +79,13 @@ Una fila por combinación bloque-nivel. Un mismo juego puede cubrir un bloque en
 
 | Nivel | Bloque | Juego | Grados revisados | Última revisión | Conforme |
 | --- | --- | --- | --- | --- | --- |
-| Pre-lectores | Discriminación auditiva | Detective de sonidos | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco en revisión |
-| Pre-lectores | Conciencia fonológica | Rima | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco en revisión |
-| Pre-lectores | Conciencia silábica | Palmas | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco en revisión |
+| Pre-lectores | Discriminación auditiva | Detective de sonidos | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco filtrado por el equipo; muestra revisada en el mockup |
+| Pre-lectores | Conciencia fonológica | Rima | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco filtrado por el equipo; muestra revisada en el mockup |
+| Pre-lectores | Conciencia silábica | Palmas | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco filtrado por el equipo; muestra revisada en el mockup |
 | Pre-lectores | Memoria auditiva | Memotono | 1 a 3 (mockup) | 19/11/2026 | Mapa aprobado |
 | Pre-lectores | Denominación rápida | Nombrá rápido · ¡Rápido, tocalo! | 1 a 3 (mockup) | 19/11/2026 | Mapa aprobado |
-| Primeros lectores | Discriminación auditiva | Detective de sonidos | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco en revisión |
-| Primeros lectores | Conciencia fonológica | Rima | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco en revisión |
+| Primeros lectores | Discriminación auditiva | Detective de sonidos | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco filtrado por el equipo; muestra revisada en el mockup |
+| Primeros lectores | Conciencia fonológica | Rima | 1 a 3 (mockup) | 19/11/2026 | Diseño aprobado; banco filtrado por el equipo; muestra revisada en el mockup |
 | Primeros lectores | Conciencia silábica | Rompe y une | 1 a 3 (mockup) | 19/11/2026 | Mapa aprobado |
 | Primeros lectores | Memoria auditiva | Memotono | 1 a 3 (mockup) | 19/11/2026 | Mapa aprobado |
 | Primeros lectores | Comprensión lectora | Leé y descubrí | 1 a 3 (mockup) | 19/11/2026 | Mapa aprobado |
