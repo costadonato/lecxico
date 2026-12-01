@@ -171,219 +171,219 @@ values (pruebas.id('pA'), pruebas.id('N1'), pruebas.id('A'), 'rima', 'inicial', 
 
 
 -- =====================================================================
--- PA-01 · Usuario sin sesión
+-- 1. PA-01 · Usuario sin sesión
 -- =====================================================================
 select pruebas.sesion('anon');
-select pruebas.falla('PA-01 anon no lee profiles',
+select pruebas.falla('PA-01 1.1 anon no lee profiles',
   $q$select count(*) from public.profiles$q$, 'permission denied');
-select pruebas.falla('PA-01 anon no lee ninos',
+select pruebas.falla('PA-01 1.2 anon no lee ninos',
   $q$select count(*) from public.ninos$q$, 'permission denied');
-select pruebas.falla('PA-01 anon no lee profesional_nino',
+select pruebas.falla('PA-01 1.3 anon no lee profesional_nino',
   $q$select count(*) from public.profesional_nino$q$, 'permission denied');
-select pruebas.falla('PA-01 anon no ejecuta invitar_nino',
+select pruebas.falla('PA-01 1.4 anon no ejecuta invitar_nino',
   $q$select public.invitar_nino('nino_uno')$q$, 'permission denied');
-select pruebas.falla('PA-01 anon no ejecuta cancelar_invitacion',
+select pruebas.falla('PA-01 1.5 anon no ejecuta cancelar_invitacion',
   $q$select public.cancelar_invitacion(pruebas.vinculo('B', 'N2'))$q$, 'permission denied');
-select pruebas.falla('PA-01 anon no ejecuta desvincular',
+select pruebas.falla('PA-01 1.6 anon no ejecuta desvincular',
   $q$select public.desvincular(pruebas.vinculo('A', 'N1'))$q$, 'permission denied');
-select pruebas.falla('PA-01 anon no ejecuta ninos_para_test',
+select pruebas.falla('PA-01 1.7 anon no ejecuta ninos_para_test',
   $q$select * from public.ninos_para_test()$q$, 'permission denied');
-select pruebas.falla('PA-01 anon no ejecuta vinculos_del_profesional',
+select pruebas.falla('PA-01 1.8 anon no ejecuta vinculos_del_profesional',
   $q$select * from public.vinculos_del_profesional()$q$, 'permission denied');
 select pruebas.sesion('postgres');
 
 
 -- =====================================================================
--- PA-02 · Cuenta de niño que intenta ver datos de otro niño (N2 → N1)
+-- 2. PA-02 · Cuenta de niño que intenta ver datos de otro niño (N2 → N1)
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('N2'));
-select pruebas.ok('PA-02 N2 no lee la fila de ninos de N1',
+select pruebas.ok('PA-02 2.1 N2 no lee la fila de ninos de N1',
   not exists (select 1 from public.ninos where profile_id = pruebas.id('N1'))
   and (select array_agg(profile_id) from public.ninos) = array[pruebas.id('N2')]);
-select pruebas.ok('PA-02 N2 no ve los vínculos de N1 en profesional_nino',
+select pruebas.ok('PA-02 2.2 N2 no ve los vínculos de N1 en profesional_nino',
   not exists (select 1 from public.profesional_nino where nino_id = pruebas.id('N1')));
-select pruebas.ok('PA-02 N2 no lee el perfil de N1',
+select pruebas.ok('PA-02 2.3 N2 no lee el perfil de N1',
   not exists (select 1 from public.profiles where id = pruebas.id('N1')));
-select pruebas.ok('PA-02 N2 no ve otros perfiles: solo el suyo y el de B, que lo invitó',
+select pruebas.ok('PA-02 2.4 N2 no ve otros perfiles: solo el suyo y el de B, que lo invitó',
   (select array_agg(id order by id) from public.profiles)
   = (select array_agg(x order by x) from unnest(array[pruebas.id('N2'), pruebas.id('B')]) as x));
-select pruebas.ok('PA-02 ninos_para_test() no le devuelve nada a N2',
+select pruebas.ok('PA-02 2.5 ninos_para_test() no le devuelve nada a N2',
   (select count(*) from public.ninos_para_test()) = 0);
 select pruebas.sesion('postgres');
 
 
 -- =====================================================================
--- PA-05 · Profesional sin vínculo que intenta leer datos del niño (E → N1)
+-- 3. PA-05 · Profesional sin vínculo que intenta leer datos del niño (E → N1)
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('E'));
-select pruebas.ok('PA-05 E no lee la fila de ninos de N1',
+select pruebas.ok('PA-05 3.1 E no lee la fila de ninos de N1',
   (select count(*) from public.ninos) = 0);
-select pruebas.ok('PA-05 E no lee el perfil de N1',
+select pruebas.ok('PA-05 3.2 E no lee el perfil de N1',
   not exists (select 1 from public.profiles where id = pruebas.id('N1')));
-select pruebas.ok('PA-05 E no ve el vínculo de N1 con A',
+select pruebas.ok('PA-05 3.3 E no ve el vínculo de N1 con A',
   (select count(*) from public.profesional_nino) = 0);
-select pruebas.ok('PA-05 ninos_para_test() no le devuelve a N1',
+select pruebas.ok('PA-05 3.4 ninos_para_test() no le devuelve a N1',
   (select count(*) from public.ninos_para_test()) = 0);
 select pruebas.sesion('postgres');
 
 
 -- =====================================================================
--- PA-09 · Cuenta de niño que intenta modificar resultados registrados
+-- 4. PA-09 · Cuenta de niño que intenta modificar resultados registrados
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('N1'));
-select pruebas.falla('PA-09 N1 no modifica su evaluación (test)',
+select pruebas.falla('PA-09 4.1 N1 no modifica su evaluación (test)',
   $q$update public.test set porcentaje_total = 100 where id = pruebas.id('tA')$q$, 'permission denied');
-select pruebas.falla('PA-09 N1 no borra su evaluación (test)',
+select pruebas.falla('PA-09 4.2 N1 no borra su evaluación (test)',
   $q$delete from public.test where id = pruebas.id('tA')$q$, 'permission denied');
-select pruebas.falla('PA-09 N1 no modifica los bloques de su evaluación',
+select pruebas.falla('PA-09 4.3 N1 no modifica los bloques de su evaluación',
   $q$update public.test_bloque_resultado set correctas = 5 where test_id = pruebas.id('tA')$q$, 'permission denied');
-select pruebas.falla('PA-09 N1 no borra los bloques de su evaluación',
+select pruebas.falla('PA-09 4.4 N1 no borra los bloques de su evaluación',
   $q$delete from public.test_bloque_resultado where test_id = pruebas.id('tA')$q$, 'permission denied');
 select pruebas.sesion('postgres');
 
 
 -- =====================================================================
--- PA-15 · Profesional que intenta modificar o borrar lo que registró
+-- 5. PA-15 · Profesional que intenta modificar o borrar lo que registró
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.falla('PA-15 A no modifica la evaluación que tomó (test)',
+select pruebas.falla('PA-15 5.1 A no modifica la evaluación que tomó (test)',
   $q$update public.test set porcentaje_total = 100 where id = pruebas.id('tA')$q$, 'permission denied');
-select pruebas.falla('PA-15 A no borra la evaluación que tomó (test)',
+select pruebas.falla('PA-15 5.2 A no borra la evaluación que tomó (test)',
   $q$delete from public.test where id = pruebas.id('tA')$q$, 'permission denied');
-select pruebas.falla('PA-15 A no modifica los bloques de su evaluación',
+select pruebas.falla('PA-15 5.3 A no modifica los bloques de su evaluación',
   $q$update public.test_bloque_resultado set correctas = 5 where test_id = pruebas.id('tA')$q$, 'permission denied');
-select pruebas.falla('PA-15 A no borra los bloques de su evaluación',
+select pruebas.falla('PA-15 5.4 A no borra los bloques de su evaluación',
   $q$delete from public.test_bloque_resultado where test_id = pruebas.id('tA')$q$, 'permission denied');
-select pruebas.falla('PA-15 A no modifica la partida que registró',
+select pruebas.falla('PA-15 5.5 A no modifica la partida que registró',
   $q$update public.entrenamiento_partida set correctas = 8 where id = pruebas.id('pA')$q$, 'permission denied');
-select pruebas.falla('PA-15 A no borra la partida que registró',
+select pruebas.falla('PA-15 5.6 A no borra la partida que registró',
   $q$delete from public.entrenamiento_partida where id = pruebas.id('pA')$q$, 'permission denied');
 select pruebas.sesion('postgres');
 
 
 -- =====================================================================
--- PA-03e · Eliminar la cuenta sin la contraseña del tutor
+-- 6. PA-03e · Eliminar la cuenta sin la contraseña del tutor
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('N1'));
-select pruebas.falla('PA-03e la sesión de N1 no borra su fila de ninos',
+select pruebas.falla('PA-03e 6.1 la sesión de N1 no borra su fila de ninos',
   $q$delete from public.ninos where profile_id = pruebas.id('N1')$q$, 'permission denied');
-select pruebas.falla('PA-03e la sesión de N1 no borra su perfil',
+select pruebas.falla('PA-03e 6.2 la sesión de N1 no borra su perfil',
   $q$delete from public.profiles where id = pruebas.id('N1')$q$, 'permission denied');
-select pruebas.falla('PA-03e la sesión de N1 no borra su usuario de auth.users',
+select pruebas.falla('PA-03e 6.3 la sesión de N1 no borra su usuario de auth.users',
   $q$delete from auth.users where id = pruebas.id('N1')$q$, 'permission denied');
 
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.falla('PA-03e A, vinculado, no borra la fila de ninos de N1',
+select pruebas.falla('PA-03e 6.4 A, vinculado, no borra la fila de ninos de N1',
   $q$delete from public.ninos where profile_id = pruebas.id('N1')$q$, 'permission denied');
-select pruebas.falla('PA-03e A, vinculado, no borra el perfil de N1',
+select pruebas.falla('PA-03e 6.5 A, vinculado, no borra el perfil de N1',
   $q$delete from public.profiles where id = pruebas.id('N1')$q$, 'permission denied');
 select pruebas.sesion('postgres');
 
 
 -- =====================================================================
--- PA-13 · Escrituras indebidas sobre el perfil
+-- 7. PA-13 · Escrituras indebidas sobre el perfil
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('N1'));
-select pruebas.falla('PA-13 N1 no cambia su rol a profesional',
+select pruebas.falla('PA-13 7.1 N1 no cambia su rol a profesional',
   $q$update public.profiles set rol = 'profesional' where id = pruebas.id('N1')$q$, 'permission denied');
-select pruebas.sin_cambios('PA-13 N1 no cambia el nombre de N2',
+select pruebas.sin_cambios('PA-13 7.2 N1 no cambia el nombre de N2',
   $q$update public.profiles set nombre = 'Otro' where id = pruebas.id('N2')$q$);
-select pruebas.sin_cambios('PA-13 N1 no cambia el nombre de A, aunque ve su perfil',
+select pruebas.sin_cambios('PA-13 7.3 N1 no cambia el nombre de A, aunque ve su perfil',
   $q$update public.profiles set nombre = 'Otro' where id = pruebas.id('A')$q$);
 
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.sin_cambios('PA-13 A, vinculado, no cambia el nombre de N1',
+select pruebas.sin_cambios('PA-13 7.4 A, vinculado, no cambia el nombre de N1',
   $q$update public.profiles set nombre = 'Otro', apellido = 'Otro' where id = pruebas.id('N1')$q$);
-select pruebas.sin_cambios('PA-13 A, vinculado, no cambia el nombre de usuario de N1',
+select pruebas.sin_cambios('PA-13 7.5 A, vinculado, no cambia el nombre de usuario de N1',
   $q$update public.profiles set nombre_usuario = 'robado' where id = pruebas.id('N1')$q$);
-select pruebas.sin_cambios('PA-13 A no cambia el nombre de usuario de B',
+select pruebas.sin_cambios('PA-13 7.6 A no cambia el nombre de usuario de B',
   $q$update public.profiles set nombre_usuario = 'robado' where id = pruebas.id('B')$q$);
-select pruebas.falla('PA-13 A no cambia el rol de N1',
+select pruebas.falla('PA-13 7.7 A no cambia el rol de N1',
   $q$update public.profiles set rol = 'profesional' where id = pruebas.id('N1')$q$, 'permission denied');
 
 select pruebas.sesion('authenticated', pruebas.id('E'));
-select pruebas.falla('PA-13 E no cambia el rol de A',
+select pruebas.falla('PA-13 7.8 E no cambia el rol de A',
   $q$update public.profiles set rol = 'nino' where id = pruebas.id('A')$q$, 'permission denied');
 select pruebas.sesion('postgres');
 
 
 -- =====================================================================
--- VÁLIDO · Uso legítimo de las tablas base
+-- 8. VÁLIDO · Uso legítimo de las tablas base
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.ok('VÁLIDO A, vinculado, lee la fila de ninos de N1',
+select pruebas.ok('VÁLIDO 8.1 A, vinculado, lee la fila de ninos de N1',
   exists (select 1 from public.ninos where profile_id = pruebas.id('N1') and etapa_escolar = 'sala_5'));
-select pruebas.ok('VÁLIDO A, vinculado, lee el perfil de N1',
+select pruebas.ok('VÁLIDO 8.2 A, vinculado, lee el perfil de N1',
   (select nombre_usuario from public.profiles where id = pruebas.id('N1')) = 'nino_uno');
-select pruebas.ok('VÁLIDO ninos_para_test() le devuelve a N1 con su última evaluación',
+select pruebas.ok('VÁLIDO 8.3 ninos_para_test() le devuelve a N1 con su última evaluación',
   (select porcentaje_ultimo_test from public.ninos_para_test() where nino_id = pruebas.id('N1')) = 40);
 
 select pruebas.sesion('authenticated', pruebas.id('N1'));
-select pruebas.ok('VÁLIDO N1 lee su propio perfil',
+select pruebas.ok('VÁLIDO 8.4 N1 lee su propio perfil',
   (select nombre_usuario from public.profiles where id = pruebas.id('N1')) = 'nino_uno');
-select pruebas.ok('VÁLIDO N1 lee su fila de ninos',
+select pruebas.ok('VÁLIDO 8.5 N1 lee su fila de ninos',
   (select array_agg(profile_id) from public.ninos) = array[pruebas.id('N1')]);
-select pruebas.ok('VÁLIDO N1 ve el perfil de A, su profesional',
+select pruebas.ok('VÁLIDO 8.6 N1 ve el perfil de A, su profesional',
   exists (select 1 from public.profiles where id = pruebas.id('A')));
-select pruebas.anda('VÁLIDO N1 edita su propio nombre',
+select pruebas.anda('VÁLIDO 8.7 N1 edita su propio nombre',
   $q$update public.profiles set nombre = 'nicolás' where id = pruebas.id('N1')$q$);
 select pruebas.sesion('postgres');
-select pruebas.ok('VÁLIDO el nombre se guardó con formato y el rol no cambió',
+select pruebas.ok('VÁLIDO 8.8 el nombre se guardó con formato y el rol no cambió',
   (select nombre = 'Nicolás' and rol = 'nino' from public.profiles where id = pruebas.id('N1')));
 
 
 -- =====================================================================
--- PA-14 · Uso indebido de las invitaciones
+-- 9. PA-14 · Uso indebido de las invitaciones
 -- =====================================================================
 -- A invita a N2 por la vía normal: es el punto de partida de los casos.
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.anda('VÁLIDO A invita a N2',
+select pruebas.anda('VÁLIDO 9.1 A invita a N2',
   $q$select public.invitar_nino('nino_dos')$q$);
 
 select pruebas.sesion('authenticated', pruebas.id('N1'));
-select pruebas.falla('PA-14 una cuenta de niño no puede llamar a invitar_nino',
+select pruebas.falla('PA-14 9.2 una cuenta de niño no puede llamar a invitar_nino',
   $q$select public.invitar_nino('nino_dos')$q$, 'Solo un profesional');
 
 select pruebas.sesion('authenticated', pruebas.id('E'));
-select pruebas.falla('PA-14 E no inserta un vínculo activo directamente en profesional_nino',
+select pruebas.falla('PA-14 9.3 E no inserta un vínculo activo directamente en profesional_nino',
   $q$insert into public.profesional_nino (profesional_id, nino_id, estado, fecha_afiliacion, comparte_historial)
      values (pruebas.id('E'), pruebas.id('N1'), 'activa', now(), true)$q$, 'permission denied');
 
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.falla('PA-14 A no pasa su invitación pendiente a activa con un UPDATE',
+select pruebas.falla('PA-14 9.4 A no pasa su invitación pendiente a activa con un UPDATE',
   $q$update public.profesional_nino set estado = 'activa', comparte_historial = true
      where id = pruebas.vinculo('A', 'N2')$q$, 'permission denied');
-select pruebas.ok('PA-14 A no ve en la tabla la invitación que B le mandó a N2',
+select pruebas.ok('PA-14 9.5 A no ve en la tabla la invitación que B le mandó a N2',
   not exists (select 1 from public.profesional_nino where profesional_id = pruebas.id('B')));
-select pruebas.ok('PA-14 vinculos_del_profesional() no le muestra a A la invitación de B',
+select pruebas.ok('PA-14 9.6 vinculos_del_profesional() no le muestra a A la invitación de B',
   not exists (select 1 from public.vinculos_del_profesional() where vinculo_id = pruebas.vinculo('B', 'N2')));
-select pruebas.falla('PA-14 A no cancela la invitación de B',
+select pruebas.falla('PA-14 9.7 A no cancela la invitación de B',
   $q$select public.cancelar_invitacion(pruebas.vinculo('B', 'N2'))$q$, 'No se encontró la invitación.');
-select pruebas.falla('PA-14 A no puede invitar a un usuario que no es niño',
+select pruebas.falla('PA-14 9.8 A no puede invitar a un usuario que no es niño',
   $q$select public.invitar_nino('prof_b')$q$, 'No existe una cuenta de niño');
 
 select pruebas.sesion('authenticated', pruebas.id('N2'));
-select pruebas.falla('PA-14 N2 no cancela una invitación que recibió',
+select pruebas.falla('PA-14 9.9 N2 no cancela una invitación que recibió',
   $q$select public.cancelar_invitacion(pruebas.vinculo('A', 'N2'))$q$, 'No se encontró la invitación.');
 select pruebas.sesion('postgres');
 
-select pruebas.ok('VÁLIDO la invitación de B a N2 sigue pendiente',
+select pruebas.ok('VÁLIDO 9.10 la invitación de B a N2 sigue pendiente',
   (select estado from public.profesional_nino where id = pruebas.vinculo('B', 'N2')) = 'pendiente');
 
 
 -- =====================================================================
--- VÁLIDO · El profesional ve y cancela su propia invitación pendiente
+-- 10. VÁLIDO · El profesional ve y cancela su propia invitación pendiente
 -- =====================================================================
 select pruebas.sesion('authenticated', pruebas.id('A'));
-select pruebas.ok('VÁLIDO A ve su invitación pendiente a N2 en la tabla',
+select pruebas.ok('VÁLIDO 10.1 A ve su invitación pendiente a N2 en la tabla',
   (select estado from public.profesional_nino where id = pruebas.vinculo('A', 'N2')) = 'pendiente');
-select pruebas.ok('VÁLIDO vinculos_del_profesional() le muestra la invitación, sin el nombre del niño',
+select pruebas.ok('VÁLIDO 10.2 vinculos_del_profesional() le muestra la invitación, sin el nombre del niño',
   (select estado = 'pendiente' and nombre_usuario = 'nino_dos' and nombre is null
    from public.vinculos_del_profesional() where vinculo_id = pruebas.vinculo('A', 'N2')));
-select pruebas.anda('VÁLIDO A cancela su invitación pendiente',
+select pruebas.anda('VÁLIDO 10.3 A cancela su invitación pendiente',
   $q$select public.cancelar_invitacion(pruebas.vinculo('A', 'N2'))$q$);
 select pruebas.sesion('postgres');
-select pruebas.ok('VÁLIDO la invitación cancelada ya no existe y la de B sigue',
+select pruebas.ok('VÁLIDO 10.4 la invitación cancelada ya no existe y la de B sigue',
   pruebas.vinculo('A', 'N2') is null and pruebas.vinculo('B', 'N2') is not null);
 
 

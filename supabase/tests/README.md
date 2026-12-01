@@ -15,9 +15,35 @@ Cada migración que toca permisos trae acá sus escenarios de acceso indebido (m
 
 Los archivos de escenarios corren después de **todas** las migraciones, así que reflejan la regla vigente: por ejemplo, desde la 0007 el escenario 4.6 de la 0005 espera que el niño no vea sus evaluaciones.
 
-Cada escenario de acceso indebido empieza con su código de la matriz `docs/matriz-pa.md` (por ejemplo, `PA-01 anon no lee profiles` o `PA-03a 1.10 …`); la métrica PA se calcula sobre esos códigos. Los casos de uso legítimo del archivo 0001_0004 empiezan con `VÁLIDO`. Un escenario nuevo que no encaje en ninguna fila se avisa; la matriz no se amplía.
+### Numeración de los escenarios
 
-Los archivos de escenarios corren en una sola transacción que termina en `rollback`: no dejan datos y se pueden repetir. Cada caso imprime `PASA …` o `FALLA …`, y al final hay un resumen. Si un caso falla, el archivo termina con error.
+En **todos** los archivos, cada escenario (de acceso indebido o válido) tiene un número propio `<sección>.<n>`: la sección es la del archivo, en el orden en que aparece, y `n` cuenta los escenarios dentro de ella. Ningún número se repite dentro de un archivo.
+
+- Un escenario de acceso indebido empieza con su código de la matriz `docs/matriz-pa.md` y sigue con el número: `PA-03a 1.10 la sesión del niño no puede aceptar…`, `PA-03e 6.2 la sesión de N1 no borra su perfil`. La métrica PA se calcula sobre esos códigos.
+- Un escenario válido lleva el número después de la palabra que ya usa el archivo (`VÁLIDO 8.4 N1 lee su propio perfil` en la 0001_0004 y la 0009) o al principio (`1.7 service_role sí tiene EXECUTE…`).
+- Un escenario nuevo que no encaje en ninguna fila se avisa; la matriz no se amplía.
+
+Los archivos de escenarios corren en una sola transacción que termina en `rollback`: no dejan datos y se pueden repetir. Cada caso imprime `PASA …` o `FALLA …` (la 0006 muestra una tabla con la columna `ok`), y al final hay un resumen. Un caso que falla no corta el archivo: se registra y el archivo termina con error recién al final, así que el resumen siempre lista todos los que fallaron.
+
+## Contar la matriz
+
+```
+npm run pa:contar
+```
+
+`scripts/contar-pa.mjs` lee los escenarios de los archivos `0*.sql` (salvo `00_simular_supabase.sql`) y la tabla de filas de `docs/matriz-pa.md`, y escribe `docs/matriz-pa-conteo.md` (no se edita a mano): escenarios por archivo, escenarios de cada fila con su archivo y número, y origen de las filas. Controla que todo código PA exista en la matriz, que cada fila tenga al menos un escenario, que todo escenario con código tenga número y que ningún número se repita en un archivo; si algo falla, lo dice y termina con código 1. No ejecuta SQL: sus totales tienen que coincidir con los que imprime cada archivo al correrlo.
+
+## Inyección de fallas (`fallas/`)
+
+La carpeta `fallas/` tiene versiones **rotas a propósito** de tres reglas de acceso, para demostrar que los escenarios detectan una regla mal escrita. Resultado: `docs/inyeccion-fallas.md`.
+
+| Archivo | Regla que rompe |
+| --- | --- |
+| `fallas/f1_vinculo_activo.sql` | `es_profesional_vinculado` devuelve siempre verdadero |
+| `fallas/f2_historial_compartido.sql` | `profesional_puede_ver_registro` devuelve siempre verdadero |
+| `fallas/f3_grado_habilitado.sql` | `guardar_partida` sin el control del grado habilitado |
+
+**Nunca contra Supabase y nunca con la suite normal.** Cada falla se prueba por separado, en una base descartable nueva: `00_simular_supabase.sql`, las migraciones `0001` a `0010`, el archivo de la falla y los siete archivos de escenarios. Se espera que algún escenario dé `FALLA`. Después se descarta la base (ver "Empezar de cero y apagar").
 
 ## Requisitos
 
@@ -89,5 +115,6 @@ Con `service_role` no hay claims (`auth.uid()` da null): así llama el servidor 
 ## Al sumar una migración
 
 1. Escribir `NNNN_sN_nombre.sql` acá, con el mismo armado (`begin`, ayudas de `pruebas`, casos, resumen, `rollback`).
-2. Cubrir como mínimo: sesión anónima, la sesión del propio niño, otro niño, profesional sin vínculo, con vínculo pendiente y dado de baja. Cada escenario de acceso indebido empieza con su código PA-xx de `docs/matriz-pa.md`.
+2. Cubrir como mínimo: sesión anónima, la sesión del propio niño, otro niño, profesional sin vínculo, con vínculo pendiente y dado de baja. Cada escenario de acceso indebido empieza con su código PA-xx de `docs/matriz-pa.md`, y todos los escenarios llevan su número (ver "Numeración de los escenarios").
 3. Sumar la migración y el archivo a la lista de "Aplicar y probar".
+4. Correr `npm run pa:contar` y verificar que los totales coinciden con los de la corrida.

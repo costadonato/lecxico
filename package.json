@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "informe:ejemplo": "vitest run --mode evidencia components/informes"
+    "informe:ejemplo": "vitest run --mode evidencia components/informes",
+    "pa:contar": "node scripts/contar-pa.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

@@ -153,107 +153,107 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- Escenarios que tienen que FALLAR
+-- 1. Escenarios que tienen que FALLAR
 -- ---------------------------------------------------------------------
 
 -- Denominación rápida sin tiempo → "Faltan el tiempo o los errores".
-select pg_temp.probar('denominación rápida sin tiempo',
+select pg_temp.probar('1.1 denominación rápida sin tiempo',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida() - 'tiempo_ms'),
   'Faltan el tiempo o los errores');
 
 -- Formato viejo (correctas y total, sin tiempo ni errores) → mismo error.
-select pg_temp.probar('denominación rápida con el formato viejo (sin tiempo ni errores)',
+select pg_temp.probar('1.2 denominación rápida con el formato viejo (sin tiempo ni errores)',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial('{"bloque_codigo":"denominacion_rapida","orden":5,"correctas":8,"total":10}'),
   'Faltan el tiempo o los errores');
 
 -- Tiempo 0 → "debe ser mayor a 0".
-select pg_temp.probar('denominación rápida con tiempo 0',
+select pg_temp.probar('1.3 denominación rápida con tiempo 0',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida() || '{"tiempo_ms":0}'),
   'mayor a 0');
 
 -- Errores mayores al total → "deben estar entre 0 y 48".
-select pg_temp.probar('denominación rápida con errores mayores al total',
+select pg_temp.probar('1.4 denominación rápida con errores mayores al total',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida() || '{"errores":50,"correctas":0}'),
   'deben estar entre 0 y 48');
 
 -- Errores negativos → "deben estar entre 0 y 48".
-select pg_temp.probar('denominación rápida con errores negativos',
+select pg_temp.probar('1.5 denominación rápida con errores negativos',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida() || '{"errores":-1}'),
   'deben estar entre 0 y 48');
 
 -- correctas ≠ total - errores → "el total menos los errores".
-select pg_temp.probar('denominación rápida con correctas que no coinciden',
+select pg_temp.probar('1.6 denominación rápida con correctas que no coinciden',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida() || '{"correctas":40}'),
   'el total menos los errores');
 
 -- Sin detalle → "Falta el detalle".
-select pg_temp.probar('denominación rápida sin detalle',
+select pg_temp.probar('1.7 denominación rápida sin detalle',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida() - 'detalle'),
   'Falta el detalle');
 
 -- Detalle que no es un arreglo → "Falta el detalle".
-select pg_temp.probar('denominación rápida con detalle que no es un arreglo',
+select pg_temp.probar('1.8 denominación rápida con detalle que no es un arreglo',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida() || '{"detalle":{"ejercicio":"inicial-1"}}'),
   'Falta el detalle');
 
 -- Tiempo en otro bloque → "no lleva tiempo, errores ni detalle".
-select pg_temp.probar('tiempo en otro bloque',
+select pg_temp.probar('1.9 tiempo en otro bloque',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   jsonb_set(pg_temp.bloques_inicial(pg_temp.denominacion_valida()), '{0,tiempo_ms}', '1000'),
   'no lleva tiempo, errores ni detalle');
 
 -- Errores en otro bloque → mismo error.
-select pg_temp.probar('errores en otro bloque',
+select pg_temp.probar('1.10 errores en otro bloque',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   jsonb_set(pg_temp.bloques_inicial(pg_temp.denominacion_valida()), '{1,errores}', '0'),
   'no lleva tiempo, errores ni detalle');
 
 -- Detalle en otro bloque → mismo error.
-select pg_temp.probar('detalle en otro bloque',
+select pg_temp.probar('1.11 detalle en otro bloque',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   jsonb_set(pg_temp.bloques_inicial(pg_temp.denominacion_valida()), '{2,detalle}', '[]'),
   'no lleva tiempo, errores ni detalle');
 
 -- Un usuario niño llamando a guardar_test → "Solo un profesional".
-select pg_temp.probar('PA-09 un niño llama a guardar_test',
+select pg_temp.probar('PA-09 1.12 un niño llama a guardar_test',
   '00000000-0000-4000-8000-0000000000b1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida()),
   'Solo un profesional');
 
 -- Profesional sin vínculo → "No tenés un vínculo activo".
-select pg_temp.probar('PA-11 profesional sin vínculo',
+select pg_temp.probar('PA-11 1.13 profesional sin vínculo',
   '00000000-0000-4000-8000-0000000000a2', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida()),
   'No tenés un vínculo activo');
 
 -- Profesional con vínculo pendiente → mismo error.
-select pg_temp.probar('PA-06 profesional con vínculo pendiente',
+select pg_temp.probar('PA-06 1.14 profesional con vínculo pendiente',
   '00000000-0000-4000-8000-0000000000a3', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida()),
   'No tenés un vínculo activo');
 
 -- Profesional dado de baja → mismo error.
-select pg_temp.probar('PA-07 profesional con vínculo dado de baja',
+select pg_temp.probar('PA-07 1.15 profesional con vínculo dado de baja',
   '00000000-0000-4000-8000-0000000000a4', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida()),
   'No tenés un vínculo activo');
 
 -- Sesión anónima → sin permiso de ejecución (revoke de anon).
-select pg_temp.probar('PA-01 sesión anónima',
+select pg_temp.probar('PA-01 1.16 sesión anónima',
   null, 'anon', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida()),
   'permission denied');
 
 -- Constraints de la tabla (defensa en profundidad, sin pasar por guardar_test).
-select pg_temp.probar_sql('tabla: tiempo en un bloque que no es denominación rápida',
+select pg_temp.probar_sql('1.17 tabla: tiempo en un bloque que no es denominación rápida',
   $sql$
     with t as (
       insert into public.test (nino_id, profesional_id, nivel, puntaje_total, porcentaje_total)
@@ -265,7 +265,7 @@ select pg_temp.probar_sql('tabla: tiempo en un bloque que no es denominación r�
   $sql$,
   'test_bloque_resultado_medicion_bloque_check');
 
-select pg_temp.probar_sql('tabla: correctas distintas de total - errores',
+select pg_temp.probar_sql('1.18 tabla: correctas distintas de total - errores',
   $sql$
     with t as (
       insert into public.test (nino_id, profesional_id, nivel, puntaje_total, porcentaje_total)
@@ -277,7 +277,7 @@ select pg_temp.probar_sql('tabla: correctas distintas de total - errores',
   $sql$,
   'test_bloque_resultado_errores_check');
 
-select pg_temp.probar_sql('tabla: tiempo sin errores',
+select pg_temp.probar_sql('1.19 tabla: tiempo sin errores',
   $sql$
     with t as (
       insert into public.test (nino_id, profesional_id, nivel, puntaje_total, porcentaje_total)
@@ -290,11 +290,11 @@ select pg_temp.probar_sql('tabla: tiempo sin errores',
   'test_bloque_resultado_tiempo_errores_check');
 
 -- ---------------------------------------------------------------------
--- Escenarios que tienen que FUNCIONAR
+-- 2. Escenarios que tienen que FUNCIONAR
 -- ---------------------------------------------------------------------
 
 -- Evaluación inicial completa con el bloque nuevo.
-select pg_temp.probar('evaluación inicial completa con denominación rápida',
+select pg_temp.probar('2.1 evaluación inicial completa con denominación rápida',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   pg_temp.bloques_inicial(pg_temp.denominacion_valida()),
   null);
@@ -302,7 +302,7 @@ select pg_temp.probar('evaluación inicial completa con denominación rápida',
 -- Se guardaron tiempo, errores y detalle solo en denominación rápida.
 insert into resultado (escenario, esperado, obtenido, ok)
 select
-  'inicial: columnas nuevas guardadas',
+  '2.2 inicial: columnas nuevas guardadas',
   'denominacion_rapida = 61234 ms, 3 errores, 2 ejercicios; el resto null',
   string_agg(format('%s=%s/%s/%s', b.bloque_codigo, b.tiempo_ms, b.errores, jsonb_array_length(b.detalle)), ', ' order by b.orden),
   bool_and(case when b.bloque_codigo = 'denominacion_rapida'
@@ -316,7 +316,7 @@ where t.nino_id = '00000000-0000-4000-8000-0000000000b1'
   and exists (select 1 from public.test_bloque_resultado d where d.test_id = t.id and d.tiempo_ms is not null);
 
 -- Evaluación primaria completa: 9 bloques, denominación rápida al final (orden 9).
-select pg_temp.probar('evaluación primaria completa (9 bloques)',
+select pg_temp.probar('2.3 evaluación primaria completa (9 bloques)',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b2', 'primario',
   '[{"bloque_codigo":"discriminacion_auditiva","orden":1,"correctas":4,"total":5},
     {"bloque_codigo":"conciencia_fonologica","orden":2,"correctas":5,"total":7},
@@ -332,7 +332,7 @@ select pg_temp.probar('evaluación primaria completa (9 bloques)',
   null);
 
 -- Un "detalle": null explícito en otro bloque se toma como ausente.
-select pg_temp.probar('detalle null explícito en otro bloque',
+select pg_temp.probar('2.4 detalle null explícito en otro bloque',
   '00000000-0000-4000-8000-0000000000a1', 'authenticated', '00000000-0000-4000-8000-0000000000b1', 'inicial',
   jsonb_set(pg_temp.bloques_inicial(pg_temp.denominacion_valida()), '{0,detalle}', 'null'),
   null);
