@@ -57,7 +57,7 @@ Vale para el bloque completo: 2 cuadrículas de 50 estímulos (total 100), con e
 - Correspondencia sonido-letra y denominación rápida del primario cuando no se conoce el grado.
 - Un bloque sin ejercicios (total 0).
 
-El grado sale de la **etapa escolar actual del niño**, porque la tabla `test` no la guarda (ver "Pendientes y riesgos" en `docs/estado-proyecto.md`).
+El grado sale de la **etapa escolar guardada con la evaluación**: desde la migración 0011 (PB-58), la base copia en `test.etapa_escolar` la etapa del niño al tomar la evaluación, y nadie la modifica después. Así, una evaluación tomada en 1.º se sigue leyendo con los cortes de 1.º aunque el niño pase a 2.º. En las evaluaciones anteriores a la 0011, que tienen esa columna en `null`, el grado sale de la **etapa escolar actual del niño** (`gradoDeEvaluacion` en `lib/test/franjas.ts`), y la aclaración del grado lo dice.
 
 ## Decisiones del equipo (23/11/2026)
 

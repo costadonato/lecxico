@@ -3,27 +3,33 @@
  * denominación rápida, para los gráficos de /ninos/[id] y para el informe en
  * PDF (S17). Funciones puras, sin React, sin recharts y sin base de datos.
  *
- * Las franjas se calculan como en S11 (franjaDeBloque), con el grado ACTUAL
- * del niño (gradoParaFranja). Las evaluaciones de un nivel nunca se mezclan
- * con las del otro: cada serie es de un solo nivel.
+ * Las franjas se calculan como en S11 (franjaDeBloque), cada evaluación con
+ * SU grado (gradoDeEvaluacion): el de la etapa guardada con ella (0011) o, si
+ * es anterior a la 0011, el de la etapa actual del niño. Las evaluaciones de
+ * un nivel nunca se mezclan con las del otro: cada serie es de un solo nivel.
  */
 import { porcentajeBloque } from "@/lib/test/analisis"
-import { BLOQUE_NOMBRES, type BloqueCodigo, type Nivel } from "@/lib/test/bloques"
+import { BLOQUE_NOMBRES, type BloqueCodigo, type EtapaEscolar, type Nivel } from "@/lib/test/bloques"
 import { formatearTiempo } from "@/lib/test/denominacion"
 import {
   CORTES,
   FRANJA_LABEL,
   SIN_FRANJA_LABEL,
   franjaDeBloque,
+  gradoDeEvaluacion,
   type BloqueParaFranja,
+  type EvaluacionConEtapa,
   type Franja,
   type GradoFranja,
 } from "@/lib/test/franjas"
 
-/** Lo que necesita una evaluación para entrar en una serie (TestConBloques cumple). */
-export interface EvaluacionParaSerie {
+/**
+ * Lo que necesita una evaluación para entrar en una serie (TestConBloques
+ * cumple). `etapa_escolar` es la guardada con la evaluación (0011), o
+ * null/ausente si es anterior.
+ */
+export interface EvaluacionParaSerie extends EvaluacionConEtapa {
   id: string
-  nivel: Nivel
   fecha: string
   created_at: string
   bloques: readonly BloqueParaFranja[]
@@ -35,6 +41,8 @@ export interface PuntoBloque {
   /** Porcentaje redondeado a entero, como en el desglose (porcentajeBloque). */
   porcentaje: number
   franja: Franja | null
+  /** Grado con el que se calculó la franja (el de esa evaluación), o null si no hace falta o no se conoce. */
+  grado: GradoFranja | null
 }
 
 export interface PuntoEvaluacion {
@@ -84,14 +92,16 @@ export function nivelInicialSeguimiento(
 /**
  * Las evaluaciones del nivel, de la más vieja a la más nueva, con cada
  * bloque como punto (correctas, total, porcentaje y franja). Las de otro
- * nivel no entran.
+ * nivel no entran. Cada evaluación usa su propio grado (gradoDeEvaluacion);
+ * `etapaActual` (la del niño hoy) solo cuenta para las anteriores a la 0011.
  */
 export function serieEvaluaciones(
   tests: readonly EvaluacionParaSerie[],
   nivel: Nivel,
-  grado: GradoFranja | null,
+  etapaActual: EtapaEscolar | null | undefined,
 ): PuntoEvaluacion[] {
   return cronologico(tests.filter((t) => t.nivel === nivel)).map((t) => {
+    const grado = gradoDeEvaluacion(t, etapaActual)
     const bloques: PuntoEvaluacion["bloques"] = {}
     for (const b of t.bloques) {
       bloques[b.bloque_codigo] = {
@@ -99,6 +109,7 @@ export function serieEvaluaciones(
         total: b.total,
         porcentaje: porcentajeBloque(b.correctas, b.total),
         franja: franjaDeBloque(nivel, b, grado),
+        grado,
       }
     }
     return { fecha: t.fecha, testId: t.id, bloques }
@@ -157,6 +168,16 @@ export function bandasDeFranja(nivel: Nivel, bloque: BloqueCodigo, grado: GradoF
   return bandas.filter((b) => b.hasta > b.desde)
 }
 
+/**
+ * Grado de las bandas de fondo del gráfico de un bloque: el de su última
+ * evaluación, la misma que da el chip de la tarjeta. Si el niño pasó de grado
+ * entre evaluaciones, los puntos anteriores conservan su franja (tooltip y
+ * tabla), aunque el fondo muestre los cortes del grado de la última.
+ */
+export function gradoDeBandas(puntos: readonly Pick<PuntoBloque, "grado">[]): GradoFranja | null {
+  return puntos.at(-1)?.grado ?? null
+}
+
 /** La banda que contiene un porcentaje (el borde pertenece a la de arriba), o null sin bandas. */
 export function bandaDe(bandas: readonly Banda[] | null, porcentaje: number): Banda | null {
   return bandas?.find((b) => porcentaje >= b.desde && (porcentaje < b.hasta || b.hasta === 100)) ?? null
@@ -184,17 +205,19 @@ export interface PuntoDenominacion {
 /**
  * Por evaluación del nivel (de la más vieja a la más nueva), el tiempo del
  * bloque, los errores y el porcentaje de aciertos, con la franja del bloque
- * (solo en primaria y con el grado conocido). Las evaluaciones sin tiempo o
- * sin errores (anteriores a S9) quedan fuera.
+ * (solo en primaria y con el grado conocido: el de cada evaluación, o el de
+ * `etapaActual` si es anterior a la 0011). Las evaluaciones sin tiempo o sin
+ * errores (anteriores a S9) quedan fuera.
  */
 export function serieDenominacion(
   tests: readonly EvaluacionParaSerie[],
   nivel: Nivel,
-  grado: GradoFranja | null,
+  etapaActual: EtapaEscolar | null | undefined,
 ): PuntoDenominacion[] {
   return cronologico(tests.filter((t) => t.nivel === nivel)).flatMap((t) => {
     const b = t.bloques.find((x) => x.bloque_codigo === "denominacion_rapida")
     if (!b || b.tiempo_ms == null || b.errores == null) return []
+    const grado = gradoDeEvaluacion(t, etapaActual)
     return [
       {
         fecha: t.fecha,

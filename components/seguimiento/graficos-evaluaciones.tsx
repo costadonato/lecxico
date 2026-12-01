@@ -10,6 +10,7 @@ import { CajaTooltip, DatosEnTabla, TablaDatos } from "@/components/seguimiento/
 import { formatearFecha } from "@/lib/fechas"
 import {
   bandasDeFranja,
+  gradoDeBandas,
   resumenBloque,
   resumenDenominacion,
   serieDeBloque,
@@ -19,7 +20,7 @@ import {
 } from "@/lib/seguimiento/evaluaciones"
 import { BLOQUES_POR_NIVEL, BLOQUE_NOMBRES, type BloqueCodigo, type Nivel } from "@/lib/test/bloques"
 import { formatearTiempo } from "@/lib/test/denominacion"
-import { FRANJA_LABEL, SIN_FRANJA_LABEL, type Franja, type GradoFranja } from "@/lib/test/franjas"
+import { FRANJA_LABEL, SIN_FRANJA_LABEL, type Franja } from "@/lib/test/franjas"
 import { cn } from "@/lib/utils"
 
 /*
@@ -40,13 +41,11 @@ export function GraficosEvaluaciones({
   serie,
   denominacion,
   nivel,
-  grado,
 }: {
   serie: readonly PuntoEvaluacion[]
   /** Serie de denominación rápida del mismo nivel (serieDenominacion). */
   denominacion: readonly PuntoDenominacion[]
   nivel: Nivel
-  grado: GradoFranja | null
 }) {
   return (
     <div className="space-y-4">
@@ -64,7 +63,7 @@ export function GraficosEvaluaciones({
             </li>
           ) : (
             <li key={bloque}>
-              <TarjetaBloque bloque={bloque} puntos={serieDeBloque(serie, bloque)} nivel={nivel} grado={grado} />
+              <TarjetaBloque bloque={bloque} puntos={serieDeBloque(serie, bloque)} nivel={nivel} />
             </li>
           ),
         )}
@@ -183,15 +182,14 @@ function TarjetaBloque({
   bloque,
   puntos,
   nivel,
-  grado,
 }: {
   bloque: BloqueCodigo
   puntos: PuntoDeBloque[]
   nivel: Nivel
-  grado: GradoFranja | null
 }) {
   const nombre = BLOQUE_NOMBRES[bloque]
-  const bandas = bandasDeFranja(nivel, bloque, grado)
+  // Las bandas, con el grado de la última evaluación (la del chip); cada punto conserva su franja.
+  const bandas = bandasDeFranja(nivel, bloque, gradoDeBandas(puntos))
   const resumen = resumenBloque(bloque, puntos)
 
   return (

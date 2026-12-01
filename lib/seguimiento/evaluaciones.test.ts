@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import { porcentajeBloque } from "@/lib/test/analisis"
-import { BLOQUES_POR_NIVEL, type BloqueCodigo, type Nivel } from "@/lib/test/bloques"
+import { BLOQUES_POR_NIVEL, type BloqueCodigo, type EtapaEscolar, type Nivel } from "@/lib/test/bloques"
 import { CORTES, franjaDeBloque, type BloqueParaFranja, type GradoFranja } from "@/lib/test/franjas"
 import {
   bandaDe,
   bandasDeFranja,
+  gradoDeBandas,
   nivelInicialSeguimiento,
   nivelesConEvaluaciones,
   resumenBloque,
@@ -43,6 +44,9 @@ function evaluacion(
   return { id, nivel, fecha, created_at, bloques }
 }
 
+/** Una evaluación con la etapa guardada al tomarla (0011). */
+const conEtapa = (etapa: EtapaEscolar | null, e: EvaluacionParaSerie): EvaluacionParaSerie => ({ ...e, etapa_escolar: etapa })
+
 describe("nivelesConEvaluaciones y nivelInicialSeguimiento", () => {
   const ini = evaluacion("a", "inicial", "2026-03-01", [])
   const pri = evaluacion("b", "primario", "2026-09-01", [])
@@ -78,16 +82,46 @@ describe("serieEvaluaciones", () => {
   it("cada bloque lleva correctas, total, porcentaje y franja", () => {
     const [primero] = serieEvaluaciones(tests, "primario", "segundo")
     expect(primero.fecha).toBe("2026-08-01")
-    expect(primero.bloques.conciencia_silabica).toEqual({ correctas: 3, total: 6, porcentaje: 50, franja: "intermedio" })
-    expect(primero.bloques.discriminacion_auditiva).toEqual({ correctas: 2, total: 5, porcentaje: 40, franja: "a_observar" })
+    expect(primero.bloques.conciencia_silabica).toEqual({
+      correctas: 3,
+      total: 6,
+      porcentaje: 50,
+      franja: "intermedio",
+      grado: "segundo",
+    })
+    expect(primero.bloques.discriminacion_auditiva).toEqual({
+      correctas: 2,
+      total: 5,
+      porcentaje: 40,
+      franja: "a_observar",
+      grado: "segundo",
+    })
     expect(primero.bloques.memoria_fonologica).toBeUndefined()
   })
 
-  it("usa el grado para los bloques que dependen de él", () => {
+  it("sin etapa guardada (anterior a la 0011), usa la etapa actual para los bloques que dependen del grado", () => {
     const t = [evaluacion("x", "primario", "2026-01-01", [b("correspondencia_sonido_letra", 6, 5, 6)])]
     expect(serieEvaluaciones(t, "primario", "primero")[0].bloques.correspondencia_sonido_letra?.franja).toBe("correcto")
     expect(serieEvaluaciones(t, "primario", "tercero")[0].bloques.correspondencia_sonido_letra?.franja).toBe("intermedio")
     expect(serieEvaluaciones(t, "primario", null)[0].bloques.correspondencia_sonido_letra?.franja).toBeNull()
+    expect(serieEvaluaciones([conEtapa(null, t[0])], "primario", "tercero")[0].bloques.correspondencia_sonido_letra?.grado).toBe(
+      "tercero",
+    )
+  })
+
+  it("cada evaluación usa la etapa guardada con ella: una de 1.º sigue con los cortes de 1.º con el niño en 2.º", () => {
+    const csl = [b("correspondencia_sonido_letra", 6, 5, 6)]
+    const t = [
+      conEtapa("primero", evaluacion("de-1ro", "primario", "2026-04-01", csl)),
+      evaluacion("anterior", "primario", "2026-02-01", csl),
+      conEtapa("segundo", evaluacion("de-2do", "primario", "2026-10-01", csl)),
+    ]
+    const serie = serieEvaluaciones(t, "primario", "segundo")
+    expect(serie.map((p) => [p.testId, p.bloques.correspondencia_sonido_letra?.grado, p.bloques.correspondencia_sonido_letra?.franja])).toEqual([
+      ["anterior", "segundo", "intermedio"],
+      ["de-1ro", "primero", "correcto"],
+      ["de-2do", "segundo", "intermedio"],
+    ])
   })
 
   it("una fecha ilegible va al principio", () => {
@@ -108,10 +142,25 @@ describe("serieDeBloque", () => {
       null,
     )
     expect(serieDeBloque(serie, "conciencia_silabica")).toEqual([
-      { fecha: "2026-01-01", testId: "a", correctas: 3, total: 6, porcentaje: 50, franja: "intermedio" },
-      { fecha: "2026-03-01", testId: "c", correctas: 6, total: 6, porcentaje: 100, franja: "correcto" },
+      { fecha: "2026-01-01", testId: "a", correctas: 3, total: 6, porcentaje: 50, franja: "intermedio", grado: null },
+      { fecha: "2026-03-01", testId: "c", correctas: 6, total: 6, porcentaje: 100, franja: "correcto", grado: null },
     ])
     expect(serieDeBloque(serie, "lectura_pseudopalabras")).toEqual([])
+  })
+})
+
+describe("gradoDeBandas", () => {
+  it("es el grado de la última evaluación del bloque, o null sin puntos", () => {
+    const serie = serieEvaluaciones(
+      [
+        conEtapa("primero", evaluacion("a", "primario", "2026-03-01", [b("correspondencia_sonido_letra", 6, 5, 6)])),
+        conEtapa("segundo", evaluacion("b", "primario", "2026-10-01", [b("correspondencia_sonido_letra", 6, 6, 6)])),
+      ],
+      "primario",
+      "tercero",
+    )
+    expect(gradoDeBandas(serieDeBloque(serie, "correspondencia_sonido_letra"))).toBe("segundo")
+    expect(gradoDeBandas(serieDeBloque(serie, "lectura_pseudopalabras"))).toBeNull()
   })
 })
 
@@ -260,6 +309,18 @@ describe("serieDenominacion", () => {
     ])
   })
 
+  it("cada evaluación usa la etapa guardada con ella; sin etapa guardada, la actual", () => {
+    // 2:20 con 0 errores: intermedio con los cortes de 1.º (hasta 2:26), a observar con los de 2.º (hasta 2:11).
+    const t = [
+      conEtapa("primero", evaluacion("de-1ro", "primario", "2026-04-01", [dr(140_000, 0)])),
+      evaluacion("anterior", "primario", "2026-05-01", [dr(140_000, 0)]),
+    ]
+    expect(serieDenominacion(t, "primario", "segundo").map((p) => [p.testId, p.franja])).toEqual([
+      ["de-1ro", "intermedio"],
+      ["anterior", "a_observar"],
+    ])
+  })
+
   it("deja afuera un bloque con tiempo pero sin errores", () => {
     expect(serieDenominacion([evaluacion("x", "primario", "2026-01-01", [dr(100_000, null)])], "primario", "segundo")).toEqual([])
   })
@@ -273,6 +334,7 @@ describe("resúmenes en texto", () => {
     total: 6,
     porcentaje,
     franja,
+    grado: null,
   })
 
   it("textoFranja", () => {

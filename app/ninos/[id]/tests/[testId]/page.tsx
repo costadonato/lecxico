@@ -75,7 +75,8 @@ export default function DetalleTestPage() {
               nivel={carga.datos.test.nivel}
               porcentajeTotal={carga.datos.test.porcentaje_total}
               bloques={carga.datos.test.bloques}
-              etapaEscolar={carga.datos.etapa_escolar}
+              etapaEvaluacion={carga.datos.test.etapa_escolar ?? null}
+              etapaActual={carga.datos.etapa_escolar}
             />
           </div>
         )

@@ -57,6 +57,10 @@ function lanzar(error: { message: string } | null) {
  * la RLS: el profesional con vínculo activo ve las que tomó él, o las de
  * todos si el tutor compartió el historial (0005). Con la sesión del niño
  * devuelve siempre una lista vacía (0007).
+ *
+ * select("*") trae `etapa_escolar` (0011), la etapa del niño al tomar cada
+ * evaluación, que da el grado de sus franjas. Si la 0011 todavía no está
+ * aplicada, la columna no llega y se usa la etapa actual, como antes.
  */
 export async function cargarTestsConBloques(supabase: SupabaseClient, ninoId: string): Promise<TestConBloques[]> {
   const { data, error } = await supabase
@@ -202,7 +206,11 @@ export async function cargarRecomendacion(ninoId: string, etapa: Nino["etapa_esc
 export interface TestDeNino {
   perfil: Pick<Profile, "id" | "nombre" | "apellido">
   test: TestConBloques
-  /** Etapa escolar ACTUAL del niño: da el grado de las franjas (S11); la tabla `test` no la guarda. */
+  /**
+   * Etapa escolar ACTUAL del niño. El grado de las franjas sale de la etapa
+   * guardada con la evaluación (`test.etapa_escolar`, 0011); esta solo se usa
+   * si la evaluación es anterior a la 0011 (gradoDeEvaluacion).
+   */
   etapa_escolar: Nino["etapa_escolar"] | null
 }
 
@@ -226,7 +234,8 @@ export async function cargarTestDeNino(ninoId: string, testId: string): Promise<
   lanzar(error)
   if (!test) return { estado: "sin-acceso" }
 
-  // La etapa sale de `ninos` con la RLS de siempre (profesional con vínculo activo).
+  // select("*") trae test.etapa_escolar (0011). La etapa actual sale de `ninos`
+  // con la RLS de siempre (profesional con vínculo activo), para las anteriores a la 0011.
   const [bloquesRes, ninoRes] = await Promise.all([
     supabase.from("test_bloque_resultado").select("*").eq("test_id", testId).order("orden", { ascending: true }),
     supabase.from("ninos").select("etapa_escolar").eq("profile_id", ninoId).maybeSingle<Pick<Nino, "etapa_escolar">>(),

@@ -76,15 +76,15 @@ Qué entra en la medición de cobertura de Vitest (V8) y qué no, con el motivo.
 
 ## Resultado de hoy
 
-`npm run coverage` del 30/11/2026, en la rama `a11y-correcciones` (suma `lib/movimiento.ts` y `tituloJuego` en `lib/entrenamiento/presentacion.ts`):
+`npm run coverage` del 01/12/2026, en la rama `pb58-etapa-en-test` (PB-58: `gradoDeEvaluacion` y `tieneEtapaGuardada` en `lib/test/franjas.ts`, `gradoDeBandas` en `lib/seguimiento/evaluaciones.ts`, y pruebas de la etapa guardada con la evaluación en `franjas.test.ts`, `evaluaciones.test.ts` y `lib/informes/modelo.test.ts`):
 
 | Medida | Resultado |
 | --- | --- |
-| Líneas | 99,93 % (1568/1569) |
-| Ramas | 98,01 % (1332/1359) |
-| Sentencias | 99,69 % (1979/1985) |
-| Funciones | 100 % (636/636) |
+| Líneas | 99,93 % (1571/1572) |
+| Ramas | 98,02 % (1338/1365) |
+| Sentencias | 99,69 % (1983/1989) |
+| Funciones | 100 % (639/639) |
 | Archivos de prueba | 46 |
-| Pruebas | 843 |
+| Pruebas | 856 |
 
-Resultados anteriores: 29/11/2026 (S15, S16 y S17 en `main`), líneas 99,93 % (1557/1558), ramas 97,99 % (1317/1344), 45 archivos y 834 pruebas; 29/11/2026 (S15b), líneas 99,91 % (1156/1157), ramas 98,74 % (947/959), 36 archivos y 693 pruebas; 28/11/2026 (S15a), líneas 99,9 % (1107/1108), ramas 98,67 % (893/905), 35 archivos y 664 pruebas; 27/11/2026, líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.
+Resultados anteriores: 30/11/2026 (`a11y-correcciones`), líneas 99,93 % (1568/1569), ramas 98,01 % (1332/1359), 46 archivos y 843 pruebas; 29/11/2026 (S15, S16 y S17 en `main`), líneas 99,93 % (1557/1558), ramas 97,99 % (1317/1344), 45 archivos y 834 pruebas; 29/11/2026 (S15b), líneas 99,91 % (1156/1157), ramas 98,74 % (947/959), 36 archivos y 693 pruebas; 28/11/2026 (S15a), líneas 99,9 % (1107/1108), ramas 98,67 % (893/905), 35 archivos y 664 pruebas; 27/11/2026, líneas 99,9 % (1002/1003), ramas 98,44 % (758/770), 34 archivos y 618 pruebas.

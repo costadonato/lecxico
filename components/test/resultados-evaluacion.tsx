@@ -15,7 +15,7 @@ import { estiloNivel } from "@/lib/niveles"
 import { porcentajeBloque, resumenPorcentual, type BloqueResultado } from "@/lib/test/analisis"
 import { BLOQUE_NOMBRES, NIVEL_LABEL, type EtapaEscolar, type Nivel } from "@/lib/test/bloques"
 import { formatearTiempo } from "@/lib/test/denominacion"
-import { franjasDeEvaluacion, gradoParaFranja, type Franja } from "@/lib/test/franjas"
+import { franjasDeEvaluacion, gradoDeEvaluacion, tieneEtapaGuardada, type Franja } from "@/lib/test/franjas"
 import type { DetalleEjercicioDenominacion } from "@/lib/types/database"
 import { cn } from "@/lib/utils"
 
@@ -41,8 +41,9 @@ import { cn } from "@/lib/utils"
  * el número y la barra toman el color de esa franja, no la escala general
  * 80/60/40 (si no, 2 de 3 en conciencia fonológica de inicial se vería en
  * amarillo y diría "Correcto"). El anillo del porcentaje general no cambia.
- * Los cortes que dependen del grado usan la etapa escolar ACTUAL del niño
- * (`etapaEscolar`): la tabla `test` no la guarda.
+ * Los cortes que dependen del grado usan la etapa guardada con la evaluación
+ * (`etapaEvaluacion`, 0011) o, si es anterior a la 0011, la etapa ACTUAL del
+ * niño (`etapaActual`): gradoDeEvaluacion en lib/test/franjas.ts.
  */
 export type BloqueConMedicion = BloqueResultado & {
   /** Solo denominación rápida; null o ausente en el resto y en evaluaciones viejas. */
@@ -59,15 +60,19 @@ export function ResultadosEvaluacion({
   nivel,
   porcentajeTotal,
   bloques,
-  etapaEscolar,
+  etapaEvaluacion,
+  etapaActual,
 }: {
   nivel: Nivel
   porcentajeTotal: number
   bloques: BloqueConMedicion[]
-  /** Etapa escolar actual del niño, para el grado de las franjas; sin ella esos bloques quedan sin franja. */
-  etapaEscolar: EtapaEscolar | null
+  /** Etapa guardada con la evaluación (test.etapa_escolar, 0011); null en las anteriores. */
+  etapaEvaluacion: EtapaEscolar | null
+  /** Etapa actual del niño: da el grado si la evaluación no guardó la suya. Sin ninguna de las dos, esos bloques quedan sin franja. */
+  etapaActual: EtapaEscolar | null
 }) {
-  const grado = gradoParaFranja(nivel, etapaEscolar)
+  const evaluacion = { nivel, etapa_escolar: etapaEvaluacion }
+  const grado = gradoDeEvaluacion(evaluacion, etapaActual)
   // En el orden del test, cada bloque con su franja (o null).
   const filas = franjasDeEvaluacion(nivel, bloques, grado)
   // "X de Y respuestas correctas" sin denominación rápida (se mide por tiempo y errores).
@@ -132,7 +137,7 @@ export function ResultadosEvaluacion({
         </Table>
       </Card>
 
-      <LeyendasFranjas nivel={nivel} bloques={filas} grado={grado} />
+      <LeyendasFranjas nivel={nivel} bloques={filas} grado={grado} gradoGuardado={tieneEtapaGuardada(evaluacion)} />
 
       <p className="flex items-start justify-center gap-2 rounded-2xl bg-muted/70 px-4 py-3 text-center text-base text-muted-foreground">
         <Info className="mt-1 size-4 shrink-0" />

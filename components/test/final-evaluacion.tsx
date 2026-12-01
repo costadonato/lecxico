@@ -28,7 +28,11 @@ export function FinalEvaluacion({
   nivel: Nivel
   porcentajeTotal: number
   bloques: BloqueConMedicion[]
-  /** Etapa escolar actual del niño (grado de las franjas). */
+  /**
+   * Etapa escolar del niño al tomar la evaluación (grado de las franjas). Es
+   * la misma que la base guarda con la evaluación (0011), que la lee de
+   * `ninos` en el mismo momento.
+   */
   etapaEscolar: EtapaEscolar
   guardando: boolean
   guardado: boolean
@@ -45,7 +49,13 @@ export function FinalEvaluacion({
           Resultados de la evaluación de indicadores de dislexia
         </h2>
 
-        <ResultadosEvaluacion nivel={nivel} porcentajeTotal={porcentajeTotal} bloques={bloques} etapaEscolar={etapaEscolar} />
+        <ResultadosEvaluacion
+          nivel={nivel}
+          porcentajeTotal={porcentajeTotal}
+          bloques={bloques}
+          etapaEvaluacion={etapaEscolar}
+          etapaActual={etapaEscolar}
+        />
 
         {/* Estado del guardado */}
         {guardando && (

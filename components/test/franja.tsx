@@ -89,16 +89,19 @@ export function LeyendasFranjas({
   nivel,
   bloques,
   grado,
+  gradoGuardado,
   mostrarQueSon = true,
 }: {
   nivel: Nivel
   bloques: readonly { bloque_codigo: BloqueCodigo; franja: Franja | null }[]
   grado: GradoFranja | null
+  /** true si el grado sale de la etapa guardada con la evaluación (0011); false si es la etapa actual del niño. */
+  gradoGuardado: boolean
   /** La explicación general; /ninos/[id] puede omitirla si ya la muestra en otro lado. */
   mostrarQueSon?: boolean
 }) {
   const haySinFranja = bloques.some((b) => b.franja === null)
-  const textoGrado = textoGradoFranjas(nivel, bloques, grado)
+  const textoGrado = textoGradoFranjas(nivel, bloques, grado, gradoGuardado)
 
   return (
     <div className="space-y-1.5 text-sm text-muted-foreground">

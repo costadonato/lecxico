@@ -21,6 +21,7 @@ import {
   type TestInforme,
 } from "@/lib/informes/modelo"
 import type { OpcionesInforme } from "@/lib/informes/opciones"
+import { bandasDeFranja } from "@/lib/seguimiento/evaluaciones"
 
 const informe = (o: Partial<OpcionesInforme> = {}, d = datosEjemplo()) =>
   construirInforme(d, opcionesEjemplo(o), "profesional", HOY_EJEMPLO)
@@ -180,8 +181,24 @@ describe("sección Evaluación", () => {
     const ev = informe().evaluacion!
     expect(ev.leyendas?.[0]).toContain("Las franjas comparan cada bloque")
     expect(ev.leyendas?.some((l) => l.startsWith("Sin franja"))).toBe(false)
+    // Las evaluaciones del ejemplo no tienen etapa guardada: son como las anteriores a la 0011.
     expect(ev.leyendas?.at(-1)).toBe(
-      "La franja de correspondencia sonido-letra y la de denominación rápida usan el grado actual del niño (2do grado).",
+      "La franja de correspondencia sonido-letra y la de denominación rápida usan el grado actual del niño (2do grado). Esta evaluación no guardó el grado.",
+    )
+  })
+
+  it("una evaluación de 1.º mirada con el niño en 2.º usa los cortes de 1.º y lo aclara (0011)", () => {
+    const de1ro: TestInforme = { ...ULTIMA, etapa_escolar: "primero" }
+    const d = datosEjemplo({ tests: [de1ro, ...TESTS_EJEMPLO.slice(1)] })
+    expect(d.nino.etapa_escolar).toBe("segundo")
+    const ev = construirInforme(d, opcionesEjemplo(), "profesional", HOY_EJEMPLO).evaluacion!
+    const csl = (e: typeof ev) => e.filas.find((f) => f.bloque === "Correspondencia Sonido-Letra")!
+    // 5 de 6: correcto con los cortes de 1.º; intermedio con los de 2.º (la misma evaluación sin etapa guardada).
+    expect(csl(ev).franja).toEqual({ clave: "correcto", texto: "Correcto" })
+    expect(csl(informe().evaluacion!).franja?.clave).toBe("intermedio")
+    expect(ev.recomendacion!.bloques.map((b) => b.bloque)).not.toContain("Correspondencia Sonido-Letra")
+    expect(ev.leyendas?.at(-1)).toBe(
+      "La franja de correspondencia sonido-letra y la de denominación rápida usan el grado del niño al tomar la evaluación (1er grado).",
     )
   })
 
@@ -254,6 +271,22 @@ describe("sección Seguimiento", () => {
     const inicial = den.niveles[1]
     expect(inicial.ultimaFranja).toEqual({ clave: "sin_franja", texto: "Sin franja de referencia" })
     expect(inicial.puntos[0]).toMatchObject({ tiempo: "1:35", errores: 2, aciertosPorcentaje: 96, franja: "sin_franja" })
+  })
+
+  it("evolución: cada evaluación con su grado; las bandas, con el de la última (0011)", () => {
+    const [nueva, media, vieja] = TESTS_EJEMPLO
+    const d = datosEjemplo({ tests: [nueva, media, { ...vieja, etapa_escolar: "primero" }] })
+    const evo = construirInforme(d, opcionesEjemplo(), "profesional", HOY_EJEMPLO).seguimiento!.evolucion!
+    const grafico = evo.niveles[0].graficos.find((g) => g.bloque === "Correspondencia Sonido-Letra")!
+    // 28/08 (1.º): 4 de 6 es intermedio; 18/09 y 05/11 sin etapa guardada: con 2.º, 4 de 6 es a observar y 5 de 6 intermedio.
+    expect(grafico.puntos.map((p) => p.franja)).toEqual(["intermedio", "a_observar", "intermedio"])
+    expect(grafico.bandas).toEqual(bandasDeFranja("primario", "correspondencia_sonido_letra", "segundo"))
+
+    const ultimaDe1ro = datosEjemplo({ tests: [{ ...nueva, etapa_escolar: "primero" }, media, vieja] })
+    const evo1 = construirInforme(ultimaDe1ro, opcionesEjemplo(), "profesional", HOY_EJEMPLO).seguimiento!.evolucion!
+    const g1 = evo1.niveles[0].graficos.find((g) => g.bloque === "Correspondencia Sonido-Letra")!
+    expect(g1.bandas).toEqual(bandasDeFranja("primario", "correspondencia_sonido_letra", "primero"))
+    expect(g1.ultimaFranja).toEqual({ clave: "correcto", texto: "Correcto" })
   })
 
   it("un bloque sin referencia en la evolución va sin bandas y lo aclara", () => {
