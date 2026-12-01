@@ -22,7 +22,6 @@ import {
 } from "@/lib/seguimiento/evaluaciones"
 import { createClient } from "@/lib/supabase/client"
 import { NIVEL_LABEL, nivelParaEtapa, type Nivel } from "@/lib/test/bloques"
-import { gradoParaFranja } from "@/lib/test/franjas"
 
 /*
  * Sección "Seguimiento" de /ninos/[id] (S16), debajo de los historiales.
@@ -42,10 +41,14 @@ export function SeccionSeguimiento({ datos }: { datos: DetalleNino }) {
   const nivelActual = nivelParaEtapa(datos.nino.etapa_escolar)
   const niveles = nivelesConEvaluaciones(datos.tests)
   const [nivel, setNivel] = useState<Nivel>(() => nivelInicialSeguimiento(datos.tests, nivelActual))
-  const grado = gradoParaFranja(nivel, datos.nino.etapa_escolar)
+  // Cada evaluación usa su propio grado (0011); la etapa actual, solo en las anteriores.
+  const etapaActual = datos.nino.etapa_escolar
 
-  const serie = useMemo(() => serieEvaluaciones(datos.tests, nivel, grado), [datos.tests, nivel, grado])
-  const denominacion = useMemo(() => serieDenominacion(datos.tests, nivel, grado), [datos.tests, nivel, grado])
+  const serie = useMemo(() => serieEvaluaciones(datos.tests, nivel, etapaActual), [datos.tests, nivel, etapaActual])
+  const denominacion = useMemo(
+    () => serieDenominacion(datos.tests, nivel, etapaActual),
+    [datos.tests, nivel, etapaActual],
+  )
 
   const [carga, setCarga] = useState<CargaEntrenamiento>({ estado: "cargando" })
   useEffect(() => {
@@ -92,7 +95,7 @@ export function SeccionSeguimiento({ datos }: { datos: DetalleNino }) {
           ) : (
             <>
               <EncabezadoNivel nivel={nivel} selector={selectorNivel} cantidad={serie.length} />
-              <GraficosEvaluaciones serie={serie} denominacion={denominacion} nivel={nivel} grado={grado} />
+              <GraficosEvaluaciones serie={serie} denominacion={denominacion} nivel={nivel} />
             </>
           )}
         </TabsContent>

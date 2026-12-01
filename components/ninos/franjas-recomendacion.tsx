@@ -17,7 +17,7 @@ import { formatearFecha } from "@/lib/fechas"
 import type { TestConBloques } from "@/lib/ninos/detalle"
 import { BLOQUE_NOMBRES, NIVEL_LABEL, nivelParaEtapa, type EtapaEscolar } from "@/lib/test/bloques"
 import { formatearTiempo } from "@/lib/test/denominacion"
-import { franjasDeEvaluacion, gradoParaFranja, recomendacion } from "@/lib/test/franjas"
+import { franjasDeEvaluacion, gradoDeEvaluacion, recomendacion, tieneEtapaGuardada } from "@/lib/test/franjas"
 import { cn } from "@/lib/utils"
 
 /*
@@ -66,7 +66,8 @@ export function FranjasRecomendacion({ test, etapa, ninoId }: { test: TestConBlo
   const grados = useGradosHabilitados(ninoId)
   const nivelNino = nivelParaEtapa(etapa)
   const enlazar = test.nivel === nivelNino
-  const grado = gradoParaFranja(test.nivel, etapa)
+  // El grado de ESTA evaluación (el guardado con ella o, si es anterior a la 0011, el actual).
+  const grado = gradoDeEvaluacion(test, etapa)
   const bloques = franjasDeEvaluacion(test.nivel, test.bloques, grado)
   const { recomendados } = recomendacion(test.nivel, test.bloques, grado)
   // El principal primero, e incluye los de solo consulta (Nombrá rápido).
@@ -134,7 +135,7 @@ export function FranjasRecomendacion({ test, etapa, ninoId }: { test: TestConBlo
           En esa evaluación todos los bloques con franja quedaron en «Correcto». No hay una recomendación específica.
         </p>
       )}
-      <LeyendasFranjas nivel={test.nivel} bloques={bloques} grado={grado} />
+      <LeyendasFranjas nivel={test.nivel} bloques={bloques} grado={grado} gradoGuardado={tieneEtapaGuardada(test)} />
       <p className="text-sm text-muted-foreground">
         Es una orientación a partir de la última evaluación: vos decidís qué trabajar con el niño.
       </p>
