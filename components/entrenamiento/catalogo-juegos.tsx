@@ -29,6 +29,7 @@ export function CatalogoJuegos({
   hrefGrado,
   incluirSoloConsulta = modo === "profesional",
   renderJuego,
+  prueba = false,
 }: {
   nivel: Nivel
   modo: "nino" | "profesional"
@@ -37,6 +38,8 @@ export function CatalogoJuegos({
   incluirSoloConsulta?: boolean
   /** Otra tarjeta para cada juego (por defecto, TarjetaJuego). */
   renderJuego?: (juego: FichaJuego) => ReactNode
+  /** Modo prueba (sin niño): las tarjetas no dicen qué grado tiene habilitado en casa. */
+  prueba?: boolean
 }) {
   const grupos = juegosPorBloque(nivel, { incluirSoloConsulta })
 
@@ -53,6 +56,7 @@ export function CatalogoJuegos({
               modo={modo}
               habilitado={gradoDe(grados, j.codigo)}
               hrefGrado={(g) => hrefGrado(j.codigo, g)}
+              sinCasa={prueba}
             />
           )}
         </ItemCascada>

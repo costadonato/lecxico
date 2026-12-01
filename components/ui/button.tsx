@@ -28,6 +28,10 @@ const buttonVariants = cva(
         /* Acento celeste de Lumo (texto blanco sobre celeste fuerte: AA). */
         celeste:
           'bg-celeste-fuerte text-white shadow-boton hover:bg-celeste-fuerte/90 active:shadow-boton-presionado',
+        /* Gris neutro (secondary es amarillo sol): "Probar entrenamientos" y
+           "Probar evaluaciones" del modo prueba. Texto 12:1 sobre stone-200. */
+        gris:
+          'bg-stone-200 text-foreground shadow-boton hover:bg-stone-300 active:shadow-boton-presionado',
         /* Botón claro para usar sobre fondos rojos u oscuros. */
         claro:
           'bg-white text-rojo-fuerte shadow-boton hover:bg-rojo-suave active:shadow-boton-presionado',

@@ -58,7 +58,7 @@ export default function PerfilPage() {
   }
 
   return (
-    <MarcoPagina profile={profile} titulo="Mi Perfil" volverA="/dashboard" etiquetaVolver="Volver al inicio" ancho="max-w-3xl">
+    <MarcoPagina profile={profile} titulo="Mi perfil" volverA="/dashboard" etiquetaVolver="Volver al inicio" ancho="max-w-3xl">
       {/* ---- Datos personales ---- */}
       <Seccion icono={<User />} tono="lavanda" titulo="Datos personales">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">

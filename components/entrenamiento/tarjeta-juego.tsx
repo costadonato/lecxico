@@ -40,6 +40,7 @@ export function TarjetaJuego({
   habilitado,
   hrefGrado,
   mostrarBloque = false,
+  sinCasa = false,
 }: {
   juego: FichaJuego
   nivel: Nivel
@@ -49,6 +50,8 @@ export function TarjetaJuego({
   hrefGrado: (grado: Grado) => string
   /** Chip con el nombre del bloque arriba del nombre (apagado por defecto; nunca para el niño). */
   mostrarBloque?: boolean
+  /** Sin la línea "En casa tiene habilitado…" (modo prueba: no hay niño). */
+  sinCasa?: boolean
 }) {
   const ficha = juego.niveles[nivel]
   if (!ficha) return null
@@ -135,7 +138,7 @@ export function TarjetaJuego({
           ) : (
             <p className="text-sm text-muted-foreground">Este juego llega pronto.</p>
           )}
-          {modo === "profesional" && disponible && !juego.soloConsulta && (
+          {modo === "profesional" && disponible && !juego.soloConsulta && !sinCasa && (
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Home className="size-4 shrink-0" aria-hidden="true" />
               En casa tiene habilitado hasta el grado {habilitado}.

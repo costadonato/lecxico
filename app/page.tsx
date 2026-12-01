@@ -12,7 +12,6 @@ import {
   Users,
 } from "lucide-react"
 import Link from "next/link"
-import { ChipEnDesarrollo } from "@/components/chip-en-desarrollo"
 import { Footer } from "@/components/footer"
 import { EncabezadoPublico } from "@/components/encabezado-publico"
 import { Flotante, FondoDecorado } from "@/components/fondo-decorado"
@@ -38,7 +37,6 @@ const CARACTERISTICAS: {
   tono: keyof typeof TONOS
   titulo: string
   descripcion: string
-  enDesarrollo?: boolean
 }[] = [
   {
     icono: ClipboardCheck,
@@ -51,28 +49,24 @@ const CARACTERISTICAS: {
     tono: "celeste",
     titulo: "Franjas orientativas",
     descripcion: "Los resultados se ubican en franjas y orientan una recomendación. No son un diagnóstico.",
-    enDesarrollo: true,
   },
   {
     icono: Gamepad2,
     tono: "sol",
     titulo: "Entrenamiento con juegos",
     descripcion: "Juegos vinculados a los bloques, en 3 grados de dificultad.",
-    enDesarrollo: true,
   },
   {
     icono: Home,
     tono: "menta",
     titulo: "Práctica en casa",
     descripcion: "El niño practica con su tutor o con las tareas que le asigna el profesional.",
-    enDesarrollo: true,
   },
   {
     icono: Users,
     tono: "lavanda",
     titulo: "Seguimiento compartido",
     descripcion: "Los profesionales que el tutor autoriza ven el progreso. El tutor puede pedir un informe.",
-    enDesarrollo: true,
   },
   {
     icono: ShieldCheck,
@@ -144,14 +138,12 @@ const PASOS = [
     titulo: "Recomendación y práctica",
     descripcion: "Los resultados orientan un entrenamiento. El niño practica siempre acompañado.",
     color: "bg-menta-fuerte text-white",
-    enDesarrollo: true,
   },
   {
     numero: 5,
     titulo: "Seguimiento",
     descripcion: "Los profesionales autorizados por el tutor siguen el progreso del niño.",
     color: "bg-lavanda-fuerte text-white",
-    enDesarrollo: true,
   },
 ]
 
@@ -261,13 +253,10 @@ export default function LandingPage() {
       <section id="features" className="relative py-20">
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-14 max-w-3xl text-center">
-            <h2 className="mb-4 text-balance text-3xl font-bold md:text-5xl">Pensado para el trabajo del profesional</h2>
-            <p className="text-pretty text-xl text-muted-foreground">
-              Las funciones marcadas “En desarrollo” todavía no están disponibles.
-            </p>
+            <h2 className="text-balance text-3xl font-bold md:text-5xl">Pensado para el trabajo del profesional</h2>
           </div>
           <ListaCascada enVista className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {CARACTERISTICAS.map(({ icono: Icono, tono, titulo, descripcion, enDesarrollo }) => (
+            {CARACTERISTICAS.map(({ icono: Icono, tono, titulo, descripcion }) => (
               <ItemCascada
                 key={titulo}
                 elevar
@@ -280,7 +269,6 @@ export default function LandingPage() {
                   <div className={cn("grid size-14 shrink-0 place-items-center rounded-2xl", TONOS[tono].chip)}>
                     <Icono className="size-7" />
                   </div>
-                  {enDesarrollo && <ChipEnDesarrollo />}
                 </div>
                 <h3 className="mb-2 text-xl font-bold">{titulo}</h3>
                 <p className="text-base leading-relaxed text-muted-foreground">{descripcion}</p>
@@ -361,7 +349,6 @@ export default function LandingPage() {
                   </div>
                   <h3 className="text-xl font-bold">{p.titulo}</h3>
                   <p className="mx-auto max-w-xs leading-relaxed text-muted-foreground">{p.descripcion}</p>
-                  {p.enDesarrollo && <ChipEnDesarrollo />}
                 </ItemCascada>
               ))}
             </ListaCascada>

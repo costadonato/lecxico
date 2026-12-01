@@ -168,7 +168,9 @@ function TestInicial() {
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   /* ---- salir a mitad del test pide confirmación (no hay guardado parcial) ---- */
-  const testEnCurso = acceso.estado === "permitido" && !saved && (currentIndex > 0 || finished)
+  // Modo prueba (?prueba=<etapa>): nada se guarda; al llegar a los resultados ya no hay nada que perder.
+  const esPrueba = acceso.estado === "permitido" && acceso.prueba
+  const testEnCurso = acceso.estado === "permitido" && !saved && !(esPrueba && finished) && (currentIndex > 0 || finished)
   const { salir, dialogo: dialogoSalida } = useSalidaDelTest(testEnCurso)
   /* ---- Bloque 5: resultado de cada cuadrícula de denominación, por id de ejercicio ---- */
   const [denominacion, setDenominacion] = useState<Record<string, ResultadoEjercicio>>({})
@@ -246,7 +248,8 @@ function TestInicial() {
 
   /* ---- save to Supabase ---- */
   const handleSave = async () => {
-    if (acceso.estado !== "permitido") return
+    // Modo prueba: no se llama a guardarTest.
+    if (acceso.estado !== "permitido" || acceso.prueba) return
     setSaving(true)
     setSaveError(null)
     try {
@@ -392,7 +395,7 @@ function TestInicial() {
       <MarcoEvaluacion
         etiqueta="Resultados de la evaluación"
         onVolver={() => salir("/test")}
-        nino={acceso.nino}
+        nino={acceso.nino} prueba={acceso.prueba ? acceso.etapaEscolar : null}
         nivel="inicial"
         decorado
       >
@@ -408,7 +411,8 @@ function TestInicial() {
           onReintentar={handleSave}
           onRepetir={handleRestart}
           onEvaluarOtro={() => router.push("/test")}
-          onVolverInicio={() => salir("/dashboard")}
+          onVolverInicio={() => salir(acceso.prueba ? "/test" : "/dashboard")}
+          prueba={acceso.prueba}
         />
       </MarcoEvaluacion>
     )
@@ -420,7 +424,7 @@ function TestInicial() {
   if (current.type === "denominacion" && current.ejercicio) {
     const numero = DENOMINACION.ejercicios.indexOf(current.ejercicio) + 1
     return (
-      <MarcoEvaluacion etiqueta={current.blockName} onVolver={() => salir("/test")} nino={acceso.nino} nivel="inicial">
+      <MarcoEvaluacion etiqueta={current.blockName} onVolver={() => salir("/test")} nino={acceso.nino} prueba={acceso.prueba ? acceso.etapaEscolar : null} nivel="inicial">
         {dialogoSalida}
         <BarraProgresoEvaluacion total={TOTAL_QUESTIONS} actual={currentIndex} etiqueta={current.blockName} />
         <div className="flex flex-1 items-center justify-center px-4 pb-8">
@@ -447,7 +451,7 @@ function TestInicial() {
     <MarcoEvaluacion
       etiqueta={current.blockName}
       onVolver={() => salir("/test")}
-      nino={acceso.nino}
+      nino={acceso.nino} prueba={acceso.prueba ? acceso.etapaEscolar : null}
       nivel="inicial"
     >
       {dialogoSalida}
