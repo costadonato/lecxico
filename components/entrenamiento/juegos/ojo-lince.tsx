@@ -1,12 +1,14 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 import { motion } from "motion/react"
+import { Timer } from "lucide-react"
 import { BotonEscuchar } from "@/components/entrenamiento/boton-escuchar"
 import { BotonSeguir } from "@/components/entrenamiento/boton-seguir"
 import { Dibujo, Emoji } from "@/components/entrenamiento/dibujo"
 import {
   ANIMACION_SELECCION,
+  AvisoRevisar,
   BotonFinalizar,
   ESTILO_TARJETA,
   InsigniaSeleccion,
@@ -16,9 +18,21 @@ import {
 } from "@/components/entrenamiento/seleccion"
 import type { PropsJuego } from "@/components/entrenamiento/juegos/tipos"
 import { useRondas } from "@/components/entrenamiento/use-rondas"
+import { useSeleccion } from "@/components/entrenamiento/use-seleccion"
 import { RESORTE } from "@/components/motion/transiciones"
-import { LETRAS_ESPEJO, NOMBRE_LETRA, type CategoriaOjo, type ItemOjoLince } from "@/lib/entrenamiento/ojo-lince"
-import { puntajeSeleccion, resultadoSeleccion, seleccionPerfecta, type PuntajeSeleccion } from "@/lib/entrenamiento/seleccion"
+import {
+  AVISO_OJO_LINCE_SEGUNDOS,
+  LETRAS_ESPEJO,
+  NOMBRE_LETRA,
+  avisoCuentaRegresiva,
+  conTiempoOjo,
+  tiempoOjo,
+  type CategoriaOjo,
+  type ItemOjoLince,
+  type TiempoOjo,
+} from "@/lib/entrenamiento/ojo-lince"
+import { segundosRestantes, textoReloj } from "@/lib/entrenamiento/reloj"
+import { resultadoSeleccion, type RegistroSeleccion } from "@/lib/entrenamiento/seleccion"
 import { COLORES_ESTIMULO, type ColorEstimulo } from "@/lib/test/denominacion-config"
 import { cn } from "@/lib/utils"
 
@@ -32,7 +46,16 @@ const TEXTOS_RESUMEN: TextosResumen = {
  * Ojo de lince (inicial: complementario de denominación rápida; primario:
  * de correspondencia sonido-letra). Arriba la muestra; abajo una
  * cuadrícula completa en la que el niño marca todos los iguales y toca
- * "Finalizar". Sin reintento; el puntaje suma los de selección.
+ * "Finalizar". Con segunda oportunidad (corrección del 26/11,
+ * use-seleccion.ts); el puntaje suma los de selección del primer intento.
+ *
+ * Grado 3, en los dos niveles (corrección 5 del 26/11): cuenta regresiva
+ * visible desde que se muestra la cuadrícula (60 s, o lo que eligió el
+ * profesional en consulta). Al terminarse, se finaliza solo con lo marcado
+ * hasta ese momento; si pasa en el primer intento, sin segunda
+ * oportunidad. El lector de pantalla no la oye segundo a segundo: solo
+ * "Quedan 10 segundos." y "Se terminó el tiempo.". El detalle suma
+ * limiteSegundos, agotado y tiempoUsadoMs de cada cuadrícula.
  *
  * Primario: Lumo dice la letra ("Escuchar", sin límite); en el grado 1 la
  * letra también se ve. Las letras van siempre en minúscula (el switch "A a"
@@ -40,9 +63,15 @@ const TEXTOS_RESUMEN: TextosResumen = {
  * se dibujan con la misma b reflejada, así son espejos reales en cualquier
  * tipografía.
  */
-export function OjoLince({ items, onRonda }: PropsJuego<ItemOjoLince>) {
-  const selecciones = useRef<{ marcados: number[]; puntaje: PuntajeSeleccion }[]>([])
-  const r = useRondas(items, onRonda, { completar: (res) => resultadoSeleccion(res, selecciones.current) })
+export function OjoLince({ items, onRonda, limiteSegundos = null }: PropsJuego<ItemOjoLince>) {
+  const selecciones = useRef<RegistroSeleccion[]>([])
+  const tiempos = useRef<(TiempoOjo | undefined)[]>([])
+  const r = useRondas(items, onRonda, {
+    completar: (res) => {
+      const base = resultadoSeleccion(res, selecciones.current)
+      return { ...base, detalle: conTiempoOjo(base.detalle, tiempos.current) }
+    },
+  })
   if (!r.item) return null
   const ronda = r.estado.actual
   return (
@@ -50,8 +79,12 @@ export function OjoLince({ items, onRonda }: PropsJuego<ItemOjoLince>) {
       key={ronda}
       item={r.item}
       ronda={r}
-      onCorregir={(marcados, puntaje) => {
-        selecciones.current[ronda] = { marcados, puntaje }
+      limiteSegundos={limiteSegundos}
+      onIntento={(registro) => {
+        selecciones.current[ronda] = registro
+      }}
+      onTiempo={(t) => {
+        tiempos.current[ronda] = t
       }}
     />
   )
@@ -60,32 +93,52 @@ export function OjoLince({ items, onRonda }: PropsJuego<ItemOjoLince>) {
 function RondaOjo({
   item,
   ronda: r,
-  onCorregir,
+  limiteSegundos,
+  onIntento,
+  onTiempo,
 }: {
   item: ItemOjoLince
   ronda: ReturnType<typeof useRondas<ItemOjoLince>>
-  onCorregir: (marcados: number[], puntaje: PuntajeSeleccion) => void
+  limiteSegundos: number | null
+  onIntento: (registro: RegistroSeleccion) => void
+  onTiempo: (tiempo: TiempoOjo) => void
 }) {
-  const [marcados, setMarcados] = useState<number[]>([])
-  const [puntaje, setPuntaje] = useState<PuntajeSeleccion | null>(null)
-  const corregida = puntaje !== null
+  const { marcados, puntaje, corregida, enRevision, alternar, finalizar } = useSeleccion(r, item.objetivos, onIntento)
   const esLetra = item.categoria === "letras"
 
-  const alternar = (i: number) => {
-    if (!r.puedeResponder) return
-    setMarcados((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]))
+  // Tiempo de la cuadrícula: desde que se muestra hasta el "Finalizar" definitivo (o el fin del tiempo).
+  const inicio = useRef<number | null>(null)
+  const ultimoIntento = useRef(0)
+  const [agotado, setAgotado] = useState(false)
+  useEffect(() => {
+    inicio.current = performance.now()
+  }, [])
+
+  const terminar = (porTiempo: boolean) => {
+    ultimoIntento.current = performance.now()
+    if (porTiempo) setAgotado(true)
+    finalizar({ agotado: porTiempo })
   }
 
-  const finalizar = () => {
-    if (!r.puedeResponder) return
-    const p = puntajeSeleccion({ objetivos: item.objetivos, marcados })
-    setPuntaje(p)
-    onCorregir(marcados, p)
-    r.resolver(seleccionPerfecta(p))
-  }
+  // Al resolverse la ronda, el tiempo usado va al detalle.
+  const onTiempoRef = useRef(onTiempo)
+  onTiempoRef.current = onTiempo
+  useEffect(() => {
+    if (!r.resuelta || limiteSegundos === null || inicio.current === null) return
+    onTiempoRef.current(tiempoOjo(limiteSegundos, ultimoIntento.current - inicio.current, agotado))
+  }, [r.resuelta, limiteSegundos, agotado])
 
   return (
     <div ref={r.refRonda} tabIndex={-1} className="flex flex-col items-center gap-5 outline-none sm:gap-6">
+      {limiteSegundos !== null && (
+        <CuentaRegresiva
+          limiteSegundos={limiteSegundos}
+          inicio={inicio}
+          activa={r.puedeResponder}
+          agotado={agotado}
+          onTerminar={() => terminar(true)}
+        />
+      )}
       <Muestra item={item} />
 
       {/* Cuadrícula completa: las celdas se achican, pero cada una mide al menos 44 px. */}
@@ -132,16 +185,90 @@ function RondaOjo({
         </div>
       </motion.div>
 
-      {corregida ? (
+      {corregida && puntaje ? (
         <ResumenSeleccion puntaje={puntaje} textos={TEXTOS_RESUMEN} />
       ) : (
-        <p role="status" className="text-center text-lg font-semibold text-muted-foreground">
-          {marcados.length === 0 ? "Tocá todos los iguales." : `Marcaste ${marcados.length}.`}
-        </p>
+        <>
+          {enRevision && <AvisoRevisar />}
+          <p role="status" className="text-center text-lg font-semibold text-muted-foreground">
+            {marcados.length === 0 ? "Tocá todos los iguales." : `Marcaste ${marcados.length}.`}
+          </p>
+        </>
       )}
 
-      {r.puedeResponder && <BotonFinalizar onClick={finalizar} />}
+      {r.puedeResponder && <BotonFinalizar onClick={() => terminar(false)} />}
       {r.resuelta && <BotonSeguir ultima={r.ultima} onClick={r.siguiente} />}
+    </div>
+  )
+}
+
+/**
+ * Cuenta regresiva visible (m:ss), sin animación. Se actualiza sola, pero
+ * no se anuncia segundo a segundo (role="timer" no es una región viva):
+ * una región aparte dice "Quedan 10 segundos." una sola vez y "Se terminó
+ * el tiempo." al final. Al llegar a 0, llama a `onTerminar` una vez.
+ */
+function CuentaRegresiva({
+  limiteSegundos,
+  inicio,
+  activa,
+  agotado,
+  onTerminar,
+}: {
+  limiteSegundos: number
+  inicio: RefObject<number | null>
+  activa: boolean
+  agotado: boolean
+  onTerminar: () => void
+}) {
+  const [restantes, setRestantes] = useState(limiteSegundos)
+  const onTerminarRef = useRef(onTerminar)
+  onTerminarRef.current = onTerminar
+  const terminado = useRef(false)
+
+  useEffect(() => {
+    if (!activa) return
+    const tic = () => {
+      const desde = inicio.current
+      const quedan = segundosRestantes(limiteSegundos, desde === null ? 0 : performance.now() - desde)
+      setRestantes(quedan)
+      if (quedan === 0 && !terminado.current) {
+        terminado.current = true
+        onTerminarRef.current()
+      }
+    }
+    tic()
+    const id = setInterval(tic, 200)
+    return () => clearInterval(id)
+  }, [activa, limiteSegundos, inicio])
+
+  const poco = restantes <= AVISO_OJO_LINCE_SEGUNDOS
+  const aviso = agotado ? "Se terminó el tiempo." : activa ? avisoCuentaRegresiva(restantes) : null
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <p
+        className={cn(
+          "inline-flex items-center gap-2 rounded-full border-2 px-5 py-2 text-xl font-bold tabular-nums shadow-suave",
+          poco ? "border-rojo/60 bg-rojo-suave text-rojo-fuerte" : "border-celeste-fuerte/30 bg-white text-foreground",
+        )}
+      >
+        <Timer className="size-6 shrink-0" aria-hidden="true" />
+        <span className="sr-only">Tiempo que queda: </span>
+        <span role="timer" aria-live="off">
+          {textoReloj(restantes * 1000)}
+        </span>
+      </p>
+      {/* Visible; el lector de pantalla lo oye por la región de abajo (no se lee dos veces). */}
+      {agotado && (
+        <p aria-hidden="true" className="text-lg font-bold text-rojo-fuerte">
+          Se terminó el tiempo
+        </p>
+      )}
+      {/* Lo único que se anuncia: el aviso de los 10 segundos y el final. */}
+      <p className="sr-only" aria-live="assertive">
+        {aviso ?? ""}
+      </p>
     </div>
   )
 }

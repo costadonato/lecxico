@@ -38,7 +38,11 @@ export type CodigoJuego =
 export interface FichaNivel {
   bloque: BloqueCodigo
   rol: "principal" | "complementario"
-  /** Cantidad de ítems (rondas) de una partida, por grado. */
+  /**
+   * Cantidad de ítems (rondas) de una partida, por grado. En Detective de
+   * primario, grados 2 y 3, son los ítems del banco que usa la partida: van
+   * de a dos por ronda (lib/entrenamiento/detective.ts).
+   */
   partida: Record<Grado, number>
   /** Qué es una ronda, en plural ("palabras", "secuencias"). */
   unidad: string
@@ -47,11 +51,15 @@ export interface FichaNivel {
    * Leé y descubrí: la partida es de 2 historias, pero la ronda es la pregunta.
    */
   unidadProgreso?: string
+  /** Unidad de la barra en algunos grados (Detective de primario, grados 2 y 3: "rondas"). */
+  unidadProgresoPorGrado?: Partial<Record<Grado, string>>
   /** Qué cambia en cada grado, para el profesional. */
   grados: Record<Grado, string>
   consigna: string
   /** Consigna en consulta, si la mecánica cambia (Palabras de otro planeta: se lee en voz alta). */
   consignaConsulta?: string
+  /** Consigna de algunos grados, si la mecánica cambia (Detective de primario, grados 2 y 3: dos palabras). */
+  consignaPorGrado?: Partial<Record<Grado, string>>
   /** Nota chica para el profesional en la consigna (no la ve el niño). */
   notaProfesional?: string
 }
@@ -94,11 +102,16 @@ export const JUEGOS: Record<CodigoJuego, FichaJuego> = {
         rol: "principal",
         partida: g(8, 8, 8),
         unidad: "palabras",
+        unidadProgresoPorGrado: { 2: "rondas", 3: "rondas" },
         consigna: "Escuchá la palabra que dice Lumo y tocá su dibujo.",
+        consignaPorGrado: {
+          2: "Escuchá las dos palabras y tocá los dos dibujos.",
+          3: "Escuchá las dos palabras y tocá los dos dibujos.",
+        },
         grados: {
           1: "Los nombres comparten sílabas",
-          2: "Cambia el primer sonido (boca, foca)",
-          3: "Cambia un sonido del medio (mono, moño)",
+          2: "Dos palabras por ronda y cuatro dibujos; cambia el primer sonido (boca, foca)",
+          3: "Dos palabras por ronda y cuatro dibujos; cambia un sonido del medio (mono, moño)",
         },
       },
     },
@@ -385,7 +398,7 @@ export const JUEGOS: Record<CodigoJuego, FichaJuego> = {
         partida: g(3, 3, 3),
         unidad: "cuadrículas",
         consigna: "Tocá todos los que son iguales al de la muestra. Después tocá «Finalizar».",
-        grados: { 1: "Cuadrícula de 3 × 3", 2: "Cuadrícula de 3 × 4", 3: "Cuadrícula de 4 × 4" },
+        grados: { 1: "Cuadrícula de 3 × 3", 2: "Cuadrícula de 3 × 4", 3: "Cuadrícula de 4 × 4, con límite de tiempo" },
       },
       primario: {
         bloque: "correspondencia_sonido_letra",
@@ -397,7 +410,7 @@ export const JUEGOS: Record<CodigoJuego, FichaJuego> = {
         grados: {
           1: "5 × 5; la letra se ve y se escucha; distractores de forma distinta",
           2: "6 × 6; solo se escucha; distractores de forma parecida",
-          3: "7 × 7; solo se escucha; letras espejo (b, d, p, q)",
+          3: "7 × 7; solo se escucha; letras espejo (b, d, p, q); con límite de tiempo",
         },
       },
     },
@@ -438,9 +451,18 @@ export const JUEGOS: Record<CodigoJuego, FichaJuego> = {
 }
 
 /** Los juegos de un nivel, en el orden de los bloques de la evaluación y con el principal primero. */
-/** La consigna que se muestra según el origen de la partida. */
-export function consignaDe(ficha: FichaNivel, origen: Origen): string {
-  return origen === "consulta" && ficha.consignaConsulta ? ficha.consignaConsulta : ficha.consigna
+/**
+ * La consigna que se muestra según el origen de la partida y, si cambia la
+ * mecánica, el grado (Detective de primario, grados 2 y 3).
+ */
+export function consignaDe(ficha: FichaNivel, origen: Origen, grado?: Grado): string {
+  if (origen === "consulta" && ficha.consignaConsulta) return ficha.consignaConsulta
+  return (grado && ficha.consignaPorGrado?.[grado]) || ficha.consigna
+}
+
+/** Qué cuenta la barra de progreso en ese grado ("palabras", "preguntas", "rondas"). */
+export function unidadProgresoDe(ficha: FichaNivel, grado: Grado): string {
+  return ficha.unidadProgresoPorGrado?.[grado] ?? ficha.unidadProgreso ?? ficha.unidad
 }
 
 export function juegosDelNivel(nivel: Nivel, opciones: { incluirSoloConsulta: boolean }): FichaJuego[] {

@@ -1,22 +1,18 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useRef } from "react"
 import { motion } from "motion/react"
 import { Check, Search, X } from "lucide-react"
 import { BotonSeguir } from "@/components/entrenamiento/boton-seguir"
-import { BotonFinalizar, ResumenSeleccion, type TextosResumen } from "@/components/entrenamiento/seleccion"
+import { AvisoRevisar, BotonFinalizar, ResumenSeleccion, type TextosResumen } from "@/components/entrenamiento/seleccion"
 import { Emoji } from "@/components/entrenamiento/dibujo"
 import type { PropsJuego } from "@/components/entrenamiento/juegos/tipos"
 import { useRondas } from "@/components/entrenamiento/use-rondas"
+import { useSeleccion } from "@/components/entrenamiento/use-seleccion"
 import { RESORTE } from "@/components/motion/transiciones"
 import type { ItemCaza } from "@/lib/entrenamiento/bancos"
 import { objetivosCaza, partirOracion, textoCantidadErrores } from "@/lib/entrenamiento/caza"
-import {
-  puntajeSeleccion,
-  resultadoSeleccion,
-  seleccionPerfecta,
-  type PuntajeSeleccion,
-} from "@/lib/entrenamiento/seleccion"
+import { resultadoSeleccion, type RegistroSeleccion } from "@/lib/entrenamiento/seleccion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -25,13 +21,16 @@ import { cn } from "@/lib/utils"
  * botón. Tocar una palabra la marca (subrayado ondulado y fondo suave) y
  * tocarla otra vez la desmarca. "Listo" siempre está habilitado.
  *
- * Sin reintento: se corrige al tocar "Listo" (resolver). La ronda es un
- * acierto solo si encontró todo sin marcas equivocadas; el puntaje de la
- * partida suma, con puntajeSeleccion, las palabras con error encontradas
- * sobre las palabras con error más las bien escritas que marcó.
+ * Segunda oportunidad (corrección del 26/11, use-seleccion.ts): si el
+ * primer "Listo" no es perfecto, se avisa sin decir cuáles y las marcas
+ * quedan para cambiarlas; el segundo "Listo" corrige. La ronda es un
+ * acierto solo si encontró todo sin marcas equivocadas en el primer
+ * intento; el puntaje de la partida suma, con puntajeSeleccion y siempre
+ * del primer intento, las palabras con error encontradas sobre las
+ * palabras con error más las bien escritas que marcó.
  */
 export function Caza({ items, onRonda }: PropsJuego<ItemCaza>) {
-  const selecciones = useRef<{ marcados: number[]; puntaje: PuntajeSeleccion }[]>([])
+  const selecciones = useRef<RegistroSeleccion[]>([])
   const r = useRondas(items, onRonda, { completar: (res) => resultadoSeleccion(res, selecciones.current) })
   if (!r.item) return null
   const ronda = r.estado.actual
@@ -40,8 +39,8 @@ export function Caza({ items, onRonda }: PropsJuego<ItemCaza>) {
       key={ronda}
       item={r.item}
       ronda={r}
-      onCorregir={(marcados, puntaje) => {
-        selecciones.current[ronda] = { marcados, puntaje }
+      onIntento={(registro) => {
+        selecciones.current[ronda] = registro
       }}
     />
   )
@@ -66,30 +65,15 @@ const ESTILO: Record<EstadoPalabra, string> = {
 function RondaCaza({
   item,
   ronda: r,
-  onCorregir,
+  onIntento,
 }: {
   item: ItemCaza
   ronda: ReturnType<typeof useRondas<ItemCaza>>
-  onCorregir: (marcados: number[], puntaje: PuntajeSeleccion) => void
+  onIntento: (registro: RegistroSeleccion) => void
 }) {
   const palabras = useMemo(() => partirOracion(item.oracion), [item.oracion])
   const objetivos = useMemo(() => objetivosCaza(palabras, item.errores), [palabras, item.errores])
-  const [marcados, setMarcados] = useState<number[]>([])
-  const [puntaje, setPuntaje] = useState<PuntajeSeleccion | null>(null)
-  const corregida = puntaje !== null
-
-  const alternar = (i: number) => {
-    if (!r.puedeResponder) return
-    setMarcados((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]))
-  }
-
-  const listo = () => {
-    if (!r.puedeResponder) return
-    const p = puntajeSeleccion({ objetivos, marcados })
-    setPuntaje(p)
-    onCorregir(marcados, p)
-    r.resolver(seleccionPerfecta(p))
-  }
+  const { marcados, puntaje, corregida, enRevision, alternar, finalizar } = useSeleccion(r, objetivos, onIntento)
 
   const estadoDe = (i: number): EstadoPalabra => {
     const esObjetivo = objetivos.includes(i)
@@ -184,17 +168,20 @@ function RondaCaza({
         })}
       </motion.div>
 
-      {corregida ? (
+      {corregida && puntaje ? (
         <ResumenSeleccion puntaje={puntaje} textos={TEXTOS_RESUMEN} />
       ) : (
-        <p className="text-center text-lg font-semibold text-muted-foreground" role="status">
-          {marcados.length === 0
-            ? "Tocá las palabras mal escritas."
-            : `Marcaste ${marcados.length} ${marcados.length === 1 ? "palabra" : "palabras"}.`}
-        </p>
+        <>
+          {enRevision && <AvisoRevisar />}
+          <p className="text-center text-lg font-semibold text-muted-foreground" role="status">
+            {marcados.length === 0
+              ? "Tocá las palabras mal escritas."
+              : `Marcaste ${marcados.length} ${marcados.length === 1 ? "palabra" : "palabras"}.`}
+          </p>
+        </>
       )}
 
-      {r.puedeResponder && <BotonFinalizar onClick={listo} texto="Listo" />}
+      {r.puedeResponder && <BotonFinalizar onClick={() => finalizar()} texto="Listo" />}
       {r.resuelta && <BotonSeguir ultima={r.ultima} onClick={r.siguiente} />}
     </div>
   )

@@ -50,6 +50,8 @@ export default defineConfig({
         "lib/entrenamiento/ojo-lince.ts",
         "lib/entrenamiento/lluvia.ts",
         "lib/entrenamiento/misiones.ts",
+        "lib/entrenamiento/detective.ts",
+        "lib/entrenamiento/reloj.ts",
         "lib/personajes.ts",
         "lib/inicio/actividad.ts",
         "lib/seguimiento/evaluaciones.ts",

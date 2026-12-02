@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { motion } from "motion/react"
 import { Eye } from "lucide-react"
 import { BotonSeguir } from "@/components/entrenamiento/boton-seguir"
 import {
   ANIMACION_SELECCION,
+  AvisoRevisar,
   BotonFinalizar,
   ESTILO_TARJETA,
   InsigniaSeleccion,
@@ -15,9 +16,10 @@ import {
 } from "@/components/entrenamiento/seleccion"
 import type { EventoRonda, PropsJuego } from "@/components/entrenamiento/juegos/tipos"
 import { useRondas } from "@/components/entrenamiento/use-rondas"
+import { useSeleccion } from "@/components/entrenamiento/use-seleccion"
 import { RESORTE } from "@/components/motion/transiciones"
 import { conLectura, objetivosMemopalabras, type ItemMemopalabras } from "@/lib/entrenamiento/memopalabras"
-import { puntajeSeleccion, resultadoSeleccion, seleccionPerfecta, type PuntajeSeleccion } from "@/lib/entrenamiento/seleccion"
+import { resultadoSeleccion, type RegistroSeleccion } from "@/lib/entrenamiento/seleccion"
 import { cn } from "@/lib/utils"
 
 const TEXTOS_RESUMEN: TextosResumen = {
@@ -33,11 +35,13 @@ const TEXTOS_RESUMEN: TextosResumen = {
  *   2. Para marcar: las leídas y los distractores, mezclados; tocar marca y
  *      tocar otra vez desmarca. "Finalizar" siempre habilitado. La pantalla
  *      para leer ya no se puede ver.
- * Sin reintento: se corrige al finalizar (resolver), y la partida suma los
- * puntajes de selección.
+ * Segunda oportunidad (corrección del 26/11, use-seleccion.ts): si el
+ * primer "Finalizar" no es perfecto, se avisa sin decir cuáles y las
+ * marcas quedan para cambiarlas; el segundo corrige. La partida suma los
+ * puntajes de selección del primer intento.
  */
 export function Memopalabras({ items, onRonda }: PropsJuego<ItemMemopalabras>) {
-  const selecciones = useRef<{ marcados: number[]; puntaje: PuntajeSeleccion }[]>([])
+  const selecciones = useRef<RegistroSeleccion[]>([])
   const lecturas = useRef<(number | undefined)[]>([])
   const r = useRondas(items, onRonda, {
     completar: (res) => {
@@ -56,8 +60,8 @@ export function Memopalabras({ items, onRonda }: PropsJuego<ItemMemopalabras>) {
       onLeida={(ms) => {
         lecturas.current[ronda] = ms
       }}
-      onCorregir={(marcados, puntaje) => {
-        selecciones.current[ronda] = { marcados, puntaje }
+      onIntento={(registro) => {
+        selecciones.current[ronda] = registro
       }}
     />
   )
@@ -68,22 +72,20 @@ function RondaMemopalabras({
   ronda: r,
   avisar,
   onLeida,
-  onCorregir,
+  onIntento,
 }: {
   item: ItemMemopalabras
   ronda: ReturnType<typeof useRondas<ItemMemopalabras>>
   avisar: (e: EventoRonda) => void
   onLeida: (ms: number) => void
-  onCorregir: (marcados: number[], puntaje: PuntajeSeleccion) => void
+  onIntento: (registro: RegistroSeleccion) => void
 }) {
   const [leidas, setLeidas] = useState(false)
-  const [marcados, setMarcados] = useState<number[]>([])
-  const [puntaje, setPuntaje] = useState<PuntajeSeleccion | null>(null)
   const inicio = useRef(0)
   const avisarRef = useRef(avisar)
   avisarRef.current = avisar
-  const objetivos = objetivosMemopalabras(item)
-  const corregida = puntaje !== null
+  const objetivos = useMemo(() => objetivosMemopalabras(item), [item])
+  const { marcados, puntaje, corregida, enRevision, alternar, finalizar } = useSeleccion(r, objetivos, onIntento)
 
   useEffect(() => {
     inicio.current = performance.now()
@@ -96,19 +98,6 @@ function RondaMemopalabras({
     avisar({ tipo: "momento", momento: "pensando" })
     // El foco va a la consigna de marcar.
     requestAnimationFrame(() => r.refRonda.current?.focus({ preventScroll: true }))
-  }
-
-  const alternar = (i: number) => {
-    if (!r.puedeResponder || corregida) return
-    setMarcados((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]))
-  }
-
-  const finalizar = () => {
-    if (!r.puedeResponder) return
-    const p = puntajeSeleccion({ objetivos, marcados })
-    setPuntaje(p)
-    onCorregir(marcados, p)
-    r.resolver(seleccionPerfecta(p))
   }
 
   if (!leidas) {
@@ -178,15 +167,18 @@ function RondaMemopalabras({
         })}
       </div>
 
-      {corregida ? (
+      {corregida && puntaje ? (
         <ResumenSeleccion puntaje={puntaje} textos={TEXTOS_RESUMEN} />
       ) : (
-        <p role="status" className="text-center text-lg font-semibold text-muted-foreground">
-          {marcados.length === 0 ? "Tocá las que leíste." : `Marcaste ${marcados.length}.`}
-        </p>
+        <>
+          {enRevision && <AvisoRevisar />}
+          <p role="status" className="text-center text-lg font-semibold text-muted-foreground">
+            {marcados.length === 0 ? "Tocá las que leíste." : `Marcaste ${marcados.length}.`}
+          </p>
+        </>
       )}
 
-      {r.puedeResponder && <BotonFinalizar onClick={finalizar} />}
+      {r.puedeResponder && <BotonFinalizar onClick={() => finalizar()} />}
       {r.resuelta && <BotonSeguir ultima={r.ultima} onClick={r.siguiente} />}
     </div>
   )

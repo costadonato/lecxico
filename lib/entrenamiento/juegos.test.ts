@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
-import { JUEGOS, consignaDe, juegosDelNivel, porcentaje, type Grado } from "@/lib/entrenamiento/juegos"
+import { JUEGOS, consignaDe, juegosDelNivel, porcentaje, unidadProgresoDe, type Grado } from "@/lib/entrenamiento/juegos"
 import { BLOQUES_POR_NIVEL, type Nivel } from "@/lib/test/bloques"
 
 /** Filas del insert de entrenamiento_juego en la 0008: código, niveles y solo_consulta. */
@@ -110,5 +110,27 @@ describe("consignaDe", () => {
   it("los demás juegos usan la misma consigna en todos los orígenes", () => {
     const ficha = JUEGOS.detective.niveles.inicial!
     expect(consignaDe(ficha, "consulta")).toBe(ficha.consigna)
+    expect(consignaDe(ficha, "consulta", 3)).toBe(ficha.consigna)
+  })
+
+  it("Detective de primario, grados 2 y 3, tiene la consigna de dos palabras", () => {
+    const ficha = JUEGOS.detective.niveles.primario!
+    expect(consignaDe(ficha, "practica", 1)).toBe(ficha.consigna)
+    expect(consignaDe(ficha, "practica")).toBe(ficha.consigna)
+    for (const g of [2, 3] as Grado[]) {
+      expect(consignaDe(ficha, "consulta", g)).toBe("Escuchá las dos palabras y tocá los dos dibujos.")
+      expect(ficha.grados[g]).toMatch(/Dos palabras por ronda/)
+    }
+  })
+})
+
+describe("unidadProgresoDe", () => {
+  it("la del grado, la de progreso o la de la partida", () => {
+    const detective = JUEGOS.detective.niveles.primario!
+    expect(unidadProgresoDe(detective, 1)).toBe("palabras")
+    expect(unidadProgresoDe(detective, 2)).toBe("rondas")
+    expect(unidadProgresoDe(detective, 3)).toBe("rondas")
+    expect(unidadProgresoDe(JUEGOS.lee.niveles.primario!, 2)).toBe("preguntas")
+    expect(unidadProgresoDe(JUEGOS.detective.niveles.inicial!, 3)).toBe("palabras")
   })
 })

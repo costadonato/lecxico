@@ -41,4 +41,9 @@ export interface PropsJuego<I extends { id: string } = ItemBanco> {
   origen: Origen
   /** Quién tiene la sesión: el niño (con el tutor) o el profesional (en consulta). */
   modo: "nino" | "profesional"
+  /**
+   * Ojo de lince, grado 3: límite de cada cuadrícula, en segundos
+   * (limiteOjoLince de lib/entrenamiento/ojo-lince.ts). null o ausente: sin límite.
+   */
+  limiteSegundos?: number | null
 }

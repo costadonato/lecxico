@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest"
 import { tieneDibujo } from "@/lib/entrenamiento/bancos"
 import type { Grado, Nivel } from "@/lib/entrenamiento/juegos"
 import {
+  AVISO_OJO_LINCE_SEGUNDOS,
+  LIMITES_OJO_LINCE,
+  LIMITE_OJO_LINCE_DEFECTO,
+  avisoCuentaRegresiva,
+  conTiempoOjo,
+  limiteOjoLince,
+  ojoConLimite,
+  textoLimite,
+  tiempoOjo,
   CUADRICULAS_OJO,
   ELEMENTOS_INICIAL,
   LETRAS_ESPEJO,
@@ -113,5 +122,62 @@ describe("llenarCuadricula", () => {
     const { celdas, objetivos } = llenarCuadricula(12, 3, "b", ["h", "l", "k"], semilla(3))
     expect(objetivos).toHaveLength(3)
     for (const d of ["h", "l", "k"]) expect(celdas.filter((c) => c === d)).toHaveLength(3)
+  })
+})
+
+describe("límite de tiempo del grado 3 (corrección del 26/11)", () => {
+  it("solo el grado 3 tiene límite", () => {
+    expect(ojoConLimite(3)).toBe(true)
+    expect(ojoConLimite(1)).toBe(false)
+    expect(ojoConLimite(2)).toBe(false)
+    expect(limiteOjoLince(1, "consulta", 30)).toBeNull()
+    expect(limiteOjoLince(2, "practica")).toBeNull()
+  })
+
+  it("en consulta vale el que eligió el profesional; si no eligió o no es válido, 60", () => {
+    for (const s of LIMITES_OJO_LINCE) expect(limiteOjoLince(3, "consulta", s)).toBe(s)
+    expect(limiteOjoLince(3, "consulta")).toBe(60)
+    expect(limiteOjoLince(3, "consulta", null)).toBe(60)
+    expect(limiteOjoLince(3, "consulta", 75)).toBe(60)
+  })
+
+  it("en práctica y en tareas, siempre 60", () => {
+    expect(LIMITE_OJO_LINCE_DEFECTO).toBe(60)
+    expect(limiteOjoLince(3, "practica", 30)).toBe(60)
+    expect(limiteOjoLince(3, "tarea", 120)).toBe(60)
+  })
+
+  it("las opciones del selector", () => {
+    expect(LIMITES_OJO_LINCE).toEqual([30, 45, 60, 90, 120])
+  })
+
+  it("textoLimite", () => {
+    expect(textoLimite(30)).toBe("30 segundos")
+    expect(textoLimite(45)).toBe("45 segundos")
+    expect(textoLimite(60)).toBe("1 minuto")
+    expect(textoLimite(90)).toBe("1 minuto y medio")
+    expect(textoLimite(120)).toBe("2 minutos")
+    expect(textoLimite(75)).toBe("1 minuto y 15 segundos")
+  })
+
+  it("avisoCuentaRegresiva: nada hasta los 10 segundos, el mismo aviso hasta el final y el fin", () => {
+    expect(avisoCuentaRegresiva(60)).toBeNull()
+    expect(avisoCuentaRegresiva(11)).toBeNull()
+    expect(avisoCuentaRegresiva(AVISO_OJO_LINCE_SEGUNDOS)).toBe("Quedan 10 segundos.")
+    expect(avisoCuentaRegresiva(1)).toBe("Quedan 10 segundos.")
+    expect(avisoCuentaRegresiva(0)).toBe("Se terminó el tiempo.")
+  })
+
+  it("tiempoOjo: el usado no pasa el límite; agotado usa el límite entero", () => {
+    expect(tiempoOjo(60, 23_456.7, false)).toEqual({ limiteSegundos: 60, agotado: false, tiempoUsadoMs: 23_457 })
+    expect(tiempoOjo(30, 30_250, true)).toEqual({ limiteSegundos: 30, agotado: true, tiempoUsadoMs: 30_000 })
+    expect(tiempoOjo(30, 31_000, false).tiempoUsadoMs).toBe(30_000)
+    expect(tiempoOjo(30, -5, false).tiempoUsadoMs).toBe(0)
+  })
+
+  it("conTiempoOjo agrega el tiempo a cada cuadrícula que lo tiene", () => {
+    const detalle = [{ item: "OJO-1-b" }, { item: "OJO-2-d" }]
+    const t = tiempoOjo(60, 10_000, false)
+    expect(conTiempoOjo(detalle, [t])).toEqual([{ item: "OJO-1-b", ...t }, { item: "OJO-2-d" }])
   })
 })

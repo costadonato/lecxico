@@ -130,3 +130,12 @@ Los avisos de "necesita revisión" fueron de tres tipos, y se revisaron uno por 
 
 - El informe del tutor con un enlace vigente. Se revisó con un enlace no válido en la primera pasada; la pantalla es la misma, con el botón de descarga.
 - Una pasada con lector de pantalla (NVDA). Las dos auditorías revisan nombres, roles y estados con axe y con el árbol de accesibilidad, pero no con un lector de pantalla real.
+
+## Nota del 02/12/2026: elementos nuevos de los juegos
+
+Las correcciones a los juegos pedidas por la especialista el 26/11 (rama `correcciones-juegos-26-11`) suman dos elementos con tiempo. No hubo una pasada de auditoría nueva; esto es lo que se tuvo en cuenta al construirlos.
+
+- **Cronómetro de Leé y descubrí (criterio 2.2.2, Pausar, detener, ocultar).** Muestra el tiempo de respuesta de cada pregunta (m:ss) y se actualiza solo. Tiene un botón "Ocultar cronómetro" / "Mostrar cronómetro", así que se puede ocultar. No se anuncia en el lector de pantalla (`role="timer"`, que no es una región viva), no tiene animación y usa el contraste y el tamaño del resto de la pantalla. No se guarda ni cambia el puntaje.
+- **Límite de tiempo de Ojo de lince, grado 3 (criterio 2.2.1, Tiempo ajustable).** El límite es parte de la actividad: lo pidió la especialista para trabajar la velocidad, y el profesional lo puede ajustar en consulta (30, 45, 60, 90 o 120 segundos, con un grupo de radios con nombre). En práctica en casa y en tareas es de 60 segundos. La cuenta regresiva no se anuncia segundo a segundo: el lector de pantalla oye una sola vez "Quedan 10 segundos." y "Se terminó el tiempo.". Al terminarse, la cuadrícula se corrige con lo marcado; no se pierde lo hecho.
+
+Revisado a mano el 02/12 en escritorio y en 375 px (sin desplazamiento horizontal), con el árbol de accesibilidad. Falta una pasada con lector de pantalla real.

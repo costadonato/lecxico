@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { motion } from "motion/react"
-import { BookOpenCheck } from "lucide-react"
+import { BookOpenCheck, Eye, EyeOff, Timer } from "lucide-react"
 import { BotonSeguir } from "@/components/entrenamiento/boton-seguir"
 import { Emoji } from "@/components/entrenamiento/dibujo"
 import { OpcionDibujo, type EstadoOpcion } from "@/components/entrenamiento/opcion-dibujo"
@@ -11,6 +11,7 @@ import { useRondas } from "@/components/entrenamiento/use-rondas"
 import { RESORTE } from "@/components/motion/transiciones"
 import { mezclar } from "@/lib/entrenamiento/bancos"
 import { resultadoLee, type ItemLee } from "@/lib/entrenamiento/lee"
+import { textoReloj } from "@/lib/entrenamiento/reloj"
 import { cn } from "@/lib/utils"
 
 /**
@@ -27,11 +28,19 @@ import { cn } from "@/lib/utils"
  *
  * El detalle suma el tiempo de lectura de cada historia (no cuenta para el
  * puntaje).
+ *
+ * Cronómetro (corrección 3 de la reunión del 26/11/2026): cada pregunta
+ * muestra el tiempo de respuesta (m:ss), desde 0:00 al mostrarse hasta que
+ * se resuelve, y se reinicia en la siguiente. No se guarda ni cambia el
+ * puntaje. No se anuncia en el lector de pantalla, no tiene animación y
+ * se puede ocultar ("Ocultar cronómetro" / "Mostrar cronómetro", WCAG
+ * 2.2.2); la elección vale para toda la partida.
  */
 export function Lee({ items, onRonda }: PropsJuego<ItemLee>) {
   const lecturas = useRef<Record<string, number>>({})
   const r = useRondas(items, onRonda, { completar: (res) => resultadoLee(res, items, lecturas.current) })
   const [leidas, setLeidas] = useState<string[]>([])
+  const [verCronometro, setVerCronometro] = useState(true)
   // El orden de las opciones se fija una vez por partida.
   const opciones = useMemo(() => items.map((i) => mezclar([i.pregunta.correcta, ...i.pregunta.otras])), [items])
   if (!r.item) return null
@@ -52,7 +61,16 @@ export function Lee({ items, onRonda }: PropsJuego<ItemLee>) {
     )
   }
 
-  return <RondaLee key={r.estado.actual} item={item} opciones={opciones[r.estado.actual]} ronda={r} />
+  return (
+    <RondaLee
+      key={r.estado.actual}
+      item={item}
+      opciones={opciones[r.estado.actual]}
+      ronda={r}
+      verCronometro={verCronometro}
+      onAlternarCronometro={() => setVerCronometro((v) => !v)}
+    />
+  )
 }
 
 /** La historia para leer. Mide el tiempo desde que se muestra hasta "Ya la leí". */
@@ -132,10 +150,14 @@ function RondaLee({
   item,
   opciones,
   ronda: r,
+  verCronometro,
+  onAlternarCronometro,
 }: {
   item: ItemLee
   opciones: string[]
   ronda: ReturnType<typeof useRondas<ItemLee>>
+  verCronometro: boolean
+  onAlternarCronometro: () => void
 }) {
   const [tocadas, setTocadas] = useState<string[]>([])
   const { pregunta } = item
@@ -161,6 +183,7 @@ function RondaLee({
 
   return (
     <div ref={r.refRonda} tabIndex={-1} className="flex flex-col items-center gap-6 outline-none sm:gap-8">
+      <Cronometro activo={r.puedeResponder} visible={verCronometro} onAlternar={onAlternarCronometro} />
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -187,6 +210,56 @@ function RondaLee({
         ))}
       </div>
       {r.resuelta && <BotonSeguir ultima={r.ultima} onClick={r.siguiente} />}
+    </div>
+  )
+}
+
+/**
+ * Cronómetro del tiempo de respuesta de una pregunta. Empieza en 0:00 al
+ * montarse (cada pregunta tiene el suyo) y se detiene cuando la pregunta
+ * se resuelve. Sigue contando aunque esté oculto. Sin animación de ningún
+ * tipo y sin región viva: role="timer" no se anuncia solo.
+ */
+function Cronometro({ activo, visible, onAlternar }: { activo: boolean; visible: boolean; onAlternar: () => void }) {
+  const inicio = useRef<number | null>(null)
+  const [ms, setMs] = useState(0)
+
+  useEffect(() => {
+    inicio.current = performance.now()
+  }, [])
+
+  useEffect(() => {
+    if (!activo) return
+    const tic = () => {
+      if (inicio.current !== null) setMs(performance.now() - inicio.current)
+    }
+    const id = setInterval(tic, 250)
+    return () => {
+      clearInterval(id)
+      // Al resolverse la pregunta queda el tiempo exacto.
+      tic()
+    }
+  }, [activo])
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2 normal-case">
+      {visible && (
+        <p className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-sol/50 bg-white px-4 text-xl font-bold tabular-nums text-foreground shadow-suave">
+          <Timer className="size-5 shrink-0 text-sol-fuerte" aria-hidden="true" />
+          <span className="sr-only">Tiempo de respuesta: </span>
+          <span role="timer" aria-live="off">
+            {textoReloj(ms)}
+          </span>
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={onAlternar}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-base font-semibold text-muted-foreground outline-none hover:bg-muted foco-visible"
+      >
+        {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+        {visible ? "Ocultar cronómetro" : "Mostrar cronómetro"}
+      </button>
     </div>
   )
 }

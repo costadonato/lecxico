@@ -11,12 +11,16 @@
  *     genera sus cuadrículas; Lluvia elige sus 3 lluvias (S14b).
  *   - Leé y descubrí toma 2 historias del banco y las aplana en preguntas:
  *     la ronda es la pregunta (lib/entrenamiento/lee.ts).
+ *   - Detective de sonidos en primario, grados 2 y 3, arma pares de dos
+ *     palabras con el banco del grado: la mitad de rondas que ítems
+ *     (lib/entrenamiento/detective.ts, corrección del 26/11).
  * Una lista vacía significa "Este grado todavía no tiene contenido". Cada
  * ítem lleva un id estable y legible, que va al detalle de la partida.
  */
 
 import { elegirPartida, itemsDe } from "@/lib/entrenamiento/bancos"
 import { generarNombra } from "@/lib/entrenamiento/denominacion-entrenamiento"
+import { armarParesDetective, detectiveConPares, rondasDePares } from "@/lib/entrenamiento/detective"
 import { JUEGOS, type CodigoJuego, type Grado, type Nivel } from "@/lib/entrenamiento/juegos"
 import { aplanarLee } from "@/lib/entrenamiento/lee"
 import { generarLluvias } from "@/lib/entrenamiento/lluvia"
@@ -41,6 +45,9 @@ export function armarPartida(juego: CodigoJuego, nivel: Nivel, grado: Grado, aza
   if (juego === "memopalabras") return generarMemopalabras(grado, azar)
   if (juego === "ojo_lince") return generarOjoLince(nivel, grado, azar)
   if (juego === "lluvia") return generarLluvias(nivel, grado, azar)
+  if (juego === "detective" && detectiveConPares(nivel, grado)) {
+    return armarParesDetective(itemsDe("detective", nivel, grado), rondasDePares(ficha.partida[grado]), azar)
+  }
   if (juego === "lee") return aplanarLee(elegirPartida(itemsDe("lee", nivel, grado), ficha.partida[grado], azar))
   return elegirPartida(itemsDe(juego, nivel, grado), ficha.partida[grado], azar)
 }

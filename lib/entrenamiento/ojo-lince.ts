@@ -18,10 +18,16 @@
  *      (a e o u r c n i, menos el objetivo y las de forma parecida).
  *   2: objetivos b n m f t e; distractores de forma parecida (PARECIDAS).
  *   3: objetivos b d p q; distractores, las otras tres letras espejo.
+ *
+ * Límite de tiempo (corrección 5 de la reunión del 26/11/2026): solo en el
+ * grado 3, en los dos niveles. 60 segundos por defecto; en consulta el
+ * profesional elige 30, 45, 60, 90 o 120 en la consigna. En práctica y en
+ * tareas es siempre de 60 (cambiarlo en una tarea obligaría a guardarlo en
+ * la base). Ver limiteOjoLince y avisoCuentaRegresiva.
  */
 
 import { mezclar } from "@/lib/entrenamiento/bancos"
-import type { Grado, Nivel } from "@/lib/entrenamiento/juegos"
+import type { Grado, Nivel, Origen } from "@/lib/entrenamiento/juegos"
 import { COLORES_ESTIMULO } from "@/lib/test/denominacion-config"
 
 export type CategoriaOjo = "colores" | "dibujos" | "vocales" | "letras"
@@ -168,4 +174,78 @@ export function generarOjoLince(nivel: Nivel, grado: Grado, azar: () => number =
       columnas,
       ...llenarCuadricula(n, k, objetivo, distractoresLetra(grado, objetivo), azar),
     }))
+}
+
+/* ------------------------------------------------------------------ */
+/*  Límite de tiempo del grado 3                                       */
+/* ------------------------------------------------------------------ */
+
+/** Límites que puede elegir el profesional en consulta, en segundos. */
+export const LIMITES_OJO_LINCE: readonly number[] = [30, 45, 60, 90, 120]
+
+export const LIMITE_OJO_LINCE_DEFECTO = 60
+
+/** Segundos restantes en los que se avisa, una sola vez, que se acaba el tiempo. */
+export const AVISO_OJO_LINCE_SEGUNDOS = 10
+
+/** true si el grado tiene límite de tiempo (solo el 3, en los dos niveles). */
+export function ojoConLimite(grado: Grado): boolean {
+  return grado === 3
+}
+
+/**
+ * Límite de cada cuadrícula, en segundos, o null si el grado no tiene.
+ * Solo en consulta vale el que eligió el profesional (si es uno de
+ * LIMITES_OJO_LINCE); en práctica y en tareas, siempre el de defecto.
+ */
+export function limiteOjoLince(grado: Grado, origen: Origen, elegido?: number | null): number | null {
+  if (!ojoConLimite(grado)) return null
+  if (origen === "consulta" && elegido != null && LIMITES_OJO_LINCE.includes(elegido)) return elegido
+  return LIMITE_OJO_LINCE_DEFECTO
+}
+
+/** "30 segundos", "1 minuto", "1 minuto y medio", "2 minutos". */
+export function textoLimite(segundos: number): string {
+  if (segundos < 60) return `${segundos} segundos`
+  const minutos = Math.floor(segundos / 60)
+  const resto = segundos % 60
+  const base = minutos === 1 ? "1 minuto" : `${minutos} minutos`
+  if (resto === 0) return base
+  if (resto === 30) return `${base} y medio`
+  return `${base} y ${resto} segundos`
+}
+
+/**
+ * Lo que se anuncia al lector de pantalla según los segundos que quedan:
+ * nada segundo a segundo, "Quedan 10 segundos." al llegar al aviso y "Se
+ * terminó el tiempo." al final. El componente lo pone en una región
+ * aria-live: como el texto no cambia entre 10 y 1, se lee una sola vez.
+ */
+export function avisoCuentaRegresiva(restantes: number): string | null {
+  if (restantes <= 0) return "Se terminó el tiempo."
+  if (restantes <= AVISO_OJO_LINCE_SEGUNDOS) return `Quedan ${AVISO_OJO_LINCE_SEGUNDOS} segundos.`
+  return null
+}
+
+/** Tiempo de una cuadrícula con límite, como va al detalle. */
+export interface TiempoOjo {
+  limiteSegundos: number
+  /** true si se terminó el tiempo antes del "Finalizar" definitivo. */
+  agotado: boolean
+  /** Tiempo usado (los dos intentos, si tuvo segunda oportunidad), sin pasar el límite. */
+  tiempoUsadoMs: number
+}
+
+/** El tiempo de una cuadrícula: el usado nunca pasa el límite y se redondea al milisegundo. */
+export function tiempoOjo(limiteSegundos: number, transcurridoMs: number, agotado: boolean): TiempoOjo {
+  const tope = limiteSegundos * 1000
+  return { limiteSegundos, agotado, tiempoUsadoMs: agotado ? tope : Math.min(tope, Math.max(0, Math.round(transcurridoMs))) }
+}
+
+/** Agrega a cada cuadrícula su tiempo (las cuadrículas sin límite quedan igual). */
+export function conTiempoOjo<D extends object>(
+  detalle: readonly D[],
+  tiempos: readonly (TiempoOjo | undefined)[],
+): (D & Partial<TiempoOjo>)[] {
+  return detalle.map((d, i) => (tiempos[i] ? { ...d, ...tiempos[i] } : { ...d }))
 }
