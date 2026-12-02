@@ -60,6 +60,8 @@ Cuentas: P1 y P2, profesionales; N1, niño de sala de 5 (pre-lector); N2, niño 
 | VF-46 | RF-27 | N2 | En el perfil, "Pedir informe" con la contraseña del tutor; abrir el enlace del correo con la sesión del niño y después sin sesión | Llega el correo con un enlace; con la sesión del niño se descarga el PDF; sin sesión, no | | | | |
 | VF-47 | PB-59 | Profesional sin niños | En "Entrenar" y en "Evaluación", usar "Probar…", elegir una etapa escolar, jugar un juego y completar la evaluación de prueba | Se juega y se completa como con un niño, y no se guarda nada: no aparece ninguna partida ni evaluación nueva | | | | |
 
+VF-47 verifica el modo prueba (PB-59), que no corresponde a un requerimiento funcional de la propuesta: por eso su columna RF lleva el ítem del backlog.
+
 Para VF-46, el correo de N2 tiene que ser de un miembro del proyecto de Supabase (ver las limitaciones del entorno).
 
 ## Segunda pasada — 04/12/2026
