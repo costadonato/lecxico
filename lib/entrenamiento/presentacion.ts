@@ -80,6 +80,7 @@ const SINGULAR: Record<string, string> = {
   preguntas: "Pregunta",
   oraciones: "Oración",
   conjuntos: "Conjunto",
+  rondas: "Ronda",
 }
 
 /** "palabras" → "Palabra"; "lluvias de 30 segundos" → "Lluvia". Lo desconocido es "Ronda". */
@@ -227,21 +228,41 @@ export function juegoConPersonaje(codigo: CodigoJuego): boolean {
 }
 
 /**
- * true si en la partida un error tiene reintento (rondas.ts). No lo tienen
- * Nombrá rápido, ¡Rápido, tocalo!, Caza errores (se corrige al tocar
- * "Listo", como las cuadrículas) ni Palabras de otro planeta en consulta
- * (el profesional marca Bien o Mal).
+ * Juegos sin reintento ni segunda oportunidad (validación del 19/11 y
+ * reunión del 26/11/2026):
+ *   - Nombrá rápido: es solo de consulta y lo corrige el profesional.
+ *   - ¡Rápido, tocalo!: mide velocidad; el primer toque decide.
+ *   - Lluvia: es en tiempo real; los elementos ya cayeron.
+ * Palabras de otro planeta en consulta tampoco tiene (el profesional marca
+ * Bien o Mal): lo resuelve partidaConReintento, porque en práctica y en
+ * tareas sí tiene.
+ *
+ * Desde el 02/12/2026, Caza errores, Memopalabras y Ojo de lince tienen
+ * una segunda oportunidad (JUEGOS_CON_SEGUNDA_OPORTUNIDAD,
+ * lib/entrenamiento/seleccion.ts).
  */
-/**
- * Juegos sin reintento: Nombrá rápido, ¡Rápido, tocalo! y los de selección,
- * que se corrigen al tocar "Listo" o "Finalizar" (Caza errores,
- * Memopalabras, Ojo de lince y Lluvia).
- */
-export const JUEGOS_SIN_REINTENTO: readonly CodigoJuego[] = ["nombra", "tocalo", "caza", "memopalabras", "ojo_lince", "lluvia"]
+export const JUEGOS_SIN_REINTENTO: readonly CodigoJuego[] = ["nombra", "tocalo", "lluvia"]
 
+/** Juegos de selección con segunda oportunidad: se corrigen en el segundo "Finalizar" o "Listo". */
+export const JUEGOS_CON_SEGUNDA_OPORTUNIDAD: readonly CodigoJuego[] = ["caza", "memopalabras", "ojo_lince"]
+
+/** true si en la partida un error tiene reintento (rondas.ts) o segunda oportunidad (seleccion.ts). */
 export function partidaConReintento(codigo: CodigoJuego, origen: Origen): boolean {
   if (JUEGOS_SIN_REINTENTO.includes(codigo)) return false
   return !(codigo === "planeta" && origen === "consulta")
+}
+
+/**
+ * Aclaración de la pantalla final del profesional sobre el reintento, o
+ * null si la partida no tiene. En los de selección, además, el puntaje es
+ * el del primer intento.
+ */
+export function textoReintento(codigo: CodigoJuego, origen: Origen): string | null {
+  if (!partidaConReintento(codigo, origen)) return null
+  if (JUEGOS_CON_SEGUNDA_OPORTUNIDAD.includes(codigo)) {
+    return "Un reintento acertado cuenta como error. El puntaje de cada ronda es el del primer intento."
+  }
+  return "Un reintento acertado cuenta como error."
 }
 
 /**

@@ -1,8 +1,8 @@
 "use client"
 
 import { motion } from "motion/react"
-import { Check, Flag, Search, X } from "lucide-react"
-import type { PuntajeSeleccion } from "@/lib/entrenamiento/seleccion"
+import { Check, Flag, RefreshCw, Search, X } from "lucide-react"
+import { TEXTO_REVISAR_SELECCION, type PuntajeSeleccion } from "@/lib/entrenamiento/seleccion"
 import { cn } from "@/lib/utils"
 
 /*
@@ -10,6 +10,10 @@ import { cn } from "@/lib/utils"
  * final): Caza errores, Memopalabras, Ojo de lince y Lluvia. La corrección
  * se ve igual en todos: encontrados en verde, no encontrados en ámbar y
  * marcados por error en rojo con ícono (no depende solo del color).
+ *
+ * Caza errores, Memopalabras y Ojo de lince tienen segunda oportunidad
+ * (use-seleccion.ts): si el primer "Finalizar" o "Listo" no es perfecto, se
+ * muestra AvisoRevisar en lugar de la corrección.
  */
 
 export type EstadoSeleccion = "normal" | "marcada" | "encontrada" | "omitida" | "equivocada"
@@ -105,5 +109,24 @@ export function BotonFinalizar({ onClick, texto = "Finalizar" }: { onClick: () =
       )}
       {texto}
     </button>
+  )
+}
+
+/**
+ * Aviso de la segunda oportunidad: "Revisá: te falta encontrar alguno o
+ * marcaste alguno de más." No dice cuáles. Es una región de estado: el
+ * lector de pantalla lo lee al aparecer.
+ */
+export function AvisoRevisar() {
+  return (
+    <motion.p
+      role="status"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="inline-flex max-w-xl items-center gap-2 rounded-2xl border-2 border-sol-fuerte/40 bg-sol-suave px-4 py-3 text-center text-lg font-bold text-sol-fuerte"
+    >
+      <RefreshCw className="size-5 shrink-0" aria-hidden="true" strokeWidth={2.5} />
+      {TEXTO_REVISAR_SELECCION}
+    </motion.p>
   )
 }

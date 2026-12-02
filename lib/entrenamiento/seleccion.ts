@@ -16,7 +16,7 @@
  * Así, marcar todo no da 100 %: cada marca equivocada suma al total.
  */
 
-import type { DetalleRonda, ResultadoRondas } from "@/lib/entrenamiento/rondas"
+import type { DetalleRonda, FaseRonda, ResultadoRondas } from "@/lib/entrenamiento/rondas"
 
 export interface PuntajeSeleccion {
   encontrados: number
@@ -46,8 +46,72 @@ export function seleccionPerfecta(p: PuntajeSeleccion): boolean {
   return p.omitidos === 0 && p.equivocados === 0
 }
 
-/** Detalle de una ronda de selección: el de las rondas más lo que marcó y su puntaje. */
-export interface DetalleSeleccion extends DetalleRonda {
+/*
+ * SEGUNDA OPORTUNIDAD (corrección 1 de la reunión del 26/11/2026)
+ * ------------------------------------------------------------------
+ * Caza errores, Memopalabras y Ojo de lince:
+ *   - Primer "Finalizar" o "Listo" con la selección perfecta: la ronda es
+ *     correcta (acción "responder" con correcta: true de rondas.ts).
+ *   - Primer "Finalizar" o "Listo" con la selección no perfecta: no se
+ *     muestra la corrección; se avisa con TEXTO_REVISAR_SELECCION y las
+ *     marcas quedan para cambiarlas (fase "reintento" de rondas.ts).
+ *   - Segundo "Finalizar" o "Listo": es el definitivo y muestra la
+ *     corrección. La ronda cuenta como error aunque sea perfecta (la regla
+ *     de rondas.ts: "un reintento acertado cuenta como error").
+ *   - El puntaje de selección de la ronda es el del PRIMER intento, así la
+ *     segunda oportunidad no infla el desbloqueo. El detalle guarda las dos
+ *     selecciones (la segunda en `reintento`) e `intentos: 1 | 2`.
+ *   - Ojo de lince, grado 3: si el tiempo se terminó en el primer intento,
+ *     la ronda se resuelve directamente, sin segunda oportunidad.
+ * Lluvia no la usa: es en tiempo real y los elementos ya cayeron.
+ */
+
+/**
+ * Aviso de la segunda oportunidad. No dice si falta encontrar o si sobra
+ * una marca: decir solo una de las dos le revelaría al niño que las marcas
+ * que hizo están bien (o que encontró todo).
+ */
+export const TEXTO_REVISAR_SELECCION = "Revisá: te falta encontrar alguno o marcaste alguno de más."
+
+/** Lo que marcó en un intento y su puntaje. */
+export interface IntentoSeleccion {
+  marcados: readonly number[]
+  puntaje: PuntajeSeleccion
+}
+
+/** Los intentos de una ronda: el primero y, si tuvo segunda oportunidad, el reintento. */
+export interface RegistroSeleccion extends IntentoSeleccion {
+  reintento?: IntentoSeleccion
+}
+
+/** Suma un intento al registro de la ronda: el primero, o el de la segunda oportunidad. */
+export function anotarIntento(previo: RegistroSeleccion | undefined, intento: IntentoSeleccion): RegistroSeleccion {
+  return previo ? { ...previo, reintento: intento } : { marcados: intento.marcados, puntaje: intento.puntaje }
+}
+
+/** Acción de rondas.ts que corresponde a un "Finalizar" o "Listo". */
+export interface PasoSeleccion {
+  accion: { tipo: "responder" | "resolver"; correcta: boolean }
+  /** true si abre la segunda oportunidad: no se muestra la corrección. */
+  segundaOportunidad: boolean
+}
+
+/**
+ * Qué pasa al tocar "Finalizar" o "Listo" en la fase actual de la ronda.
+ * `agotado`: se terminó el tiempo (Ojo de lince, grado 3).
+ */
+export function pasoSeleccion(fase: FaseRonda, puntaje: PuntajeSeleccion, { agotado = false } = {}): PasoSeleccion {
+  const perfecta = seleccionPerfecta(puntaje)
+  if (fase === "esperando" && !perfecta) {
+    // Sin tiempo no hay segunda oportunidad: la ronda se resuelve en un intento.
+    if (agotado) return { accion: { tipo: "resolver", correcta: false }, segundaOportunidad: false }
+    return { accion: { tipo: "responder", correcta: false }, segundaOportunidad: true }
+  }
+  return { accion: { tipo: "responder", correcta: perfecta }, segundaOportunidad: false }
+}
+
+/** Lo marcado en un intento y su puntaje, como va al detalle. */
+export interface MarcasDetalle {
   marcados: number[]
   encontrados: number
   equivocados: number
@@ -55,25 +119,37 @@ export interface DetalleSeleccion extends DetalleRonda {
 }
 
 /**
+ * Detalle de una ronda de selección: el de las rondas más lo que marcó y su
+ * puntaje en el primer intento y, si tuvo segunda oportunidad, en `reintento`.
+ */
+export interface DetalleSeleccion extends DetalleRonda, MarcasDetalle {
+  reintento?: MarcasDetalle
+}
+
+function marcasDetalle(s: IntentoSeleccion): MarcasDetalle {
+  return {
+    marcados: [...s.marcados].sort((a, b) => a - b),
+    encontrados: s.puntaje.encontrados,
+    equivocados: s.puntaje.equivocados,
+    omitidos: s.puntaje.omitidos,
+  }
+}
+
+/**
  * Resultado de una partida de selección: correctas y total son la suma de
- * los puntajes de cada ronda (no la cuenta de rondas perfectas). `rondas`
- * trae una entrada por ronda resuelta, en orden; `seleccion`, lo marcado
- * y el puntaje de cada una.
+ * los puntajes de cada ronda (no la cuenta de rondas perfectas), siempre
+ * los del primer intento. `rondas` trae una entrada por ronda resuelta, en
+ * orden; `seleccion`, lo marcado y el puntaje de cada una.
  */
 export function resultadoSeleccion(
   rondas: ResultadoRondas,
-  seleccion: readonly { marcados: readonly number[]; puntaje: PuntajeSeleccion }[],
+  seleccion: readonly (RegistroSeleccion | undefined)[],
 ): ResultadoRondas<DetalleSeleccion> {
+  const vacio: RegistroSeleccion = { marcados: [], puntaje: puntajeSeleccion({ objetivos: [], marcados: [] }) }
   const detalle = rondas.detalle.map((d, i) => {
-    const s = seleccion[i] ?? { marcados: [], puntaje: puntajeSeleccion({ objetivos: [], marcados: [] }) }
-    return {
-      ...d,
-      marcados: [...s.marcados].sort((a, b) => a - b),
-      encontrados: s.puntaje.encontrados,
-      equivocados: s.puntaje.equivocados,
-      omitidos: s.puntaje.omitidos,
-    }
+    const s = seleccion[i] ?? vacio
+    return { ...d, ...marcasDetalle(s), ...(s.reintento ? { reintento: marcasDetalle(s.reintento) } : {}) }
   })
-  const sumar = (campo: "correctas" | "total") => seleccion.reduce((acc, s) => acc + s.puntaje[campo], 0)
+  const sumar = (campo: "correctas" | "total") => seleccion.reduce((acc, s) => acc + (s?.puntaje[campo] ?? 0), 0)
   return { correctas: sumar("correctas"), total: sumar("total"), detalle }
 }

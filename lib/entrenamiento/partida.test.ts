@@ -55,3 +55,29 @@ describe("armarPartida: Leé y descubrí", () => {
     }
   })
 })
+
+describe("armarPartida de Detective de sonidos (corrección del 26/11)", () => {
+  it("primario, grados 2 y 3: 4 rondas de dos palabras con el banco del grado", () => {
+    for (const grado of [2, 3] as const) {
+      const items = armarPartida("detective", "primario", grado, semilla(grado)) as unknown as { id: string; palabras: string[]; opciones: string[] }[]
+      expect(items).toHaveLength(4)
+      const ids = new Set(itemsDe("detective", "primario", grado).map((i) => i.id))
+      for (const i of items) {
+        expect(i.palabras).toHaveLength(2)
+        expect(i.opciones).toHaveLength(4)
+        for (const id of i.id.split("+")) expect(ids.has(id)).toBe(true)
+      }
+    }
+  })
+
+  it("primario grado 1 e inicial siguen con una palabra por ronda", () => {
+    const p1 = armarPartida("detective", "primario", 1, semilla(1))
+    expect(p1).toHaveLength(JUEGOS.detective.niveles.primario!.partida[1])
+    expect(p1[0]).toHaveProperty("palabra")
+    for (const grado of [1, 2, 3] as const) {
+      const inicial = armarPartida("detective", "inicial", grado, semilla(grado))
+      expect(inicial).toHaveLength(JUEGOS.detective.niveles.inicial!.partida[grado])
+      expect(inicial[0]).toHaveProperty("palabra")
+    }
+  })
+})

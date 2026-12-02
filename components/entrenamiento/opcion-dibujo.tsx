@@ -49,7 +49,7 @@ export function OpcionDibujo({
   conAudio?: boolean
   className?: string
 }) {
-  const sufijo = estado === "correcto" ? ", correcta" : estado === "incorrecto" ? ", incorrecta" : ""
+  const sufijo = estado === "correcto" ? ", correcta" : estado === "incorrecto" ? ", incorrecta" : estado === "elegido" ? ", elegida" : ""
 
   return (
     <div className={cn("flex flex-col items-center gap-2", className)}>

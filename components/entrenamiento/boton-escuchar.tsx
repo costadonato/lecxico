@@ -18,9 +18,15 @@ import { cn } from "@/lib/utils"
  *
  * Mientras suena se anima (ondas y barras); con reducir movimiento, solo
  * cambia el color.
+ *
+ * Con `secuencia`, dice esos textos uno tras otro con `pausaMs` entre
+ * ellos, como un solo turno (decirSecuencia): Detective de sonidos en
+ * primario, grados 2 y 3, dice dos palabras.
  */
 export function BotonEscuchar({
   texto,
+  secuencia,
+  pausaMs,
   etiqueta = "Escuchar",
   etiquetaAccesible,
   max,
@@ -32,6 +38,9 @@ export function BotonEscuchar({
 }: {
   /** Lo que se dice (o la clave del manifiesto de audios). */
   texto: string
+  /** Si está, se dicen estos textos en orden (en lugar de `texto`), con `pausaMs` entre uno y otro. */
+  secuencia?: readonly string[]
+  pausaMs?: number
   etiqueta?: string
   /** aria-label, si el rótulo visible no alcanza (por ejemplo, en el modo icono). */
   etiquetaAccesible?: string
@@ -45,7 +54,7 @@ export function BotonEscuchar({
   onReproducir?: () => void
   className?: string
 }) {
-  const { decir, hablando } = useAudio()
+  const { decir, decirSecuencia, hablando } = useAudio()
   const [usadas, setUsadas] = useState(0)
   const restantes = max === undefined ? null : Math.max(0, max - usadas)
   const agotado = restantes === 0
@@ -58,7 +67,8 @@ export function BotonEscuchar({
     if (inactivo || hablando) return
     setUsadas((u) => u + 1)
     onReproducir?.()
-    decir(texto, { velocidad })
+    if (secuencia) decirSecuencia(secuencia, { velocidad, pausaMs })
+    else decir(texto, { velocidad })
   }
 
   return (

@@ -20,7 +20,17 @@ import { RESORTE } from "@/components/motion/transiciones"
 import { Personaje } from "@/components/personajes/personaje"
 import { TestBandaNino } from "@/components/test-banda-nino"
 import { createClient } from "@/lib/supabase/client"
-import { JUEGOS, consignaDe, porcentaje, type CodigoJuego, type Grado, type Nivel, type Origen } from "@/lib/entrenamiento/juegos"
+import {
+  JUEGOS,
+  consignaDe,
+  porcentaje,
+  unidadProgresoDe,
+  type CodigoJuego,
+  type Grado,
+  type Nivel,
+  type Origen,
+} from "@/lib/entrenamiento/juegos"
+import { LIMITES_OJO_LINCE, LIMITE_OJO_LINCE_DEFECTO, limiteOjoLince, textoLimite } from "@/lib/entrenamiento/ojo-lince"
 import { armarPartida, type ItemPartida } from "@/lib/entrenamiento/partida"
 import { guardarPartida, type LetraEntrenamiento, type PartidaGuardada } from "@/lib/entrenamiento/partidas"
 import {
@@ -28,8 +38,8 @@ import {
   fraseDe,
   fraseFinal,
   juegoConPersonaje,
-  partidaConReintento,
   textoProgreso,
+  textoReintento,
   type FinalPartida,
   type Momento,
 } from "@/lib/entrenamiento/presentacion"
@@ -156,6 +166,9 @@ function MarcoInterno({
   const [habilitado, setHabilitado] = useState<Grado>(habilitadoInicial)
   const [desbloqueado, setDesbloqueado] = useState<Grado | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Ojo de lince, grado 3: el límite que elige el profesional en consulta (en práctica y tareas, 60 s).
+  const [limiteElegido, setLimiteElegido] = useState(LIMITE_OJO_LINCE_DEFECTO)
+  const limiteSegundos = juego === "ojo_lince" ? limiteOjoLince(grado, origen, limiteElegido) : null
 
   const enCurso = fase === "jugando" || fase === "guardando" || fase === "error"
   // En una misión, la salida (y su confirmación) la maneja la misión.
@@ -300,6 +313,8 @@ function MarcoInterno({
             frase={frase}
             sinItems={sinContenido}
             onComenzar={empezar}
+            limiteSegundos={limiteSegundos}
+            onCambiarLimite={modo === "profesional" && origen === "consulta" ? setLimiteElegido : undefined}
           />
         )}
 
@@ -308,7 +323,7 @@ function MarcoInterno({
             <BarraProgresoJuego
               actual={ronda}
               total={partida.items.length}
-              unidad={nivelFicha.unidadProgreso ?? nivelFicha.unidad}
+              unidad={unidadProgresoDe(nivelFicha, grado)}
               claseColor={color.zona}
             />
             <div
@@ -332,6 +347,7 @@ function MarcoInterno({
                   letra={letra}
                   origen={origen}
                   modo={modo}
+                  limiteSegundos={limiteSegundos}
                 />
               </section>
             </div>
@@ -374,7 +390,7 @@ function MarcoInterno({
           ) : (
             <FinalProfesional
               juego={juego}
-              conReintento={partidaConReintento(juego, origen)}
+              textoReintento={textoReintento(juego, origen)}
               resultado={resultado}
               habilitado={habilitado}
               desbloqueado={desbloqueado}
@@ -507,6 +523,8 @@ function Consigna({
   frase,
   sinItems,
   onComenzar,
+  limiteSegundos,
+  onCambiarLimite,
 }: {
   juego: CodigoJuego
   nivel: Nivel
@@ -516,11 +534,16 @@ function Consigna({
   frase: string
   sinItems: boolean
   onComenzar: () => void
+  /** Ojo de lince, grado 3: límite de cada cuadrícula, en segundos (null si no tiene). */
+  limiteSegundos: number | null
+  /** Solo en consulta: el profesional elige el límite. */
+  onCambiarLimite?: (segundos: number) => void
 }) {
   const ficha = JUEGOS[juego]
   const nivelFicha = ficha.niveles[nivel]!
   const color = COLOR_BLOQUE[nivelFicha.bloque]
-  const consigna = consignaDe(nivelFicha, origen)
+  const consignaBase = consignaDe(nivelFicha, origen, grado)
+  const consigna = limiteSegundos ? `${consignaBase} Tenés ${textoLimite(limiteSegundos)} en cada cuadrícula.` : consignaBase
 
   return (
     // m-auto en el main (flex en columna): personaje y tarjeta juntos y centrados en los dos ejes.
@@ -565,6 +588,9 @@ function Consigna({
               {nivelFicha.notaProfesional && <span className="mt-1 block text-sm text-muted-foreground">{nivelFicha.notaProfesional}</span>}
             </p>
           )}
+          {limiteSegundos !== null && onCambiarLimite && (
+            <SelectorLimite valor={limiteSegundos} onCambiar={onCambiarLimite} />
+          )}
           {sinItems ? (
             <MensajeAlerta tipo="info" texto="Este grado todavía no tiene contenido para jugar." />
           ) : (
@@ -582,6 +608,43 @@ function Consigna({
         </div>
       </motion.div>
     </section>
+  )
+}
+
+/**
+ * Ojo de lince, grado 3, en consulta: el profesional elige el límite de
+ * cada cuadrícula (30, 45, 60, 90 o 120 segundos; 60 por defecto). Son
+ * botones de radio nativos dentro de un fieldset: se manejan con Tab y
+ * las flechas, y el lector de pantalla lee la leyenda y la opción.
+ */
+function SelectorLimite({ valor, onCambiar }: { valor: number; onCambiar: (segundos: number) => void }) {
+  return (
+    <fieldset className="rounded-2xl border border-border/80 bg-muted/60 px-4 py-3 normal-case">
+      <legend className="px-1 text-base font-bold text-foreground">Tiempo para cada cuadrícula</legend>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {LIMITES_OJO_LINCE.map((s) => (
+          <label
+            key={s}
+            className={cn(
+              "relative inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 px-4 text-base font-semibold transition-colors duration-200 foco-contenido",
+              s === valor ? "border-celeste-fuerte bg-celeste-fuerte text-white" : "border-border bg-card text-foreground hover:bg-celeste-suave",
+            )}
+          >
+            <input
+              type="radio"
+              name="limite-ojo-lince"
+              value={s}
+              checked={s === valor}
+              onChange={() => onCambiar(s)}
+              aria-label={`${s} segundos`}
+              className="sr-only"
+            />
+            {s} s
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">En práctica en casa y en tareas, el límite es de 60 segundos.</p>
+    </fieldset>
   )
 }
 
@@ -697,7 +760,7 @@ function Premio({ grado }: { grado: Grado }) {
 
 function FinalProfesional({
   juego,
-  conReintento,
+  textoReintento,
   resultado,
   habilitado,
   desbloqueado,
@@ -707,7 +770,8 @@ function FinalProfesional({
   volverA,
 }: {
   juego: CodigoJuego
-  conReintento: boolean
+  /** Aclaración del reintento, o null si la partida no tiene (textoReintento de presentacion.ts). */
+  textoReintento: string | null
   resultado: ResultadoJuego
   habilitado: Grado
   desbloqueado: Grado | null
@@ -746,7 +810,7 @@ function FinalProfesional({
           <TiempoYErrores juego={juego} tiempoMs={resultado.tiempoMs} errores={resultado.errores} />
         )}
         <BarraPorcentaje valor={pct} className="mt-4 h-3" />
-        {conReintento && <p className="mt-3 text-sm text-muted-foreground">Un reintento acertado cuenta como error.</p>}
+        {textoReintento && <p className="mt-3 text-sm text-muted-foreground">{textoReintento}</p>}
         {juego === "tocalo" && (
           <p className="mt-3 text-sm text-muted-foreground">
             El tiempo es el promedio de los toques correctos, desde que Lumo terminó de nombrar el estímulo.

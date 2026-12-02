@@ -44,13 +44,15 @@ Todas las correcciones son sobre los juegos del entrenamiento; la evaluación no
 
 | N.º | Corrección | Estado |
 | --- | --- | --- |
-| 1 | En general, en los juegos, dar una segunda oportunidad al niño cuando no elige la opción correcta. | Pendiente |
-| 2 | Detective de sonidos, primeros lectores, grados 2 y 3: escuchar 2 palabras y elegir entre 4 opciones, para sumar dificultad. | Pendiente |
-| 3 | Leé y descubrí (juego de comprensión lectora): el texto separado de las preguntas y un cronómetro visible del tiempo de respuesta, sin guardarlo. | Pendiente |
+| 1 | En general, en los juegos, dar una segunda oportunidad al niño cuando no elige la opción correcta. | Aplicada el 02/12/2026 (`lib/entrenamiento/seleccion.ts`, `components/entrenamiento/use-seleccion.ts` y los juegos `caza.tsx`, `memopalabras.tsx` y `ojo-lince.tsx`) |
+| 2 | Detective de sonidos, primeros lectores, grados 2 y 3: escuchar 2 palabras y elegir entre 4 opciones, para sumar dificultad. | Aplicada el 02/12/2026 (`lib/entrenamiento/detective.ts` y `components/entrenamiento/juegos/detective.tsx`) |
+| 3 | Leé y descubrí (juego de comprensión lectora): el texto separado de las preguntas y un cronómetro visible del tiempo de respuesta, sin guardarlo. | Aplicada el 02/12/2026 (`components/entrenamiento/juegos/lee.tsx` y `lib/entrenamiento/reloj.ts`; el texto ya estaba separado de las preguntas desde S14a) |
 | 4 | Poder cambiar la letra de los juegos entre imprenta mayúscula e imprenta minúscula. | Aplicada (`components/entrenamiento/switch-letra.tsx` y `components/entrenamiento/proveedor-letra.tsx`) |
-| 5 | Ojo de lince, grado 3: límite de tiempo para encontrar las letras, 60 segundos por defecto y modificable por el profesional. | Pendiente |
+| 5 | Ojo de lince, grado 3: límite de tiempo para encontrar las letras, 60 segundos por defecto y modificable por el profesional. | Aplicada el 02/12/2026 (`lib/entrenamiento/ojo-lince.ts`, `components/entrenamiento/juegos/ojo-lince.tsx` y el selector de la consigna en `components/entrenamiento/marco-juego.tsx`) |
 
-Estado al 27/11/2026; lo confirma el equipo al integrar las correcciones.
+La corrección 1 se aplicó a Caza errores, Memopalabras y Ojo de lince; Lluvia, ¡Rápido, tocalo!, Nombrá rápido y Palabras de otro planeta en consulta quedan sin segunda oportunidad (motivo en docs/estado-proyecto.md). El límite de Ojo de lince se modifica en consulta; en tareas queda en 60 segundos. Se revisan con las especialistas el 03/12.
+
+Estado al 02/12/2026; lo confirma el equipo al integrar las correcciones.
 
 ## Conformidad de la evaluación (objetivo 1)
 

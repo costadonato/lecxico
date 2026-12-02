@@ -16,12 +16,15 @@ import {
   leerGrado,
   nombreJuego,
   tituloJuego,
+  JUEGOS_CON_SEGUNDA_OPORTUNIDAD,
+  JUEGOS_SIN_REINTENTO,
   partidaConReintento,
   rutaConsulta,
   rutaJugar,
   textoOrigen,
   textoGradoBloqueado,
   textoProgreso,
+  textoReintento,
   unidadSingular,
 } from "@/lib/entrenamiento/presentacion"
 import { JUEGOS } from "@/lib/entrenamiento/juegos"
@@ -145,6 +148,7 @@ describe("unidadSingular y textoProgreso", () => {
     expect(unidadSingular("palabras")).toBe("Palabra")
     expect(unidadSingular("oraciones")).toBe("Oración")
     expect(unidadSingular("lluvias de 30 segundos")).toBe("Lluvia")
+    expect(unidadSingular("rondas")).toBe("Ronda")
     expect(unidadSingular("otra cosa")).toBe("Ronda")
   })
 
@@ -245,9 +249,27 @@ describe("textos y validaciones", () => {
     expect(partidaConReintento("tocalo", "practica")).toBe(false)
     expect(partidaConReintento("planeta", "consulta")).toBe(false)
     expect(partidaConReintento("planeta", "tarea")).toBe(true)
-    expect(partidaConReintento("caza", "practica")).toBe(false)
-    for (const j of ["memopalabras", "ojo_lince", "lluvia"] as const) expect(partidaConReintento(j, "practica"), j).toBe(false)
+    // Desde el 02/12, los de selección (menos Lluvia) tienen segunda oportunidad.
+    for (const j of JUEGOS_CON_SEGUNDA_OPORTUNIDAD) expect(partidaConReintento(j, "practica"), j).toBe(true)
+    expect(partidaConReintento("caza", "consulta")).toBe(true)
+    expect(partidaConReintento("lluvia", "practica")).toBe(false)
     expect(partidaConReintento("eco", "practica")).toBe(true)
+  })
+
+  it("JUEGOS_SIN_REINTENTO y JUEGOS_CON_SEGUNDA_OPORTUNIDAD", () => {
+    expect([...JUEGOS_SIN_REINTENTO].sort()).toEqual(["lluvia", "nombra", "tocalo"])
+    expect([...JUEGOS_CON_SEGUNDA_OPORTUNIDAD].sort()).toEqual(["caza", "memopalabras", "ojo_lince"])
+  })
+
+  it("textoReintento: el de la pantalla final del profesional", () => {
+    expect(textoReintento("detective", "practica")).toBe("Un reintento acertado cuenta como error.")
+    for (const j of JUEGOS_CON_SEGUNDA_OPORTUNIDAD) {
+      expect(textoReintento(j, "consulta"), j).toBe("Un reintento acertado cuenta como error. El puntaje de cada ronda es el del primer intento.")
+    }
+    expect(textoReintento("lluvia", "practica")).toBeNull()
+    expect(textoReintento("nombra", "consulta")).toBeNull()
+    expect(textoReintento("planeta", "consulta")).toBeNull()
+    expect(textoReintento("planeta", "tarea")).toBe("Un reintento acertado cuenta como error.")
   })
 
   it("jugadaValida: catálogo, disponibilidad, nivel y grado", () => {
