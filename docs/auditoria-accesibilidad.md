@@ -130,12 +130,44 @@ Los avisos de "necesita revisión" fueron de tres tipos, y se revisaron uno por 
 
 - El informe del tutor con un enlace vigente. Se revisó con un enlace no válido en la primera pasada; la pantalla es la misma, con el botón de descarga.
 - Una pasada con lector de pantalla (NVDA). Las dos auditorías revisan nombres, roles y estados con axe y con el árbol de accesibilidad, pero no con un lector de pantalla real.
+- La pantalla de corrección de los juegos de selección (Caza errores, Memopalabras, Ojo de lince y Lluvia). No se llegó a ella el 01/12; se revisó el 02/12 (ver abajo).
 
 ## Nota del 02/12/2026: elementos nuevos de los juegos
 
 Las correcciones a los juegos pedidas por la especialista el 26/11 (rama `correcciones-juegos-26-11`) suman dos elementos con tiempo. No hubo una pasada de auditoría nueva; esto es lo que se tuvo en cuenta al construirlos.
 
 - **Cronómetro de Leé y descubrí (criterio 2.2.2, Pausar, detener, ocultar).** Muestra el tiempo de respuesta de cada pregunta (m:ss) y se actualiza solo. Tiene un botón "Ocultar cronómetro" / "Mostrar cronómetro", así que se puede ocultar. No se anuncia en el lector de pantalla (`role="timer"`, que no es una región viva), no tiene animación y usa el contraste y el tamaño del resto de la pantalla. No se guarda ni cambia el puntaje.
-- **Límite de tiempo de Ojo de lince, grado 3 (criterio 2.2.1, Tiempo ajustable).** El límite es parte de la actividad: lo pidió la especialista para trabajar la velocidad, y el profesional lo puede ajustar en consulta (30, 45, 60, 90 o 120 segundos, con un grupo de radios con nombre). En práctica en casa y en tareas es de 60 segundos. La cuenta regresiva no se anuncia segundo a segundo: el lector de pantalla oye una sola vez "Quedan 10 segundos." y "Se terminó el tiempo.". Al terminarse, la cuadrícula se corrige con lo marcado; no se pierde lo hecho.
+- **Límite de tiempo de Ojo de lince, grado 3 (criterio 2.2.1, Tiempo ajustable).** Se aplica la excepción de 2.2.1 para límites esenciales: el límite es parte de la actividad (trabajar la velocidad, pedido por la especialista) y quitarlo la invalidaría. Además, el profesional lo puede ajustar en consulta (30, 45, 60, 90 o 120 segundos, con un grupo de radios con nombre). En práctica en casa y en tareas es de 60 segundos. La cuenta regresiva no se anuncia segundo a segundo: el lector de pantalla oye una sola vez "Quedan 10 segundos." y "Se terminó el tiempo.". Al terminarse, la cuadrícula se corrige con lo marcado; no se pierde lo hecho.
 
 Revisado a mano el 02/12 en escritorio y en 375 px (sin desplazamiento horizontal), con el árbol de accesibilidad. Falta una pasada con lector de pantalla real.
+
+## Verificación del 02/12/2026: juegos modificados
+
+- **Entorno:** https://lecxico-three.vercel.app, versión de `main` del 02/12 (commit fd7d3f9), con las correcciones a los juegos del 26/11 (PB-34 y PB-35).
+- **Cuenta:** profesional, en modo prueba (no se guarda nada).
+- **Responsable:** Donato Costa.
+- **Método:** el de las pasadas anteriores (axe-core 4.10.2, contraste calculado, Tab real, 375 y 320 px), más el registro de las regiones vivas para ver qué anuncia el lector de pantalla.
+
+### Qué se revisó
+
+| Juego | Resultado |
+| --- | --- |
+| Ojo de lince, grado 3 (consulta) | El selector de tiempo es un grupo con nombre ("Tiempo para cada cuadrícula") de 5 opciones de 44 px; se maneja con flechas y muestra el indicador de foco. La opción elegida se marca con relleno (5,6:1). La consigna cambia con el límite elegido. La cuenta regresiva no se anuncia (`role="timer"`); en los últimos 10 segundos pasa a rojo y da 6,15:1. El lector de pantalla oye una sola vez "Quedan 10 segundos." y "Se terminó el tiempo.". |
+| Caza errores | El aviso de la segunda oportunidad ("Revisá: te falta encontrar alguno o marcaste alguno de más.") se anuncia (`role="status"`) y da 5,6:1. La palabra marcada se distingue por el subrayado ondulado rojo, no solo por el color. |
+| Memopalabras | La palabra marcada lleva borde fuerte y un check. |
+| Detective de sonidos, primario, grados 2 y 3 | Consigna "Escuchá las dos palabras y tocá los dos dibujos.", "Ronda 1 de 4", cuatro dibujos con nombre, y el dibujo elegido se anuncia ("…, elegida"). |
+| Leé y descubrí | El cronómetro no se anuncia y no tiene animación. El botón "Ocultar cronómetro" / "Mostrar cronómetro" (44 px) lo oculta. |
+| Los cuatro, a 320 px | Sin scroll horizontal. |
+
+### Incumplimientos encontrados y corregidos
+
+| # | Criterio | Nivel | Dónde | Detalle | Corrección |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1.3.1 Información y relaciones | A | Pantalla de corrección de Caza errores, Memopalabras, Ojo de lince y Lluvia | El resumen ("N encontradas…") era `<ul role="status">`: el rol pisaba la lista y sus elementos quedaban sin lista padre. Existía desde S14a; no se vio el 01/12 porque esa pasada no llegó a esta pantalla. | Lista dentro de un contenedor con `role="status"` (`components/entrenamiento/seleccion.tsx`). |
+| 2 | 1.4.11 Contraste no textual | AA | Detective de primario, grados 2 y 3 | El dibujo elegido se marcaba solo con borde y fondo celeste claro: 1,6–1,8:1 contra la tarjeta y el fondo. | Borde celeste fuerte (5,5:1) e insignia con check (`components/entrenamiento/opcion-dibujo.tsx`). |
+
+Las dos correcciones están en la rama `a11y-juegos-02-12`. Se comprobaron en el entorno local en modo prueba: el resumen se ve igual que antes, el dibujo elegido muestra el borde fuerte y el check, y no hay scroll horizontal a 375 ni a 320 px. No hay otra lista con un rol que la pise en `components` ni en `app`.
+
+### Resultado
+
+Con las dos correcciones integradas, no quedan incumplimientos de nivel A o AA en las pantallas revisadas en las tres pasadas: la meta de la métrica AC se cumple sobre la versión con las correcciones de los juegos.

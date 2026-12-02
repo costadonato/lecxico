@@ -10,7 +10,8 @@ export type EstadoOpcion = "normal" | "elegido" | "correcto" | "incorrecto"
 
 const ESTILO: Record<EstadoOpcion, string> = {
   normal: "border-border bg-card hover:border-celeste hover:bg-celeste-suave/40",
-  elegido: "border-celeste bg-celeste-suave ring-4 ring-celeste/30",
+  // Borde celeste fuerte (5,5:1 sobre la tarjeta) más la insignia con check (1.4.11); el ring es solo adorno.
+  elegido: "border-celeste-fuerte bg-celeste-suave ring-4 ring-celeste/30",
   correcto: "border-menta bg-menta-suave ring-4 ring-menta/30",
   incorrecto: "border-rojo/60 bg-rojo-suave",
 }
@@ -29,8 +30,9 @@ const ANIMACION: Record<EstadoOpcion, { scale?: number[]; x?: number[] }> = {
  * adentro, para no confundir "escuchar" con "elegir".
  *
  * Mide al menos 44 px de alto, tiene aria-label con la palabra y foco
- * visible. En los estados correcto e incorrecto suma un ícono (no depende
- * solo del color).
+ * visible. En los estados elegido, correcto e incorrecto suma una insignia
+ * con ícono (no depende solo del color): celeste fuerte con check, menta
+ * con check y roja con X.
  */
 export function OpcionDibujo({
   palabra,
@@ -73,15 +75,18 @@ export function OpcionDibujo({
         ) : (
           <span className="text-2xl font-bold tracking-wide text-foreground sm:text-3xl">{palabra}</span>
         )}
-        {(estado === "correcto" || estado === "incorrecto") && (
+        {estado !== "normal" && (
           <span
             aria-hidden="true"
             className={cn(
               "absolute -right-2 -top-2 grid size-8 place-items-center rounded-full text-white shadow-suave",
-              estado === "correcto" ? "bg-menta-fuerte" : "bg-rojo",
+              estado === "correcto" && "bg-menta-fuerte",
+              estado === "incorrecto" && "bg-rojo",
+              // Elegida, todavía sin corregir: celeste fuerte, distinta de la de correcto (menta) e incorrecto (rojo).
+              estado === "elegido" && "bg-celeste-fuerte",
             )}
           >
-            {estado === "correcto" ? <Check className="size-5" strokeWidth={3} /> : <X className="size-5" strokeWidth={3} />}
+            {estado === "incorrecto" ? <X className="size-5" strokeWidth={3} /> : <Check className="size-5" strokeWidth={3} />}
           </span>
         )}
       </motion.button>
