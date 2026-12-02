@@ -77,20 +77,23 @@ export function ResumenSeleccion({ puntaje, textos }: { puntaje: PuntajeSeleccio
     { n: puntaje.omitidos, texto: textos.omitidos, clase: "bg-sol-suave text-sol-fuerte", Icono: Search },
     { n: puntaje.equivocados, texto: textos.equivocados, clase: "bg-rojo-suave text-rojo-fuerte", Icono: X },
   ].filter((f) => f.n > 0)
+  // El rol de estado va en un contenedor: puesto en el <ul>, pisaba la semántica de la lista (1.3.1).
   return (
-    <ul role="status" className="flex flex-wrap justify-center gap-2">
-      {filas.map(({ n, texto, clase, Icono }) => (
-        <motion.li
-          key={texto[0]}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-base font-bold", clase)}
-        >
-          <Icono className="size-5" aria-hidden="true" strokeWidth={3} />
-          {n} {n === 1 ? texto[0] : texto[1]}
-        </motion.li>
-      ))}
-    </ul>
+    <div role="status">
+      <ul className="flex flex-wrap justify-center gap-2">
+        {filas.map(({ n, texto, clase, Icono }) => (
+          <motion.li
+            key={texto[0]}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-base font-bold", clase)}
+          >
+            <Icono className="size-5" aria-hidden="true" strokeWidth={3} />
+            {n} {n === 1 ? texto[0] : texto[1]}
+          </motion.li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
