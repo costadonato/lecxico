@@ -20,7 +20,7 @@ Especialistas asesoras: Lic. Mónica Chávez y Lic. Melisa Julieta Spillmann (ps
 | 26/11/2026 | Lic. Chávez, Donato Costa (virtual) | Correcciones específicas de los juegos del entrenamiento tras revisar el mockup | Cinco correcciones a los juegos; ver "Reunión del 26/11/2026: correcciones a los juegos del entrenamiento" | S13, S14 |
 | 03/12/2026 | | Juegos del entrenamiento | | S14 |
 
-El promotor asiste a las reuniones con las especialistas, pero no pidió correcciones; las correcciones las pidió la Lic. Chávez.
+El promotor participó de las reuniones con las especialistas; las correcciones las pidió la Lic. Chávez.
 
 Los valores de corte de las franjas los fijó el equipo el 23/11/2026 por revisión bibliográfica (docs/valores-de-corte.md). El director indicó el método; no participó en fijar los cortes.
 
@@ -72,6 +72,8 @@ Estado al 27/11/2026; lo confirma el equipo al integrar las correcciones.
 | Primeros lectores | Lectura de pseudopalabras | 28/11/2026 (por mensaje); firmada el 30/11/2026 | Sí |
 
 Constancia firmada por la Lic. Mónica Chávez (matrícula 020) el 30/11/2026: `docs/evidencias/conformidad-evaluacion-firmada.pdf`. No alcanza a los valores de corte ni a los juegos.
+
+La conformidad se le pidió también a la Lic. Melisa Julieta Spillmann el 02/12/2026, que participó de la revisión del 14/10. Pendiente de respuesta.
 
 ## Conformidad de los juegos (objetivo 3)
 
