@@ -11,7 +11,7 @@ Especialistas asesoras: Lic. Mónica Chávez y Lic. Melisa Julieta Spillmann (ps
 | Fecha | Asistentes | Qué se revisó | Resultado y correcciones pedidas | Slice o PR |
 | --- | --- | --- | --- | --- |
 | 14/08/2026 | Equipo, especialistas, B. Stampone | Evaluación de ambos niveles, revisión general | Algunos cambios pedidos se revirtieron después | Etapa 1 |
-| 27/08/2026 | Equipo, Lic. Chávez, B. Stampone | Evaluación bloque por bloque | Conteo de sílabas: palabras de 2 sílabas en vez de 1. Evitar pares con la misma sílaba inicial (sol/sopa). Recordar el orden: máximo 2 reproducciones y secuencias de largo progresivo. "Memoria fonológica" pasa a "Memoria auditiva". Construir la palabra: una de 2 y una de 3 sílabas. Pseudopalabras más cortas y de sílabas simples. Audio en el texto de comprensión lectora. Palabras más cortas en reconocimiento visual | PR #3 |
+| 27/08/2026 | Equipo, Lic. Chávez, Lic. Spillmann, B. Stampone | Evaluación bloque por bloque | Conteo de sílabas: palabras de 2 sílabas en vez de 1. Evitar pares con la misma sílaba inicial (sol/sopa). Recordar el orden: máximo 2 reproducciones y secuencias de largo progresivo. "Memoria fonológica" pasa a "Memoria auditiva". Construir la palabra: una de 2 y una de 3 sílabas. Pseudopalabras más cortas y de sílabas simples. Audio en el texto de comprensión lectora. Palabras más cortas en reconocimiento visual | PR #3 |
 | 04/09/2026 | Equipo, Lic. Chávez, B. Stampone | Definición del proyecto | El profesional pasa a ser el usuario principal y toma la evaluación | PR #4, PR #5 |
 | 14/10/2026 | Equipo, Lic. Chávez, Lic. Spillmann (se retiró antes), B. Stampone | Evaluación completa (la revisión más profunda) y definición del proyecto | Muchas correcciones a denominación rápida. El niño entrena siempre acompañado; denominación rápida se suma a primeros lectores; el perfil del niño no muestra resultados. Se planteó que el tutor no viera nada desde la cuenta del niño | S9, S10 |
 | 23/10/2026 | Equipo, director | Cambios de requerimientos | El equipo congeló los requerimientos en la definición vigente, con la orientación del director; los cambios posteriores pasan a trabajo futuro. | Propuesta |
@@ -73,7 +73,7 @@ Estado al 27/11/2026; lo confirma el equipo al integrar las correcciones.
 
 Constancia firmada por la Lic. Mónica Chávez (matrícula 020) el 30/11/2026: `docs/evidencias/conformidad-evaluacion-firmada.pdf`. No alcanza a los valores de corte ni a los juegos.
 
-La conformidad se le pidió también a la Lic. Melisa Julieta Spillmann el 02/12/2026, que participó de la revisión del 14/10. Pendiente de respuesta.
+La conformidad se le pidió también a la Lic. Melisa Julieta Spillmann el 02/12/2026, que participó de las revisiones del 14/08, el 27/08 y el 14/10 y revisó la versión final el 28/11. Firmada el 02/12/2026 (matrícula 12-4151), en los mismos términos que la de la Lic. Chávez: los 14 bloques en los dos niveles, sin alcanzar a los valores de corte ni a los juegos. Constancia en docs/evidencias/conformidad-evaluacion-spillmann-firmada.pdf.
 
 ## Conformidad de los juegos (objetivo 3)
 
