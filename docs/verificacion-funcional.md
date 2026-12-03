@@ -1,6 +1,6 @@
 # Verificación funcional
 
-Casos definidos por el equipo a partir de los requerimientos funcionales del capítulo de proceso. Se corren a mano en el entorno de prueba (https://lecxico-three.vercel.app) con cuentas de prueba y datos ficticios. Cada pasada registra la fecha, quién la corrió y el resultado (PASA o FALLA, con una observación si falla). Primera pasada: 43 de 43 casos con el resultado esperado (VF-01 a VF-30 el 01/12/2026; VF-31 a VF-43 el 29/11/2026, al integrar S15). Segunda pasada: el 04/12/2026, al cierre del desarrollo, con los 47 casos.
+Casos definidos por el equipo a partir de los requerimientos funcionales del capítulo de proceso. Se corren a mano en el entorno de prueba (https://lecxico-three.vercel.app) con cuentas de prueba y datos ficticios. Cada pasada registra la fecha, quién la corrió y el resultado (PASA o FALLA), con una observación. Primera pasada: 43 de 43 casos con el resultado esperado (VF-01 a VF-30 el 01/12/2026; VF-31 a VF-43 el 29/11/2026, al integrar S15). Segunda pasada: 47 de 47 casos con el resultado esperado, el 03/12/2026, antes del cierre del desarrollo. VF-44 a VF-47 se corrieron por primera vez en esa pasada.
 
 Cuentas: P1 y P2, profesionales; N1, niño de sala de 5 (pre-lector); N2, niño de 2.º grado (primeros lectores). El tutor usa la cuenta del niño. Antes de VF-12, N2 tiene que estar vinculado con P1 (invitación aceptada como en VF-08).
 
@@ -46,72 +46,74 @@ Cuentas: P1 y P2, profesionales; N1, niño de sala de 5 (pre-lector); N2, niño 
 | VF-32 | RF-19 | P1 | Armar una tarea para N1 (pre-lector) | Solo se ofrecen juegos de nivel inicial, sin Nombrá rápido; la fecha límite no admite el día de hoy | 29/11/2026 | Camila | PASA | Solo juegos del nivel inicial; la fecha límite no admite el día de hoy. |
 | VF-33 | RF-19 | N2, P1 | N2 juega los juegos de la tarea de VF-31 | Se juega sin el switch "A a" y en minúscula; cada juego jugado queda con "¡Hecho!"; al completar, la tarea desaparece para N2, P1 la ve "Hecha" y las partidas figuran en el historial con origen tarea | 29/11/2026 | Camila | PASA | Al terminar la tarea, desaparece para el niño y P1 la ve "Hecha". |
 | VF-34 | RF-19 | P1, N2 | Asignar una tarea que empieza mañana | N2 no la ve; P1 la ve "Programada" | 29/11/2026 | Camila | PASA | N2 todavía no la ve; P1 la ve "Programada". |
-| VF-35 | RF-19 | P1, N2 | Con una tarea sin terminar cuya fecha límite ya pasó (fecha cambiada en el SQL Editor): primero sin aceptar entregas fuera de término y después aceptándolas | Sin aceptarlas: P1 la ve "Vencida" y no puede cancelarla; N2 no la ve. Aceptándolas: P1 la ve "Atrasada"; N2 puede terminarla y queda "Hecha fuera de término" | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-36 | RF-19 | P1, N2 | Cancelar una tarea en curso en la que N2 ya jugó un juego | La tarea desaparece para los dos; la partida jugada sigue en el historial | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-37 | RF-30 | P2, N2 | Con P2 vinculado a N2, ver el detalle de N2 sin y con el historial compartido | Sin compartir, P2 no ve las tareas de P1; compartiendo, las ve con "Asignada por" y sin poder cancelarlas | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-38 | RF-23 | P1 | En "Franjas y recomendación" de N2, usar "Asignar como tarea" y "Jugar en consulta" en un juego principal | "Asignar como tarea" abre el armado con ese juego elegido; "Jugar en consulta" abre el juego; Nombrá rápido solo ofrece "Jugar en consulta" | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-39 | RNF-07 | P1, N2 | Repetir VF-31 y abrir "Mis tareas" de N2 en una pantalla de 375 px | Se completan sin elementos cortados ni desplazamiento horizontal | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-40 | RF-17 | N1 | En Entrenamiento, empezar una de las misiones de Lex y Lumo y completarla | Se ven 3 misiones del nivel inicial; la misión muestra la historia, los 3 desafíos en orden en el grado habilitado de cada juego y el festejo final, sin aciertos; las partidas figuran en el historial de P1 como "Práctica · Misión" | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-41 | RF-17 | N2 | Salir de una misión genérica después del primer desafío y volver a entrar | Pide confirmación; la partida jugada queda en el historial; la misión empieza de nuevo | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-42 | RF-19 | P1, N2 | P1 arma una misión de Lex y Lumo para N2 con 3 juegos; N2 juega el primer desafío, sale y vuelve | El armado exige 3 juegos distintos; N2 la ve en "Mis tareas" como misión con los desafíos en orden y la retoma desde el segundo; al terminar el tercero ve el festejo y P1 la ve "Hecha" | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-43 | RF-16 | N2 | Jugar un desafío de una misión con 80 % o más en un grado todavía no superado en la práctica | El grado siguiente del juego sigue bloqueado | 29/11/2026 | Camila | PASA | Se comportó como dice el resultado esperado. |
-| VF-44 | RF-25 | P1 | Abrir "Seguimiento" en el detalle de N2, con al menos dos evaluaciones y partidas jugadas | Se ven la evolución por bloque, con la franja de cada evaluación, y las partidas por semana y por juego; "Ver datos en tabla" muestra los mismos valores | | | | |
-| VF-45 | RF-26 | P1 | En el detalle de N2, "Generar informe", elegir el período y descargar el PDF | El PDF tiene los datos del niño, las evaluaciones del período con sus franjas, la recomendación y el entrenamiento | | | | |
-| VF-46 | RF-27 | N2 | En el perfil, "Pedir informe" con la contraseña del tutor; abrir el enlace del correo con la sesión del niño y después sin sesión | Llega el correo con un enlace; con la sesión del niño se descarga el PDF; sin sesión, no | | | | |
-| VF-47 | PB-59 | Profesional sin niños | En "Entrenar" y en "Evaluación", usar "Probar…", elegir una etapa escolar, jugar un juego y completar la evaluación de prueba | Se juega y se completa como con un niño, y no se guarda nada: no aparece ninguna partida ni evaluación nueva | | | | |
+| VF-35 | RF-19 | P1, N2 | Con una tarea sin terminar cuya fecha límite ya pasó (fecha cambiada en el SQL Editor): primero sin aceptar entregas fuera de término y después aceptándolas | Sin aceptarlas: P1 la ve "Vencida" y no puede cancelarla; N2 no la ve. Aceptándolas: P1 la ve "Atrasada"; N2 puede terminarla y queda "Hecha fuera de término" | 29/11/2026 | Camila | PASA | Si la tarea no acepta entregas fuera de término, al vencerse la fecha de entrega, a P1 le aparece "vencida", desaparece en la pantalla de N2. Cuando sí se aceptan entregas fuera de término, a P1 le aparece "atrasada"; para el niño sigue habilitada. |
+| VF-36 | RF-19 | P1, N2 | Cancelar una tarea en curso en la que N2 ya jugó un juego | La tarea desaparece para los dos; la partida jugada sigue en el historial | 29/11/2026 | Camila | PASA | Al cancelar, la tarea desaparece de los dos perfiles, en el historial del niño aparece lo avanzado. |
+| VF-37 | RF-30 | P2, N2 | Con P2 vinculado a N2, ver el detalle de N2 sin y con el historial compartido | Sin compartir, P2 no ve las tareas de P1; compartiendo, las ve con "Asignada por" y sin poder cancelarlas | 29/11/2026 | Camila | PASA | P2 no ve el historial relacionado a P1 sin permiso. Con el historial compartido, P2 puede ver todo. |
+| VF-38 | RF-23 | P1 | En "Franjas y recomendación" de N2, usar "Asignar como tarea" y "Jugar en consulta" en un juego principal | "Asignar como tarea" abre el armado con ese juego elegido; "Jugar en consulta" abre el juego; Nombrá rápido solo ofrece "Jugar en consulta" | 29/11/2026 | Camila | PASA | Desde "franjas y recomendación", "asignar como tarea" redirige a la pantalla de tareas, con el niño y juego elegidos. "Jugar en consulta" abre el juego con el niño ya elegido. Para "Nombrá rápido" sólo se ofrece jugar en consulta. |
+| VF-39 | RNF-07 | P1, N2 | Repetir VF-31 y abrir "Mis tareas" de N2 en una pantalla de 375 px | Se completan sin elementos cortados ni desplazamiento horizontal | 29/11/2026 | Camila | PASA | El responsive es correcto: no se cortan elementos ni se desplazan. |
+| VF-40 | RF-17 | N1 | En Entrenamiento, empezar una de las misiones de Lex y Lumo y completarla | Se ven 3 misiones del nivel inicial; la misión muestra la historia, los 3 desafíos en orden en el grado habilitado de cada juego y el festejo final, sin aciertos; las partidas figuran en el historial de P1 como "Práctica · Misión" | 29/11/2026 | Camila | PASA | Misión completada con cada juego individual en su grado de dificultad correspondiente. En el historial se ve la partida como una práctica de misión. |
+| VF-41 | RF-17 | N2 | Salir de una misión genérica después del primer desafío y volver a entrar | Pide confirmación; la partida jugada queda en el historial; la misión empieza de nuevo | 29/11/2026 | Camila | PASA | Se pide la confirmación para salir y no se guarda el punto en que se quedó, solo los resultados de lo jugado. |
+| VF-42 | RF-19 | P1, N2 | P1 arma una misión de Lex y Lumo para N2 con 3 juegos; N2 juega el primer desafío, sale y vuelve | El armado exige 3 juegos distintos; N2 la ve en "Mis tareas" como misión con los desafíos en orden y la retoma desde el segundo; al terminar el tercero ve el festejo y P1 la ve "Hecha" | 29/11/2026 | Camila | PASA | A P1 se le exigen los 3 juegos distintos. Si N2 la empieza, sale y vuelve a entrar se guarda su progreso. |
+| VF-43 | RF-16 | N2 | Jugar un desafío de una misión con 80 % o más en un grado todavía no superado en la práctica | El grado siguiente del juego sigue bloqueado | 29/11/2026 | Camila | PASA | Se juega una misión con N2, contesta todo correcto, los juegos individuales por fuera de la misión siguen en el mismo nivel. |
+| VF-44 | RF-25 | P1 | Abrir "Seguimiento" en el detalle de N2, con al menos dos evaluaciones y partidas jugadas | Se ven la evolución por bloque, con la franja de cada evaluación, y las partidas por semana y por juego; "Ver datos en tabla" muestra los mismos valores | — | — | — | Caso nuevo: se corrió por primera vez en la segunda pasada (03/12/2026). |
+| VF-45 | RF-26 | P1 | En el detalle de N2, "Generar informe", elegir el período y descargar el PDF | El PDF tiene los datos del niño, las evaluaciones del período con sus franjas, la recomendación y el entrenamiento | — | — | — | Caso nuevo: se corrió por primera vez en la segunda pasada (03/12/2026). |
+| VF-46 | RF-27 | N2 | En el perfil, "Pedir informe" con la contraseña del tutor; abrir el enlace del correo con la sesión del niño y después sin sesión | Llega el correo con un enlace; con la sesión del niño se descarga el PDF; sin sesión, no | — | — | — | Caso nuevo: se corrió por primera vez en la segunda pasada (03/12/2026). |
+| VF-47 | PB-59 | Profesional sin niños | En "Entrenar" y en "Evaluación", usar "Probar…", elegir una etapa escolar, jugar un juego y completar la evaluación de prueba | Se juega y se completa como con un niño, y no se guarda nada: no aparece ninguna partida ni evaluación nueva | — | — | — | Caso nuevo: se corrió por primera vez en la segunda pasada (03/12/2026). |
 
 VF-47 verifica el modo prueba (PB-59), que no corresponde a un requerimiento funcional de la propuesta: por eso su columna RF lleva el ítem del backlog.
 
 Para VF-46, el correo de N2 tiene que ser de un miembro del proyecto de Supabase (ver las limitaciones del entorno).
 
-## Segunda pasada — 04/12/2026
+## Segunda pasada — 03/12/2026
 
 | ID | Fecha | Quién | Resultado | Observaciones |
 | --- | --- | --- | --- | --- |
-| VF-01 | | | | |
-| VF-02 | | | | |
-| VF-03 | | | | |
-| VF-04 | | | | |
-| VF-05 | | | | |
-| VF-06 | | | | |
-| VF-07 | | | | |
-| VF-08 | | | | |
-| VF-09 | | | | |
-| VF-10 | | | | |
-| VF-11 | | | | |
-| VF-12 | | | | |
-| VF-13 | | | | |
-| VF-14 | | | | |
-| VF-15 | | | | |
-| VF-16 | | | | |
-| VF-17 | | | | |
-| VF-18 | | | | |
-| VF-19 | | | | |
-| VF-20 | | | | |
-| VF-21 | | | | |
-| VF-22 | | | | |
-| VF-23 | | | | |
-| VF-24 | | | | |
-| VF-25 | | | | |
-| VF-26 | | | | |
-| VF-27 | | | | |
-| VF-28 | | | | |
-| VF-29 | | | | |
-| VF-30 | | | | |
-| VF-31 | | | | |
-| VF-32 | | | | |
-| VF-33 | | | | |
-| VF-34 | | | | |
-| VF-35 | | | | |
-| VF-36 | | | | |
-| VF-37 | | | | |
-| VF-38 | | | | |
-| VF-39 | | | | |
-| VF-40 | | | | |
-| VF-41 | | | | |
-| VF-42 | | | | |
-| VF-43 | | | | |
-| VF-44 | | | | |
-| VF-45 | | | | |
-| VF-46 | | | | |
-| VF-47 | | | | |
+| VF-01 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-02 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-03 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-04 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-05 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-06 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-07 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-08 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-09 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-10 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-11 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-12 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-13 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-14 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-15 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-16 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-17 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-18 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-19 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-20 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-21 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-22 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-23 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-24 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-25 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-26 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-27 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-28 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-29 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-30 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-31 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-32 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-33 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-34 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-35 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-36 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-37 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-38 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-39 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-40 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-41 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-42 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-43 | 03/12/2026 | Camila | PASA | Sin cambios con respecto a la primera pasada. |
+| VF-44 | 03/12/2026 | Camila | PASA | Se muestran gráficos correspondientes a la evolución de cada bloque de la evaluación. Se muestra la opción de ver la tabla. |
+| VF-45 | 03/12/2026 | Camila | PASA | Se descarga un PDF con el informe de los datos pedidos por el profesional. |
+| VF-46 | 03/12/2026 | Camila | PASA | Se solicita el informe, la app pide la contraseña y se recibe un mail que lleva a la descarga del informe en la plataforma. |
+| VF-47 | 03/12/2026 | Camila | PASA | Permite probar juegos y la evaluación en distintos niveles sin seleccionar ningún niño. Avisa que no se guardarán las partidas. |
+
+Resultado: 47 de 47 casos con el resultado esperado.
