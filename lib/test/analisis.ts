@@ -10,7 +10,7 @@
  *
  * Denominación rápida se mide por tiempo y errores, no por porcentaje: queda
  * fuera del porcentaje general, de "X de Y respuestas correctas" y de los
- * bloques con más errores. La recomendación usa franjas (lib/test/franjas.ts). Se excluye por código de
+ * bloques con peores resultados. La recomendación usa franjas (lib/test/franjas.ts). Se excluye por código de
  * bloque (no por tener tiempo), así vale igual para las evaluaciones
  * anteriores a S9. En la base se siguen guardando sus correctas y total.
  */

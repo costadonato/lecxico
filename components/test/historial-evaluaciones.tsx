@@ -40,7 +40,7 @@ export function HistorialEvaluaciones({
                 <TableHead>Fecha</TableHead>
                 <TableHead>Nivel</TableHead>
                 <TableHead>Porcentaje general</TableHead>
-                <TableHead>Bloque(s) con más errores</TableHead>
+                <TableHead>Bloque(s) con peores resultados</TableHead>
                 <TableHead className="text-right">Acción</TableHead>
               </TableRow>
             </TableHeader>
@@ -65,7 +65,7 @@ export function HistorialEvaluaciones({
                         <BarraPorcentaje valor={t.porcentaje_total} className="w-20 max-md:w-16" />
                       </span>
                     </TableCell>
-                    <TableCell data-label="Bloque(s) con más errores" className="whitespace-normal">
+                    <TableCell data-label="Bloque(s) con peores resultados" className="whitespace-normal">
                       {debiles.length > 0 ? debiles.map((b) => BLOQUE_NOMBRES[b.bloque_codigo]).join(", ") : "Ninguno"}
                     </TableCell>
                     <TableCell data-acciones className="text-right">
