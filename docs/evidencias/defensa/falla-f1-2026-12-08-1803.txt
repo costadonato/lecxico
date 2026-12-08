@@ -1,0 +1,2551 @@
+Lecxico · npm run falla -- f1 --sin-pausa --guardar
+Fecha: 08/12/2026 18:03 · Commit: 51455bf (con cambios sin commitear) · Postgres local localhost:55432, base lecxico_pruebas
+
+===================== RESUMEN =====================
+Inyección de fallas de ida y vuelta · F1 · vínculo activo
+Postgres local localhost:55432, base lecxico_pruebas. Nunca contra Supabase.
+
+Base nueva desde las migraciones 0001 a 0011 · 3,3 s
+Se guardó la definición vigente de es_profesional_vinculado.
+
+PASO 1 · Regla rota
+───────────────────
+es_profesional_vinculado ahora devuelve siempre verdadero: cualquier profesional pasa como vinculado con cualquier niño.
+(fallas/f1_vinculo_activo.sql)
+
+PASO 2 · Corren los 405 escenarios con la regla rota
+────────────────────────────────────────────────────
+27 escenarios fallan (378 pasan, de 405).
+
+Fila esperada: PA-05, PA-06, PA-07, PA-11
+
+► PA-05 · 5 escenarios   ← fila esperada
+    0001_0004_base_y_vinculacion  3.1    E no lee la fila de ninos de N1
+    0001_0004_base_y_vinculacion  3.2    E no lee el perfil de N1
+    0008_entrenamiento            3.7    E no ve los grados de N1
+    0008_entrenamiento            4.3    E no ve ninguna
+    0008_entrenamiento            6.4    E no la cambia
+
+► PA-06 · 1 escenario   ← fila esperada
+    0006_denominacion_rapida      1.14   profesional con vínculo pendiente
+
+► PA-07 · 2 escenarios   ← fila esperada
+    0006_denominacion_rapida      1.15   profesional con vínculo dado de baja
+    0009_tareas                   5.10   D, dado de baja, no cancela la tarea que asignó
+
+► PA-11 · 7 escenarios   ← fila esperada
+    0006_denominacion_rapida      1.13   profesional sin vínculo
+    0008_entrenamiento            3.6    E, sin vínculo, no registra partidas
+    0008_entrenamiento            5.5    E no asigna tareas
+    0009_tareas                   4.1    E, sin vínculo, no crea tareas
+    0009_tareas                   4.2    P, con la invitación pendiente, no crea tareas
+    0009_tareas                   4.3    D, dado de baja, no crea tareas
+    0009_tareas                   4.4    el niño no se crea tareas
+
+Fuera de la fila esperada (efecto directo en otras políticas o en cascada)
+
+  PA-02 · 4 escenarios
+    0001_0004_base_y_vinculacion  2.1    N2 no lee la fila de ninos de N1
+    0001_0004_base_y_vinculacion  2.3    N2 no lee el perfil de N1
+    0001_0004_base_y_vinculacion  2.4    N2 no ve otros perfiles: solo el suyo y el de B, que lo invitó
+    0008_entrenamiento            2.17   el niño no ve el entrenamiento de otro niño
+
+  PA-09 · 1 escenario
+    0008_entrenamiento            2.11   el niño no registra partidas en consulta
+
+  PA-12 · 1 escenario
+    0008_entrenamiento            2.15   el niño no lee partidas, ni las suyas
+
+  Válidos (sin código PA) · 6 escenarios
+    0001_0004_base_y_vinculacion  8.5    N1 lee su fila de ninos
+    0006_denominacion_rapida      2.2    inicial: columnas nuevas guardadas
+    0008_entrenamiento            4.1    A (comparte) ve las 4 prácticas, sus 3 consultas y la de B
+    0008_entrenamiento            5.8    el niño ve sus 2 tareas y sus 5 juegos
+    0009_tareas                   6.4    tareas_del_nino trae las que puede hacer hoy: T1, TB, TD, TT y TX
+    0009_tareas                   8.1    A (comparte) recibe los autores A, B y D
+
+Falla detectada: 15 escenarios de la fila esperada (PA-05 5, PA-06 1, PA-07 2, PA-11 7).
+
+PASO 3 · Regla restaurada
+─────────────────────────
+Se aplicó fallas/restaurar_f1.sql.
+Función restaurada: idéntica a la de las migraciones.
+405 de 405 escenarios pasan.
+
+RESULTADO: los escenarios detectaron la regla rota y, con la regla restaurada, pasan todos.
+Tiempo total: 10,4 s
+
+================ SALIDA COMPLETA DE PSQL ================
+----- psql -d postgres -c drop database if exists lecxico_pruebas with (force)  (código 0)
+
+
+----- psql -d postgres -c create database lecxico_pruebas  (código 0)
+
+
+----- psql -f supabase/tests/00_simular_supabase.sql  (código 0)
+
+
+----- psql -f supabase/migrations/0001_slice1_esquema_rls.sql  (código 0)
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:434: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:464: NOTICE:  trigger "profiles_proteger_campos" for relation "public.profiles" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:535: NOTICE:  policy "profiles_select" for relation "public.profiles" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:544: NOTICE:  policy "profiles_update" for relation "public.profiles" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:552: NOTICE:  policy "ninos_select" for relation "public.ninos" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:560: NOTICE:  policy "ninos_update" for relation "public.ninos" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:568: NOTICE:  policy "profesional_nino_select" for relation "public.profesional_nino" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:579: NOTICE:  policy "test_select" for relation "public.test" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:589: NOTICE:  policy "test_bloque_resultado_select" for relation "public.test_bloque_resultado" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:606: NOTICE:  policy "entrenamientos_select" for relation "public.entrenamientos" does not exist, skipping
+psql:supabase/migrations/0001_slice1_esquema_rls.sql:614: NOTICE:  policy "entrenamientos_insert" for relation "public.entrenamientos" does not exist, skipping
+
+----- psql -f supabase/migrations/0002_slice2_auth.sql  (código 0)
+psql:supabase/migrations/0002_slice2_auth.sql:180: NOTICE:  trigger "on_auth_user_email_updated" for relation "auth.users" does not exist, skipping
+
+----- psql -f supabase/migrations/0003_slice3_vinculacion.sql  (código 0)
+psql:supabase/migrations/0003_slice3_vinculacion.sql:312: NOTICE:  table "test_resultados" does not exist, skipping
+psql:supabase/migrations/0003_slice3_vinculacion.sql:313: NOTICE:  table "test_resultados_primaria" does not exist, skipping
+
+----- psql -f supabase/migrations/0004_slice4_seleccion_nombres.sql  (código 0)
+psql:supabase/migrations/0004_slice4_seleccion_nombres.sql:176: NOTICE:  trigger "profiles_formatear_nombres" for relation "public.profiles" does not exist, skipping
+
+----- psql -f supabase/migrations/0005_s8_contrasena_tutor.sql  (código 0)
+psql:supabase/migrations/0005_s8_contrasena_tutor.sql:78: NOTICE:  constraint "profesional_nino_comparte_historial_check" of relation "profesional_nino" does not exist, skipping
+
+----- psql -f supabase/migrations/0006_s9_denominacion_rapida.sql  (código 0)
+psql:supabase/migrations/0006_s9_denominacion_rapida.sql:56: NOTICE:  constraint "test_bloque_resultado_tiempo_ms_check" of relation "test_bloque_resultado" does not exist, skipping
+psql:supabase/migrations/0006_s9_denominacion_rapida.sql:63: NOTICE:  constraint "test_bloque_resultado_errores_check" of relation "test_bloque_resultado" does not exist, skipping
+psql:supabase/migrations/0006_s9_denominacion_rapida.sql:70: NOTICE:  constraint "test_bloque_resultado_tiempo_errores_check" of relation "test_bloque_resultado" does not exist, skipping
+psql:supabase/migrations/0006_s9_denominacion_rapida.sql:77: NOTICE:  constraint "test_bloque_resultado_detalle_check" of relation "test_bloque_resultado" does not exist, skipping
+psql:supabase/migrations/0006_s9_denominacion_rapida.sql:84: NOTICE:  constraint "test_bloque_resultado_medicion_bloque_check" of relation "test_bloque_resultado" does not exist, skipping
+
+----- psql -f supabase/migrations/0007_s10_perfil_sin_resultados.sql  (código 0)
+
+
+----- psql -f supabase/migrations/0008_s12_entrenamiento.sql  (código 0)
+psql:supabase/migrations/0008_s12_entrenamiento.sql:432: NOTICE:  policy "entrenamiento_juego_select" for relation "public.entrenamiento_juego" does not exist, skipping
+psql:supabase/migrations/0008_s12_entrenamiento.sql:436: NOTICE:  policy "entrenamiento_tarea_select" for relation "public.entrenamiento_tarea" does not exist, skipping
+psql:supabase/migrations/0008_s12_entrenamiento.sql:441: NOTICE:  policy "entrenamiento_tarea_item_select" for relation "public.entrenamiento_tarea_item" does not exist, skipping
+psql:supabase/migrations/0008_s12_entrenamiento.sql:446: NOTICE:  policy "entrenamiento_partida_select" for relation "public.entrenamiento_partida" does not exist, skipping
+
+----- psql -f supabase/migrations/0009_s15_tareas.sql  (código 0)
+psql:supabase/migrations/0009_s15_tareas.sql:84: NOTICE:  constraint "entrenamiento_tarea_letra" of relation "entrenamiento_tarea" does not exist, skipping
+psql:supabase/migrations/0009_s15_tareas.sql:88: NOTICE:  constraint "entrenamiento_tarea_fechas" of relation "entrenamiento_tarea" does not exist, skipping
+
+----- psql -f supabase/migrations/0009_s15_tareas.sql  (código 0)
+psql:supabase/migrations/0009_s15_tareas.sql:68: NOTICE:  column "fecha_desde" of relation "entrenamiento_tarea" already exists, skipping
+psql:supabase/migrations/0009_s15_tareas.sql:68: NOTICE:  column "fecha_limite" of relation "entrenamiento_tarea" already exists, skipping
+psql:supabase/migrations/0009_s15_tareas.sql:68: NOTICE:  column "letra" of relation "entrenamiento_tarea" already exists, skipping
+psql:supabase/migrations/0009_s15_tareas.sql:68: NOTICE:  column "acepta_tardias" of relation "entrenamiento_tarea" already exists, skipping
+psql:supabase/migrations/0009_s15_tareas.sql:94: NOTICE:  relation "entrenamiento_tarea_profesional_idx" already exists, skipping
+psql:supabase/migrations/0009_s15_tareas.sql:103: NOTICE:  function public.crear_tarea(uuid,jsonb,text,pg_catalog.bool) does not exist, skipping
+
+----- psql -f supabase/migrations/0010_s17_informe_tutor.sql  (código 0)
+
+
+----- psql -f supabase/migrations/0010_s17_informe_tutor.sql  (código 0)
+psql:supabase/migrations/0010_s17_informe_tutor.sql:54: NOTICE:  relation "informe_tutor" already exists, skipping
+psql:supabase/migrations/0010_s17_informe_tutor.sql:56: NOTICE:  relation "informe_tutor_nino_pedido_idx" already exists, skipping
+psql:supabase/migrations/0010_s17_informe_tutor.sql:63: NOTICE:  relation "informe_tutor_acceso" already exists, skipping
+psql:supabase/migrations/0010_s17_informe_tutor.sql:65: NOTICE:  relation "informe_tutor_acceso_informe_idx" already exists, skipping
+
+----- psql -f supabase/migrations/0011_etapa_en_test.sql  (código 0)
+psql:supabase/migrations/0011_etapa_en_test.sql:51: NOTICE:  constraint "test_etapa_escolar_check" of relation "test" does not exist, skipping
+psql:supabase/migrations/0011_etapa_en_test.sql:89: NOTICE:  trigger "test_fijar_etapa_escolar" for relation "public.test" does not exist, skipping
+
+----- psql -f supabase/migrations/0011_etapa_en_test.sql  (código 0)
+psql:supabase/migrations/0011_etapa_en_test.sql:46: NOTICE:  column "etapa_escolar" of relation "test" already exists, skipping
+
+----- psql -c select pg_get_functiondef('public.es_profesional_vinculado(uuid)'::regprocedure)  (código 0)
+CREATE OR REPLACE FUNCTION public.es_profesional_vinculado(p_nino uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists (
+    select 1
+    from public.profesional_nino pn
+    where pn.profesional_id = auth.uid()
+      and pn.nino_id        = p_nino
+      and pn.estado         = 'activa'
+  );
+$function$
+
+----- psql -c select coalesce(proacl::text, '') from pg_proc where oid = 'public.es_profesional_vinculado(uuid)'::regprocedure  (código 0)
+{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+
+----- psql -f supabase/tests/fallas/f1_vinculo_activo.sql  (código 0)
+
+
+----- psql -f supabase/tests/0001_0004_base_y_vinculacion.sql  (código 3)
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:178: NOTICE:  PASA  PA-01 1.1 anon no lee profiles
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:180: NOTICE:  PASA  PA-01 1.2 anon no lee ninos
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:182: NOTICE:  PASA  PA-01 1.3 anon no lee profesional_nino
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:184: NOTICE:  PASA  PA-01 1.4 anon no ejecuta invitar_nino
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:186: NOTICE:  PASA  PA-01 1.5 anon no ejecuta cancelar_invitacion
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:188: NOTICE:  PASA  PA-01 1.6 anon no ejecuta desvincular
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:190: NOTICE:  PASA  PA-01 1.7 anon no ejecuta ninos_para_test
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:192: NOTICE:  PASA  PA-01 1.8 anon no ejecuta vinculos_del_profesional
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:202: WARNING:  FALLA PA-02 2.1 N2 no lee la fila de ninos de N1  (condición falsa)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:204: NOTICE:  PASA  PA-02 2.2 N2 no ve los vínculos de N1 en profesional_nino
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:206: WARNING:  FALLA PA-02 2.3 N2 no lee el perfil de N1  (condición falsa)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:209: WARNING:  FALLA PA-02 2.4 N2 no ve otros perfiles: solo el suyo y el de B, que lo invitó  (condición falsa)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:211: NOTICE:  PASA  PA-02 2.5 ninos_para_test() no le devuelve nada a N2
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:220: WARNING:  FALLA PA-05 3.1 E no lee la fila de ninos de N1  (condición falsa)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:222: WARNING:  FALLA PA-05 3.2 E no lee el perfil de N1  (condición falsa)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:224: 
+NOTICE:  PASA  PA-05 3.3 E no ve el vínculo de N1 con A
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:226: NOTICE:  PASA  PA-05 3.4 ninos_para_test() no le devuelve a N1
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:235: NOTICE:  PASA  PA-09 4.1 N1 no modifica su evaluación (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:237: NOTICE:  PASA  PA-09 4.2 N1 no borra su evaluación (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:239: NOTICE:  PASA  PA-09 4.3 N1 no modifica los bloques de su evaluación
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:241: NOTICE:  PASA  PA-09 4.4 N1 no borra los bloques de su evaluación
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:250: NOTICE:  PASA  PA-15 5.1 A no modifica la evaluación que tomó (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:252: NOTICE:  PASA  PA-15 5.2 A no borra la evaluación que tomó (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:254: NOTICE:  PASA  PA-15 5.3 A no modifica los bloques de su evaluación
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:256: NOTICE:  PASA  PA-15 5.4 A no borra los bloques de su evaluación
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:258: NOTICE:  PASA  PA-15 5.5 A no modifica la partida que registró
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:260: NOTICE:  PASA  PA-15 5.6 A no borra la partida que registró
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:269: NOTICE:  PASA  PA-03e 6.1 la sesión de N1 no borra su fila de ninos
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:271: NOTICE:  PASA  PA-03e 6.2 la sesión de N1 no borra su perfil
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:273: NOTICE:  PASA  PA-03e 6.3 la sesión de N1 no borra su usuario de auth.users
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:277: NOTICE:  PASA  PA-03e 6.4 A, vinculado, no borra la fila de ninos de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:279: NOTICE:  PASA  PA-03e 6.5 A, vinculado, no borra el perfil de N1
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:288: NOTICE:  PASA  PA-13 7.1 N1 no cambia su rol a profesional
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:290: NOTICE:  PASA  PA-13 7.2 N1 no cambia el nombre de N2
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:292: NOTICE:  PASA  PA-13 7.3 N1 no cambia el nombre de A, aunque ve su perfil
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:296: NOTICE:  PASA  PA-13 7.4 A, vinculado, no cambia el nombre de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:298: NOTICE:  PASA  PA-13 7.5 A, vinculado, no cambia el nombre de usuario de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:300: NOTICE:  PASA  PA-13 7.6 A no cambia el nombre de usuario de B
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:302: NOTICE:  PASA  PA-13 7.7 A no cambia el rol de N1
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:306: NOTICE:  PASA  PA-13 7.8 E no cambia el rol de A
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:315: NOTICE:  PASA  VÁLIDO 8.1 A, vinculado, lee la fila de ninos de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:317: NOTICE:  PASA  VÁLIDO 8.2 A, vinculado, lee el perfil de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:319: NOTICE:  PASA  VÁLIDO 8.3 ninos_para_test() le devuelve a N1 con su última evaluación
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:323: NOTICE:  PASA  VÁLIDO 8.4 N1 lee su propio perfil
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:325: WARNING:  FALLA VÁLIDO 8.5 N1 lee su fila de ninos  (condición falsa)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:327: NOTICE:  PASA  VÁLIDO 8.6 N1 ve el perfil de A, su profesional
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:329: NOTICE:  PASA  VÁLIDO 8.7 N1 edita su propio nombre
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:332: NOTICE:  PASA  VÁLIDO 8.8 el nombre se guardó con formato y el rol no cambió
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:341: NOTICE:  PASA  VÁLIDO 9.1 A invita a N2
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:345: NOTICE:  PASA  PA-14 9.2 una cuenta de niño no puede llamar a invitar_nino
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:350: NOTICE:  PASA  PA-14 9.3 E no inserta un vínculo activo directamente en profesional_nino
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:355: NOTICE:  PASA  PA-14 9.4 A no pasa su invitación pendiente a activa con un UPDATE
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:357: NOTICE:  PASA  PA-14 9.5 A no ve en la tabla la invitación que B le mandó a N2
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:359: NOTICE:  PASA  PA-14 9.6 vinculos_del_profesional() no le muestra a A la invitación de B
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:361: NOTICE:  PASA  PA-14 9.7 A no cancela la invitación de B
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:363: NOTICE:  PASA  PA-14 9.8 A no puede invitar a un usuario que no es niño
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:367: NOTICE:  PASA  PA-14 9.9 N2 no cancela una invitación que recibió
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:371: NOTICE:  PASA  VÁLIDO 9.10 la invitación de B a N2 sigue pendiente
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:379: NOTICE:  PASA  VÁLIDO 10.1 A ve su invitación pendiente a N2 en la tabla
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:382: NOTICE:  PASA  VÁLIDO 10.2 vinculos_del_profesional() le muestra la invitación, sin el nombre del niño
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:384: NOTICE:  PASA  VÁLIDO 10.3 A cancela su invitación pendiente
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:387: NOTICE:  PASA  VÁLIDO 10.4 la invitación cancelada ya no existe y la de B sigue
+
+ pasan | fallan 
+-------+--------
+    56 |      6
+(1 fila)
+
+                                   caso                                   | detalle 
+--------------------------------------------------------------------------+---------
+ PA-02 2.1 N2 no lee la fila de ninos de N1                               | 
+ PA-02 2.3 N2 no lee el perfil de N1                                      | 
+ PA-02 2.4 N2 no ve otros perfiles: solo el suyo y el de B, que lo invitó | 
+ PA-05 3.1 E no lee la fila de ninos de N1                                | 
+ PA-05 3.2 E no lee el perfil de N1                                       | 
+ VÁLIDO 8.5 N1 lee su fila de ninos                                       | 
+(6 filas)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:405: ERROR:  Hay escenarios que fallaron (ver arriba).
+CONTEXTO:  PL/pgSQL function inline_code_block line 4 at RAISE
+
+----- psql -f supabase/tests/0005_s8_contrasena_tutor.sql  (código 0)
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:151: NOTICE:  PASA  PA-01 1.1 anon no tiene EXECUTE sobre tutor_responder_invitacion
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:153: NOTICE:  PASA  PA-01 1.2 anon no tiene EXECUTE sobre tutor_desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:155: NOTICE:  PASA  PA-01 1.3 anon no tiene EXECUTE sobre tutor_cambiar_etapa
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:157: NOTICE:  PASA  PA-03a 1.4 authenticated no tiene EXECUTE sobre tutor_responder_invitacion
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:159: NOTICE:  PASA  PA-03b 1.5 authenticated no tiene EXECUTE sobre tutor_desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:161: NOTICE:  PASA  PA-03c 1.6 authenticated no tiene EXECUTE sobre tutor_cambiar_etapa
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:165: NOTICE:  PASA  1.7 service_role sí tiene EXECUTE sobre las tres
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:169: NOTICE:  PASA  PA-01 1.8 anon no puede llamar a tutor_cambiar_etapa
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:171: NOTICE:  PASA  PA-01 1.9 anon no puede llamar a tutor_responder_invitacion
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:175: NOTICE:  PASA  PA-03a 1.10 la sesión del niño no puede aceptar con tutor_responder_invitacion
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:177: NOTICE:  PASA  PA-03b 1.11 la sesión del niño no puede usar tutor_desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:179: NOTICE:  PASA  PA-03c 1.12 la sesión del niño no puede usar tutor_cambiar_etapa
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:183: NOTICE:  PASA  PA-03c 1.13 un profesional no puede usar tutor_cambiar_etapa
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:188: NOTICE:  PASA  1.14 nada cambió: la invitación A → N1 sigue pendiente y N1 sigue en sala_5
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:198: NOTICE:  PASA  PA-03a 3.1 con el p_nino_id de otro niño → no encontrada
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:201: NOTICE:  PASA  PA-03a 3.2 con un p_nino_id que es un profesional → mismo mensaje
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:204: NOTICE:  PASA  PA-03a 3.3 con un vínculo que no existe → mismo mensaje
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:207: NOTICE:  PASA  3.4 aceptar sin p_comparte_historial → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:210: NOTICE:  PASA  3.5 sin indicar si acepta → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:212: NOTICE:  PASA  3.6 aceptar A → N1 con false
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:214: NOTICE:  PASA  3.7 aceptar A → N2 con true
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:216: NOTICE:  PASA  3.8 rechazar B → N2 (sin elección de historial)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:219: NOTICE:  PASA  3.9 responder una invitación que ya no está pendiente → error
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:224: NOTICE:  PASA  3.10 A → N1 quedó activa, con fecha de vinculación y comparte_historial = false
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:227: NOTICE:  PASA  3.11 A → N2 quedó activa con comparte_historial = true
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:229: NOTICE:  PASA  3.12 rechazar borró la fila B → N2
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:232: NOTICE:  PASA  3.13 el check impide un vínculo activo sin comparte_historial
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:240: NOTICE:  PASA  PA-03a 2.1 no puede llamar a responder_invitacion (ya no existe)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:242: NOTICE:  PASA  PA-03b 2.2 no puede dar de baja su vínculo con desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:244: NOTICE:  PASA  PA-03c 2.3 no puede hacer UPDATE de ninos.etapa_escolar
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:246: NOTICE:  PASA  2.4 sí puede actualizar tutor_telefono
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:248: NOTICE:  PASA  PA-03a 2.5 no puede escribir profesional_nino directamente
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:253: NOTICE:  PASA  2.6 el teléfono se guardó, la etapa no cambió y el vínculo sigue activo
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:263: NOTICE:  PASA  PA-08 4.1 con false, A ve solo su evaluación
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:266: NOTICE:  PASA  PA-08 4.2 con false, A ve solo los bloques de su evaluación
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:269: NOTICE:  PASA  4.3 con false, ninos_para_test() muestra la última visible (la de A, 40 %)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:274: NOTICE:  PASA  PA-06 4.4 B con vínculo pendiente no ve ninguna evaluación ni bloque
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:276: NOTICE:  PASA  PA-06 4.5 B con vínculo pendiente no tiene a N1 en ninos_para_test()
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:280: NOTICE:  PASA  PA-12 4.6 el niño no ve sus evaluaciones (S10)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:285: NOTICE:  PASA  4.7 tutor_desvincular A → N1
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:289: NOTICE:  PASA  4.8 la baja dejó el vínculo inactivo y conservó comparte_historial = false
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:295: NOTICE:  PASA  PA-07 4.9 A con vínculo inactivo no ve ninguna evaluación, ni la suya
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:302: NOTICE:  PASA  4.10 al volver a invitar, comparte_historial vuelve a null
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:310: NOTICE:  PASA  4.11 con true, A ve las tres evaluaciones (incluida la de profesional_id null)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:312: NOTICE:  PASA  4.12 con true, A ve los bloques de las tres
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:315: NOTICE:  PASA  4.13 con true, ninos_para_test() muestra la más reciente de cualquiera (80 %)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:320: NOTICE:  PASA  PA-08 4.14 B activo con false ve solo la suya, y su última es la de 60 %
+
+
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:333: NOTICE:  PASA  4.15 después de la baja y una nueva vinculación (false), A vuelve a ver la suya
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:337: NOTICE:  PASA  PA-08 4.16 profesional_puede_ver_registro: suya sí, de otro no, sin autor no
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:341: NOTICE:  PASA  PA-02 4.17 otro niño (N2) no ve las evaluaciones de N1
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:350: NOTICE:  PASA  PA-03b 5.1 tutor_desvincular con el vínculo de otro niño → no encontrado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:352: NOTICE:  PASA  PA-03b 5.2 tutor_desvincular con un p_nino_id de profesional → no encontrado
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:356: NOTICE:  PASA  PA-03b 5.3 un profesional no puede dar de baja el vínculo de otro
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:360: NOTICE:  PASA  5.4 el profesional sigue pudiendo usar desvincular
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:364: NOTICE:  PASA  5.5 la baja del profesional dejó A → N2 inactiva y conservó comparte_historial
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:368: NOTICE:  PASA  5.6 tutor_desvincular de un vínculo inactivo → error
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:377: NOTICE:  PASA  6.1 con un valor inválido → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:379: NOTICE:  PASA  6.2 sin valor → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:381: NOTICE:  PASA  PA-03c 6.3 con un p_nino_id de profesional → no encontrado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:383: NOTICE:  PASA  PA-03c 6.4 con un p_nino_id que no existe → no encontrado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:385: NOTICE:  PASA  6.5 con un valor válido → actualiza
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:388: NOTICE:  PASA  6.6 N1 quedó en primero
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:396: NOTICE:  PASA  7.1 handle_new_user lo guarda con fecha si viene en la metadata (A)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:399: NOTICE:  PASA  7.2 handle_new_user no falla si falta (alta con Google): queda en false
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:402: NOTICE:  PASA  7.3 un profesional sin compromiso en la metadata queda en false (C)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:405: NOTICE:  PASA  PA-13 7.4 un niño con acepta_compromiso en la metadata queda en false
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:409: NOTICE:  PASA  PA-13 7.5 un niño no puede poner acepta_compromiso en true
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:413: NOTICE:  PASA  PA-13 7.6 la aceptación no se puede revertir
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:417: NOTICE:  PASA  PA-13 7.7 invitar_nino falla sin compromiso
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:419:
+ NOTICE:  PASA  PA-13 7.8 el cliente no puede escribir la fecha del compromiso
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:421: NOTICE:  PASA  7.9 el profesional acepta el compromiso (como en /completar-perfil)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:425: NOTICE:  PASA  7.10 la fecha la puso la base al aceptar
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:433: NOTICE:  PASA  7.11 la fecha la pone la base aunque se mande otra
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:437: NOTICE:  PASA  7.12 con el compromiso aceptado, invitar_nino anda
+
+
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:465: NOTICE:  PASA  8.0 antes de borrar, N3 tiene datos en todas las tablas
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:471: NOTICE:  PASA  8.1 no quedan filas en profiles
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:473: NOTICE:  PASA  8.2 no quedan filas en ninos
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:475: NOTICE:  PASA  8.3 no quedan filas en profesional_nino
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:477: NOTICE:  PASA  8.4 no quedan filas en test
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:479: NOTICE:  PASA  8.5 no quedan filas en test_bloque_resultado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:481: NOTICE:  PASA  8.6 no quedan partidas del entrenamiento
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:483: NOTICE:  PASA  8.7 los profesionales y los demás niños siguen intactos
+
+ pasan | fallan 
+-------+--------
+    82 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/0006_denominacion_rapida.sql  (código 3)
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar_sql 
+------------
+ 
+(1 fila)
+
+ probar_sql 
+------------
+ 
+(1 fila)
+
+ probar_sql 
+------------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ n  | ok |                              escenario                               |                                esperado                                |                                                                                                                                                                                                                                                                    obtenido                                                                                                                                                                                                                                                                    
+----+----+----------------------------------------------------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  1 | t  | 1.1 denominación rápida sin tiempo                                   | error: Faltan el tiempo o los errores                                  | error: Faltan el tiempo o los errores de denominación rápida.
+  2 | t  | 1.2 denominación rápida con el formato viejo (sin tiempo ni errores) | error: Faltan el tiempo o los errores                                  | error: Faltan el tiempo o los errores de denominación rápida.
+  3 | t  | 1.3 denominación rápida con tiempo 0                                 | error: mayor a 0                                                       | error: El tiempo de denominación rápida debe ser mayor a 0.
+  4 | t  | 1.4 denominación rápida con errores mayores al total                 | error: deben estar entre 0 y 48                                        | error: Los errores de denominación rápida deben estar entre 0 y 48.
+  5 | t  | 1.5 denominación rápida con errores negativos                        | error: deben estar entre 0 y 48                                        | error: Los errores de denominación rápida deben estar entre 0 y 48.
+  6 | t  | 1.6 denominación rápida con correctas que no coinciden               | error: el total menos los errores                                      | error: En denominación rápida, las correctas deben ser el total menos los errores.
+  7 | t  | 1.7 denominación rápida sin detalle                                  | error: Falta el detalle                                                | error: Falta el detalle por ejercicio de denominación rápida.
+  8 | t  | 1.8 denominación rápida con detalle que no es un arreglo             | error: Falta el detalle                                                | error: Falta el detalle por ejercicio de denominación rápida.
+  9 | t  | 1.9 tiempo en otro bloque                                            | error: no lleva tiempo, errores ni detalle                             | error: El bloque discriminacion_auditiva no lleva tiempo, errores ni detalle.
+ 10 | t  | 1.10 errores en otro bloque                                          | error: no lleva tiempo, errores ni detalle                             | error: El bloque conciencia_fonologica no lleva tiempo, errores ni detalle.
+ 11 | t  | 1.11 detalle en otro bloque                                          | error: no lleva tiempo, errores ni detalle                             | error: El bloque conciencia_silabica no lleva tiempo, errores ni detalle.
+ 12 | t  | PA-09 1.12 un niño llama a guardar_test                              | error: Solo un profesional                                             | error: Solo un profesional puede guardar una evaluación.
+ 13 | f  | PA-11 1.13 profesional sin vínculo                                   | error: No tenés un vínculo activo                                      | funcionó
+ 14 | f  | PA-06 1.14 profesional con vínculo pendiente                         | error: No tenés un vínculo activo                                      | funcionó
+ 15 | f  | PA-07 1.15 profesional con vínculo dado de baja                      | error: No tenés un vínculo activo                                      | funcionó
+ 16 | t  | PA-01 1.16 sesión anónima                                            | error: permission denied                                               | error: permission denied for function guardar_test
+ 17 | t  | 1.17 tabla: tiempo en un bloque que no es denominación rápida        | error: test_bloque_resultado_medicion_bloque_check                     | error: new row for relation "test_bloque_resultado" violates check constraint "test_bloque_resultado_medicion_bloque_check"
+ 18 | t  | 1.18 tabla: correctas distintas de total - errores                   | error: test_bloque_resultado_errores_check                             | error: new row for relation "test_bloque_resultado" violates check constraint "test_bloque_resultado_errores_check"
+ 19 | t  | 1.19 tabla: tiempo sin errores                                       | error: test_bloque_resultado_tiempo_errores_check                      | error: new row for relation "test_bloque_resultado" violates check constraint "test_bloque_resultado_tiempo_errores_check"
+ 20 | t  | 2.1 evaluación inicial completa con denominación rápida              | funciona                                                               | funcionó
+ 21 | f  | 2.2 inicial: columnas nuevas guardadas                               | denominacion_rapida = 61234 ms, 3 errores, 2 ejercicios; el resto null | discriminacion_auditiva=//, discriminacion_auditiva=//, discriminacion_auditiva=//, discriminacion_auditiva=//, conciencia_fonologica=//, conciencia_fonologica=//, conciencia_fonologica=//, conciencia_fonologica=//, conciencia_silabica=//, conciencia_silabica=//, conciencia_silabica=//, conciencia_silabica=//, memoria_fonologica=//, memoria_fonologica=//, memoria_fonologica=//, memoria_fonologica=//, denominacion_rapida=61234/3/2, denominacion_rapida=61234/3/2, denominacion_rapida=61234/3/2, denominacion_rapida=61234/3/2
+ 22 | t  | 2.3 evaluación primaria completa (9 bloques)                         | funciona                                                               | funcionó
+ 23 | t  | 2.4 detalle null explícito en otro bloque                            | funciona                                                               | funcionó
+(23 filas)
+
+psql:supabase/tests/0006_denominacion_rapida.sql:354: ERROR:  FALLARON: PA-11 1.13 profesional sin vínculo; PA-06 1.14 profesional con vínculo pendiente; PA-07 1.15 profesional con vínculo dado de baja; 2.2 inicial: columnas nuevas guardadas
+CONTEXTO:  PL/pgSQL function inline_code_block line 7 at RAISE
+
+----- psql -f supabase/tests/0007_perfil_sin_resultados.sql  (código 0)
+psql:supabase/tests/0007_perfil_sin_resultados.sql:156: NOTICE:  PASA  1.1 test tiene una sola política de lectura, test_select
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:160: NOTICE:  PASA  1.2 test_bloque_resultado tiene una sola política de lectura
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:163: NOTICE:  PASA  1.3 test_select usa profesional_puede_ver_registro y ya no compara nino_id con auth.uid()
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:167: NOTICE:  PASA  1.4 test_bloque_resultado_select tampoco compara con auth.uid()
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:175: NOTICE:  PASA  PA-12 2.1 el niño no ve ninguna fila de test, ni las suyas
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:178: NOTICE:  PASA  PA-12 2.2 el niño no ve sus evaluaciones ni filtrando por su id
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:181: NOTICE:  PASA  PA-12 2.3 el niño no ve ninguna fila de test_bloque_resultado
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:183: NOTICE:  PASA  PA-12 2.4 el niño no obtiene filas de ninos_para_test()
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:186: NOTICE:  PASA  PA-12 2.5 profesional_puede_ver_registro da false para el niño
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:189: NOTICE:  PASA  PA-09 2.6 el niño no puede insertar una evaluación directamente
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:197: NOTICE:  PASA  PA-02 3.1 N2 no ve las evaluaciones de N1 ni las suyas
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:199: NOTICE:  PASA  PA-02 3.2 N2 no ve ningún bloque
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:208: NOTICE:  PASA  4.1 A (comparte N1) ve las 4 de N1, incluidas la de otro, la sin autor y la de D
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:210: NOTICE:  PASA  4.2 A ve también la que tomó a N2 (sin compartir, pero es suya)
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:212: NOTICE:  PASA  4.3 A ve los bloques de las 5 evaluaciones
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:215: NOTICE:  PASA  4.4 ninos_para_test() sigue igual: la última visible de N1 es la de D (50 %)
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:219: NOTICE:  PASA  PA-08 4.5 B (no comparte) ve solo la que tomó él
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:222: NOTICE:  PASA  PA-08 4.6 B ve solo los bloques de su evaluación
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:230: NOTICE:  PASA  PA-06 5.1 C con vínculo pendiente no ve evaluaciones ni bloques
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:235: NOTICE:  PASA  PA-07 5.2 D dado de baja no ve nada, ni la que tomó él (aunque compartía)
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:239: NOTICE:  PASA  PA-05 5.3 E sin vínculo no ve evaluaciones ni bloques
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:247: NOTICE:  PASA  PA-01 6.1 anon no puede leer test
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:249: NOTICE:  PASA  PA-01 6.2 anon no puede leer test_bloque_resultado
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:253: NOTICE:  PASA  6.3 los datos siguen en la base (5 evaluaciones, 10 bloques)
+
+ pasan | fallan 
+-------+--------
+    24 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/0008_entrenamiento.sql  (código 3)
+psql:supabase/tests/0008_entrenamiento.sql:126: NOTICE:  PASA  1.1 la tabla heredada entrenamientos ya no existe
+
+psql:supabase/tests/0008_entrenamiento.sql:127: NOTICE:  PASA  1.2 el catálogo tiene los 14 juegos
+
+psql:supabase/tests/0008_entrenamiento.sql:129: NOTICE:  PASA  1.3 solo Nombrá rápido es de consulta
+
+psql:supabase/tests/0008_entrenamiento.sql:131: NOTICE:  PASA  1.4 la letra arranca en mayúscula
+
+psql:supabase/tests/0008_entrenamiento.sql:134: NOTICE:  PASA  1.5 las cuatro tablas tienen RLS
+
+
+psql:supabase/tests/0008_entrenamiento.sql:142: NOTICE:  PASA  2.1 al empezar, todos los juegos de inicial están en grado 1
+
+psql:supabase/tests/0008_entrenamiento.sql:144: NOTICE:  PASA  2.2 los juegos de inicial no incluyen Rompe y une
+
+psql:supabase/tests/0008_entrenamiento.sql:146: NOTICE:  PASA  2.3 guarda una práctica en grado 1 con 50 %
+
+psql:supabase/tests/0008_entrenamiento.sql:148: NOTICE:  PASA  PA-10 2.4 rechaza el grado 2 sin desbloquear
+
+psql:supabase/tests/0008_entrenamiento.sql:151: NOTICE:  PASA  2.5 una partida de 80 % en grado 1 habilita el grado 2
+
+psql:supabase/tests/0008_entrenamiento.sql:152: NOTICE:  PASA  2.6 ahora acepta el grado 2
+
+psql:supabase/tests/0008_entrenamiento.sql:154: NOTICE:  PASA  2.7 una misión con 100 % en grado 2 no desbloquea el 3
+
+psql:supabase/tests/0008_entrenamiento.sql:156: NOTICE:  PASA  2.8 Nombrá rápido no se juega en casa
+
+psql:supabase/tests/0008_entrenamiento.sql:158: NOTICE:  PASA  2.9 un juego de otro nivel se rechaza
+
+psql:supabase/tests/0008_entrenamiento.sql:160: NOTICE:  PASA  2.10 un juego que no existe se rechaza
+
+psql:supabase/tests/0008_entrenamiento.sql:162: WARNING:  FALLA PA-09 2.11 el niño no registra partidas en consulta  (no dio error)
+
+psql:supabase/tests/0008_entrenamiento.sql:164: NOTICE:  PASA  PA-09 2.12 el niño no registra partidas de otro niño
+
+psql:supabase/tests/0008_entrenamiento.sql:166: NOTICE:  PASA  2.13 rechaza más correctas que el total
+
+psql:supabase/tests/0008_entrenamiento.sql:168: NOTICE:  PASA  2.14 tiempo sin errores se rechaza
+
+psql:supabase/tests/0008_entrenamiento.sql:169: WARNING:  FALLA PA-12 2.15 el niño no lee partidas, ni las suyas  (condición falsa)
+
+psql:supabase/tests/0008_entrenamiento.sql:172: NOTICE:  PASA  PA-09 2.16 el niño no inserta partidas directamente
+
+psql:supabase/tests/0008_entrenamiento.sql:174: WARNING:  FALLA PA-02 2.17 el niño no ve el entrenamiento de otro niño  (no dio error)
+
+
+psql:supabase/tests/0008_entrenamiento.sql:178: NOTICE:  PASA  2.18 la práctica no tiene autor y actualiza ultimo_entrenamiento
+
+
+psql:supabase/tests/0008_entrenamiento.sql:186: NOTICE:  PASA  3.1 A juega Nombrá rápido en consulta con tiempo y errores
+
+psql:supabase/tests/0008_entrenamiento.sql:188: NOTICE:  PASA  3.2 A elige el grado 3 sin desbloquear
+
+psql:supabase/tests/0008_entrenamiento.sql:190: NOTICE:  PASA  3.3 una consulta de 90 % en grado 2 habilita el 3 en casa
+
+psql:supabase/tests/0008_entrenamiento.sql:192: NOTICE:  PASA  PA-13 3.4 el profesional no registra práctica en casa
+
+
+psql:supabase/tests/0008_entrenamiento.sql:194: NOTICE:  PASA  3.5 B también juega en consulta
+
+
+psql:supabase/tests/0008_entrenamiento.sql:197: WARNING:  FALLA PA-11 3.6 E, sin vínculo, no registra partidas  (no dio error)
+
+psql:supabase/tests/0008_entrenamiento.sql:199: WARNING:  FALLA PA-05 3.7 E no ve los grados de N1  (no dio error)
+
+
+psql:supabase/tests/0008_entrenamiento.sql:201: NOTICE:  PASA  3.8 el niño ve palmas en grado 3 habilitado
+
+
+
+psql:supabase/tests/0008_entrenamiento.sql:210: WARNING:  FALLA 4.1 A (comparte) ve las 4 prácticas, sus 3 consultas y la de B  (condición falsa)
+
+
+psql:supabase/tests/0008_entrenamiento.sql:212: NOTICE:  PASA  PA-08 4.2 B (no comparte) ve las prácticas y su consulta, no las de A
+
+
+psql:supabase/tests/0008_entrenamiento.sql:214: WARNING:  FALLA PA-05 4.3 E no ve ninguna  (condición falsa)
+
+
+psql:supabase/tests/0008_entrenamiento.sql:216: NOTICE:  PASA  PA-01 4.4 anon no lee partidas
+
+
+
+c9e593ea-e50d-44ab-b3c9-f3a71764401d
+psql:supabase/tests/0008_entrenamiento.sql:225: NOTICE:  PASA  5.1 A crea una tarea de dos juegos
+
+psql:supabase/tests/0008_entrenamiento.sql:227: NOTICE:  PASA  5.2 una misión necesita 3 juegos distintos
+
+psql:supabase/tests/0008_entrenamiento.sql:229: NOTICE:  PASA  5.3 no se asigna un juego de solo consulta
+
+psql:supabase/tests/0008_entrenamiento.sql:231: NOTICE:  PASA  5.4 no se asigna un juego de otro nivel
+
+1350c101-7a8e-4e91-b873-d40b91b3fcc2
+
+psql:supabase/tests/0008_entrenamiento.sql:235: WARNING:  FALLA PA-11 5.5 E no asigna tareas  (no dio error)
+
+
+psql:supabase/tests/0008_entrenamiento.sql:237: NOTICE:  PASA  PA-08 5.6 B (no comparte) no ve las tareas de A
+
+psql:supabase/tests/0008_entrenamiento.sql:238: NOTICE:  PASA  PA-08 5.7 B no cancela una tarea de A
+
+
+psql:supabase/tests/0008_entrenamiento.sql:242: WARNING:  FALLA 5.8 el niño ve sus 2 tareas y sus 5 juegos  (condición falsa)
+
+psql:supabase/tests/0008_entrenamiento.sql:244: NOTICE:  PASA  5.9 juega memotono grado 2 de la tarea (grado no desbloqueado en casa)
+
+psql:supabase/tests/0008_entrenamiento.sql:245: NOTICE:  PASA  5.10 la tarea sigue pendiente
+
+psql:supabase/tests/0008_entrenamiento.sql:247: NOTICE:  PASA  5.11 un juego que no es de la tarea se rechaza
+
+{"partida": "7c50d4cf-0342-4dfb-ad75-3921a72dc0b1", "porcentaje": 83, "grado_habilitado": 2}
+psql:supabase/tests/0008_entrenamiento.sql:251: NOTICE:  PASA  5.12 con el último juego la tarea queda hecha
+
+psql:supabase/tests/0008_entrenamiento.sql:253: NOTICE:  PASA  5.13 una tarea hecha no recibe más partidas
+
+
+psql:supabase/tests/0008_entrenamiento.sql:256: NOTICE:  PASA  5.14 las partidas de la tarea tienen a A como autor
+
+
+
+psql:supabase/tests/0008_entrenamiento.sql:260: NOTICE:  PASA  5.15 A cancela la misión pendiente
+
+
+
+
+psql:supabase/tests/0008_entrenamiento.sql:270: NOTICE:  PASA  6.1 el niño cambia su letra
+
+psql:
+supabase/tests/0008_entrenamiento.sql:272: NOTICE:  PASA  6.2 un valor inválido se rechaza
+
+
+psql:supabase/tests/0008_entrenamiento.sql:276: NOTICE:  PASA  6.3 el profesional vinculado la cambia en consulta
+
+
+psql:supabase/tests/0008_entrenamiento.sql:279: WARNING:  FALLA PA-05 6.4 E no la cambia  (no dio error)
+
+
+psql:supabase/tests/0008_entrenamiento.sql:289: NOTICE:  PASA  7.1 al borrar la cuenta de N1 se borran sus partidas y tareas
+
+ pasan | fallan 
+-------+--------
+    45 |     10
+(1 fila)
+
+                              caso                              |   detalle    
+----------------------------------------------------------------+--------------
+ PA-09 2.11 el niño no registra partidas en consulta            | no dio error
+ PA-12 2.15 el niño no lee partidas, ni las suyas               | 
+ PA-02 2.17 el niño no ve el entrenamiento de otro niño         | no dio error
+ PA-11 3.6 E, sin vínculo, no registra partidas                 | no dio error
+ PA-05 3.7 E no ve los grados de N1                             | no dio error
+ 4.1 A (comparte) ve las 4 prácticas, sus 3 consultas y la de B | 
+ PA-05 4.3 E no ve ninguna                                      | 
+ PA-11 5.5 E no asigna tareas                                   | no dio error
+ 5.8 el niño ve sus 2 tareas y sus 5 juegos                     | 
+ PA-05 6.4 E no la cambia                                       | no dio error
+(10 filas)
+
+psql:supabase/tests/0008_entrenamiento.sql:307: ERROR:  Hay escenarios que fallaron (ver arriba).
+CONTEXTO:  PL/pgSQL function inline_code_block line 4 at RAISE
+
+----- psql -f supabase/tests/0009_tareas.sql  (código 3)
+psql:supabase/tests/0009_tareas.sql:162: NOTICE:  PASA  1.1 hoy_ar() es la fecha de hoy en Argentina
+
+psql:supabase/tests/0009_tareas.sql:166: NOTICE:  PASA  1.2 las columnas nuevas no aceptan nulos
+
+psql:supabase/tests/0009_tareas.sql:168: NOTICE:  PASA  1.3 la firma de crear_tarea de la 0008 ya no existe
+
+psql:supabase/tests/0009_tareas.sql:171: NOTICE:  PASA  1.4 la tabla rechaza un límite anterior al inicio
+
+psql:supabase/tests/0009_tareas.sql:174: NOTICE:  PASA  1.5 la tabla rechaza una letra inválida
+
+
+psql:supabase/tests/0009_tareas.sql:183: NOTICE:  PASA  PA-01 2.1 anon no crea tareas
+
+psql:supabase/tests/0009_tareas.sql:185: NOTICE:  PASA  PA-01 2.2 anon no cancela tareas
+
+psql:supabase/tests/0009_tareas.sql:187: NOTICE:  PASA  PA-01 2.3 anon no llama a tareas_del_nino
+
+psql:supabase/tests/0009_tareas.sql:189: NOTICE:  PASA  PA-01 2.4 anon no llama a autores_de_tareas
+
+psql:supabase/tests/0009_tareas.sql:191: NOTICE:  PASA  PA-01 2.5 anon no lee tareas
+
+
+
+bb8ba501-3016-47a7-9be2-a45e7d472371
+psql:supabase/tests/0009_tareas.sql:202: NOTICE:  PASA  VÁLIDO 3.1 A crea una tarea de hoy a 7 días
+
+psql:supabase/tests/0009_tareas.sql:207: NOTICE:  PASA  VÁLIDO 3.2 guarda fechas, letra, entregas fuera de término, nombre y que no es misión
+
+psql:supabase/tests/0009_tareas.sql:210: NOTICE:  PASA  VÁLIDO 3.3 la fecha de inicio no puede ser ayer
+
+psql:supabase/tests/0009_tareas.sql:213: NOTICE:  PASA  VÁLIDO 3.4 la fecha límite no puede ser hoy
+
+psql:supabase/tests/0009_tareas.sql:216: NOTICE:  PASA  VÁLIDO 3.5 la fecha límite no puede ser anterior al inicio
+
+psql:supabase/tests/0009_tareas.sql:219: NOTICE:  PASA  VÁLIDO 3.6 la fecha límite no puede pasar los 90 días
+
+psql:supabase/tests/0009_tareas.sql:221: NOTICE:  PASA  VÁLIDO 3.7 un límite de exactamente 90 días se acepta
+
+psql:supabase/tests/0009_tareas.sql:224: NOTICE:  PASA  VÁLIDO 3.8 falta la fecha de inicio
+
+psql:supabase/tests/0009_tareas.sql:227: NOTICE:  PASA  VÁLIDO 3.9 falta la fecha límite
+
+psql:supabase/tests/0009_tareas.sql:230: NOTICE:  PASA  VÁLIDO 3.10 una letra inválida se rechaza
+
+psql:supabase/tests/0009_tareas.sql:233: NOTICE:  PASA  VÁLIDO 3.11 falta indicar si acepta entregas fuera de término
+
+psql:supabase/tests/0009_tareas.sql:236: NOTICE:  PASA  VÁLIDO 3.12 un juego repetido (aunque cambie el grado) se rechaza
+
+psql:supabase/tests/0009_tareas.sql:239: NOTICE:  PASA  VÁLIDO 3.13 más de 10 juegos se rechaza
+
+psql:supabase/tests/0009_tareas.sql:242: NOTICE:  PASA  VÁLIDO 3.14 un nombre de más de 80 caracteres se rechaza
+
+psql:supabase/tests/0009_tareas.sql:245: NOTICE:  PASA  VÁLIDO 3.15 un grado inválido se rechaza
+
+psql:supabase/tests/0009_tareas.sql:248: NOTICE:  PASA  VÁLIDO 3.16 Nombrá rápido (solo consulta) no se asigna
+
+psql:supabase/tests/0009_tareas.sql:251: NOTICE:  PASA  VÁLIDO 3.17 una misión sigue pidiendo 3 juegos distintos
+
+3b955c4d-93bd-4725-8e4d-c38b1db071f9
+psql:supabase/tests/0009_tareas.sql:254: NOTICE:  PASA  VÁLIDO 3.18 A crea una tarea que empieza mañana
+
+
+aada139e-39c2-429a-a136-defe41173229
+psql:supabase/tests/0009_tareas.sql:258: NOTICE:  PASA  VÁLIDO 3.19 B también le asigna una tarea a N1
+
+
+
+psql:supabase/tests/0009_tareas.sql:268: WARNING:  FALLA PA-11 4.1 E, sin vínculo, no crea tareas  (no dio error)
+
+
+psql:supabase/tests/0009_tareas.sql:272: WARNING:  FALLA PA-11 4.2 P, con la invitación pendiente, no crea tareas  (no dio error)
+
+
+psql:supabase/tests/0009_tareas.sql:276: WARNING:  FALLA PA-11 4.3 D, dado de baja, no crea tareas  (no dio error)
+
+
+psql:supabase/tests/0009_tareas.sql:280: WARNING:  FALLA PA-11 4.4 el niño no se crea tareas  (no dio error)
+
+psql:supabase/tests/0009_tareas.sql:283: 
+NOTICE:  PASA  PA-09 4.5 el niño no inserta tareas directamente
+
+1b6a7e1b-0024-487f-871a-c97a1ac176f5
+
+psql:supabase/tests/0009_tareas.sql:295: NOTICE:  PASA  PA-08 5.1 B (no comparte) no ve las tareas de A
+
+psql:supabase/tests/0009_tareas.sql:296: NOTICE:  PASA  PA-08 5.2 B no ve los juegos de una tarea de A
+
+psql:supabase/tests/0009_tareas.sql:297: NOTICE:  PASA  VÁLIDO 5.3 B ve la suya
+
+psql:supabase/tests/0009_tareas.sql:299: NOTICE:  PASA  PA-08 5.4 B no cancela una tarea de A
+
+
+psql:supabase/tests/0009_tareas.sql:303: NOTICE:  PASA  VÁLIDO 5.5 A (comparte) ve las suyas, la de B y la de D
+
+psql:supabase/tests/0009_tareas.sql:306: NOTICE:  PASA  5.6 A (comparte) ve la tarea de B pero no la cancela
+
+
+psql:supabase/tests/0009_tareas.sql:308: NOTICE:  PASA  PA-05 5.7 E, sin vínculo, no ve ninguna tarea de N1
+
+
+psql:supabase/tests/0009_tareas.sql:310: NOTICE:  PASA  PA-06 5.8 P, con la invitación pendiente, no ve las tareas
+
+
+psql:supabase/tests/0009_tareas.sql:312: NOTICE:  PASA  PA-07 5.9 D, dado de baja, no ve ni la tarea que asignó
+
+psql:supabase/tests/0009_tareas.sql:314: WARNING:  FALLA PA-07 5.10 D, dado de baja, no cancela la tarea que asignó  (no dio error)
+
+
+18d8c33c-c7be-4a2e-bc00-57692f4f3c64
+4e40bc05-2839-4cdf-9718-73f1570d1019
+af40aea3-c743-41d6-bbb5-9026d8d361a3
+1fdc6d76-f7b0-4b2b-9448-4d77473bd3af
+
+psql:supabase/tests/0009_tareas.sql:333: NOTICE:  PASA  6.1 el niño no lee por la tabla una tarea que todavía no empezó
+
+psql:supabase/tests/0009_tareas.sql:334: NOTICE:  PASA  6.2 ni sus juegos
+
+psql:supabase/tests/0009_tareas.sql:336: NOTICE:  PASA  VÁLIDO 6.3 por la tabla ve la de hoy y la vencida (queda en su historial)
+
+psql:supabase/tests/0009_tareas.sql:341: WARNING:  FALLA VÁLIDO 6.4 tareas_del_nino trae las que puede hacer hoy: T1, TB, TD, TT y TX  (condición falsa)
+
+psql:supabase/tests/0009_tareas.sql:343: NOTICE:  PASA  VÁLIDO 6.5 no trae la que empieza mañana ni la vencida y cerrada
+
+psql:supabase/tests/0009_tareas.sql:346: NOTICE:  PASA  VÁLIDO 6.6 la atrasada viene marcada y la de hoy no
+
+psql:supabase/tests/0009_tareas.sql:351: NOTICE:  PASA  VÁLIDO 6.7 trae nombre, letra, fechas y el profesional que la asignó
+
+psql:supabase/tests/0009_tareas.sql:353: NOTICE:  PASA  VÁLIDO 6.8 si el profesional borró su cuenta, el profesional viene en null
+
+psql:supabase/tests/0009_tareas.sql:357: NOTICE:  PASA  VÁLIDO 6.9 los juegos vienen en orden y sin jugar
+
+psql:supabase/tests/0009_tareas.sql:360: NOTICE:  PASA  PA-12 6.10 tareas_del_nino no expone aciertos ni porcentajes
+
+psql:supabase/tests/0009_tareas.sql:365: 
+NOTICE:  PASA  6.11 el niño no juega una tarea que todavía no empezó
+psql:supabase/tests/0009_tareas.sql:367: NOTICE:  PASA  6.12 el niño no juega una tarea vencida que no acepta entregas fuera de término
+
+psql:supabase/tests/0009_tareas.sql:369: NOTICE:  PASA  VÁLIDO 6.13 juega una atrasada que acepta entregas fuera de término
+
+psql:supabase/tests/0009_tareas.sql:371: NOTICE:  PASA  VÁLIDO 6.14 jugado pasa a true en ese juego y el otro sigue en false
+
+{"partida": "0a60ffcf-d67e-4218-8f9e-2354b4d5baac", "porcentaje": 50, "grado_habilitado": 1}
+psql:supabase/tests/0009_tareas.sql:375: NOTICE:  PASA  VÁLIDO 6.15 con el último juego la atrasada queda hecha y sale de tareas_del_nino
+
+psql:supabase/tests/0009_tareas.sql:377: NOTICE:  PASA  VÁLIDO 6.16 juega memotono de T1 en el grado que fijó A
+
+psql:supabase/tests/0009_tareas.sql:379: NOTICE:  PASA  VÁLIDO 6.17 T1 sigue disponible con memotono jugado
+
+{"partida": "d569df24-e51e-4d9b-afdc-349ebad8fe8c", "porcentaje": 83, "grado_habilitado": 2}
+
+psql:supabase/tests/0009_tareas.sql:384: NOTICE:  PASA  VÁLIDO 6.18 con el último juego T1 queda hecha, con fecha y A como autor de las partidas
+
+psql:supabase/tests/0009_tareas.sql:387: NOTICE:  PASA  VÁLIDO 6.19 TT quedó hecha después de la fecha límite
+
+
+psql:supabase/tests/0009_tareas.sql:391: NOTICE:  PASA  PA-02 6.20 tareas_del_nino de N2 trae solo la suya
+
+psql:supabase/tests/0009_tareas.sql:393: NOTICE:  PASA  PA-02 6.21 N2 no lee por la tabla las tareas de N1
+
+
+psql:supabase/tests/0009_tareas.sql:397: NOTICE:  PASA  6.22 un profesional que llama a tareas_del_nino recibe un error
+
+
+
+psql:supabase/tests/0009_tareas.sql:406: NOTICE:  PASA  VÁLIDO 7.1 una tarea vencida y cerrada no se cancela
+
+psql:supabase/tests/0009_tareas.sql:408: NOTICE:  PASA  VÁLIDO 7.2 una tarea hecha no se cancela
+
+
+psql:supabase/tests/0009_tareas.sql:411: NOTICE:  PASA  VÁLIDO 7.3 A cancela una tarea programada
+
+ddab6815-da62-46a0-8c77-1926718a939f
+
+abad359c-bcbb-4dbd-8816-a803518f407a
+
+
+
+psql:supabase/tests/0009_tareas.sql:421: NOTICE:  PASA  VÁLIDO 7.4 al cancelar una tarea en curso, la partida jugada queda sin tarea
+
+
+psql:supabase/tests/0009_tareas.sql:429: WARNING:  FALLA VÁLIDO 8.1 A (comparte) recibe los autores A, B y D  (condición falsa)
+
+
+psql:supabase/tests/0009_tareas.sql:432: NOTICE:  PASA  PA-08 8.2 B (no comparte) recibe solo su propio nombre
+
+
+psql:supabase/tests/0009_tareas.sql:435: NOTICE:  PASA  PA-05 8.3 E, sin vínculo, no recibe ningún autor
+
+
+psql:supabase/tests/0009_tareas.sql:438: NOTICE:  PASA  PA-07 8.4 D, dado de baja, no recibe ningún autor
+
+
+psql:supabase/tests/0009_tareas.sql:441: NOTICE:  PASA  PA-02 8.5 N2 no recibe los autores de las tareas de N1
+
+
+
+9278b003-25fe-4964-8072-da377e8e8862
+psql:supabase/tests/0009_tareas.sql:456: NOTICE:  PASA  VÁLIDO 9.1 A arma una misión de 3 juegos distintos
+
+
+psql:supabase/tests/0009_tareas.sql:459: NOTICE:  PASA  VÁLIDO 9.2 tareas_del_nino la trae como misión
+
+{"partida": "e195ad08-0c82-45fe-9a50-f12255719170", "porcentaje": 100, "grado_habilitado": 1}
+{"partida": "d0b80a3d-e60e-4fd2-a188-90a23db02af6", "porcentaje": 100, "grado_habilitado": 1}
+psql:supabase/tests/0009_tareas.sql:464: NOTICE:  PASA  VÁLIDO 9.3 con 2 de 3 desafíos sigue pendiente y marca los jugados
+
+{"partida": "be5edfc3-db3e-47ea-a358-026e56b696b1", "porcentaje": 100, "grado_habilitado": 1}
+psql:supabase/tests/0009_tareas.sql:467: NOTICE:  PASA  VÁLIDO 9.4 el tercer desafío la marca hecha
+
+psql:supabase/tests/0009_tareas.sql:469: NOTICE:  PASA  VÁLIDO 9.5 las partidas de la misión propia (100 %) no desbloquean
+
+psql:supabase/tests/0009_tareas.sql:471: NOTICE:  PASA  VÁLIDO 9.6 una práctica de misión genérica con 100 % en un grado habilitado se guarda
+
+psql:supabase/tests/0009_tareas.sql:472: NOTICE:  PASA  VÁLIDO 9.7 y no desbloquea el grado 2
+
+
+psql:supabase/tests/0009_tareas.sql:476: NOTICE:  PASA  VÁLIDO 9.8 las partidas de la misión propia quedan agrupadas por el id de la tarea y con A como autor
+
+ pasan | fallan 
+-------+--------
+    76 |      7
+(1 fila)
+
+                                     caso                                     |   detalle    
+------------------------------------------------------------------------------+--------------
+ PA-11 4.1 E, sin vínculo, no crea tareas                                     | no dio error
+ PA-11 4.2 P, con la invitación pendiente, no crea tareas                     | no dio error
+ PA-11 4.3 D, dado de baja, no crea tareas                                    | no dio error
+ PA-11 4.4 el niño no se crea tareas                                          | no dio error
+ PA-07 5.10 D, dado de baja, no cancela la tarea que asignó                   | no dio error
+ VÁLIDO 6.4 tareas_del_nino trae las que puede hacer hoy: T1, TB, TD, TT y TX | 
+ VÁLIDO 8.1 A (comparte) recibe los autores A, B y D                          | 
+(7 filas)
+
+psql:supabase/tests/0009_tareas.sql:494: ERROR:  FALLARON escenarios de la 0009 (ver arriba).
+CONTEXTO:  PL/pgSQL function inline_code_block line 4 at RAISE
+
+----- psql -f supabase/tests/0010_informe_tutor.sql  (código 0)
+
+psql:supabase/tests/0010_informe_tutor.sql:108: NOTICE:  PASA  0.1 service_role registra un pedido con la función
+
+
+psql:supabase/tests/0010_informe_tutor.sql:120: NOTICE:  PASA  1.1 RLS activada en informe_tutor e informe_tutor_acceso
+
+psql:supabase/tests/0010_informe_tutor.sql:123: NOTICE:  PASA  1.2 ninguna de las dos tablas tiene políticas
+
+psql:supabase/tests/0010_informe_tutor.sql:128: NOTICE:  PASA  1.3 authenticated y anon no tienen ningún permiso sobre las tablas
+
+psql:supabase/tests/0010_informe_tutor.sql:133: NOTICE:  PASA  1.4 authenticated y anon no ejecutan las funciones
+
+psql:supabase/tests/0010_informe_tutor.sql:136: NOTICE:  PASA  1.5 service_role ejecuta las dos funciones
+
+
+psql:supabase/tests/0010_informe_tutor.sql:144: NOTICE:  PASA  PA-04 2.1 el niño no lee informe_tutor, ni sus propios pedidos
+
+psql:supabase/tests/0010_informe_tutor.sql:146: NOTICE:  PASA  PA-04 2.2 el niño no lee informe_tutor_acceso
+
+psql:supabase/tests/0010_informe_tutor.sql:149: NOTICE:  PASA  PA-03d 2.3 el niño no inserta un pedido directo en la tabla
+
+psql:supabase/tests/0010_informe_tutor.sql:152: NOTICE:  PASA  PA-03d 2.4 el niño no pide el informe llamando a la función (sin contraseña)
+
+psql:supabase/tests/0010_informe_tutor.sql:154: NOTICE:  PASA  PA-04 2.5 el niño no abre el enlace llamando a la función directo
+
+psql:supabase/tests/0010_informe_tutor.sql:156: NOTICE:  PASA  2.6 el niño no actualiza un pedido
+
+psql:supabase/tests/0010_informe_tutor.sql:158: NOTICE:  PASA  2.7 el niño no borra el registro de accesos
+
+
+psql:supabase/tests/0010_informe_tutor.sql:166: NOTICE:  PASA  PA-04 3.1 el profesional vinculado no lee los pedidos del tutor
+
+psql:supabase/tests/0010_informe_tutor.sql:168: NOTICE:  PASA  3.2 el profesional vinculado no abre el enlace
+
+
+psql:supabase/tests/0010_informe_tutor.sql:172: NOTICE:  PASA  PA-04 3.3 anon no lee los pedidos
+
+psql:supabase/tests/0010_informe_tutor.sql:174: NOTICE:  PASA  PA-04 3.4 anon no abre el enlace
+
+
+psql:supabase/tests/0010_informe_tutor.sql:182: NOTICE:  PASA  PA-04 4.1 con la cuenta del niño y antes de vencer devuelve la foto
+
+psql:supabase/tests/0010_informe_tutor.sql:186: NOTICE:  PASA  4.2 el acceso quedó registrado con el usuario
+
+t
+psql:supabase/tests/0010_informe_tutor.sql:190: NOTICE:  PASA  4.3 cada apertura suma un registro
+
+psql:supabase/tests/0010_informe_tutor.sql:192: NOTICE:  PASA  PA-04 4.4 con otra cuenta: error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:194: NOTICE:  PASA  PA-04 4.5 vencido: error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:196: NOTICE:  PASA  PA-04 4.6 token inexistente: error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:198: NOTICE:  PASA  PA-04 4.7 sin usuario (sin sesión): error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:200: NOTICE:  PASA  4.8 los intentos rechazados no registran accesos
+
+psql:supabase/tests/0010_informe_tutor.sql:207: NOTICE:  PASA  5.1 segundo pedido del día de N1: se registra
+
+psql:supabase/tests/0010_informe_tutor.sql:209: NOTICE:  PASA  5.2 tercer pedido del día de N1: se registra
+
+psql:supabase/tests/0010_informe_tutor.sql:212: NOTICE:  PASA  5.3 cuarto pedido del día de N1: rechazado por el límite
+
+psql:supabase/tests/0010_informe_tutor.sql:217: NOTICE:  PASA  5.4 el pedido vencido de hace 10 días no cuenta para el límite (siguen 3 de hoy)
+
+psql:supabase/tests/0010_informe_tutor.sql:219: NOTICE:  PASA  5.5 el límite es por niño: N2 puede pedir
+
+psql:supabase/tests/0010_informe_tutor.sql:221: NOTICE:  PASA  5.6 el vencimiento por defecto es a los 7 días
+
+psql:supabase/tests/0010_informe_tutor.sql:224: NOTICE:  PASA  5.7 un niño que no existe: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:227: NOTICE:  PASA  5.8 token_hash que no es SHA-256 en hex: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:230: NOTICE:  PASA  5.9 el mismo token dos veces: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:233: NOTICE:  PASA  5.10 datos que no son un objeto JSON: rechazado
+
+
+psql:supabase/tests/0010_informe_tutor.sql:243: NOTICE:  PASA  6.1 vencimiento anterior al pedido: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:246: NOTICE:  PASA  6.2 correo sin arroba: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:250: NOTICE:  PASA  6.3 borrar la cuenta de N1 borra sus pedidos
+
+psql:supabase/tests/0010_informe_tutor.sql:252: NOTICE:  PASA  6.4 y sus registros de acceso
+
+psql:supabase/tests/0010_informe_tutor.sql:254: NOTICE:  PASA  6.5 los pedidos de N2 siguen
+
+
+Resumen 0010: 40 pasan, 0 fallan
+
+----- psql -f supabase/tests/0011_etapa_en_test.sql  (código 0)
+psql:supabase/tests/0011_etapa_en_test.sql:167: NOTICE:  PASA  1.1 test.etapa_escolar existe, es text, acepta null y no tiene valor por defecto
+
+psql:supabase/tests/0011_etapa_en_test.sql:171: NOTICE:  PASA  1.2 la columna tiene su comentario
+
+psql:supabase/tests/0011_etapa_en_test.sql:179: NOTICE:  PASA  1.3 hay un solo trigger BEFORE INSERT activo que fija la etapa
+
+psql:supabase/tests/0011_etapa_en_test.sql:181: NOTICE:  PASA  1.4 el check rechaza una etapa que no existe
+
+psql:supabase/tests/0011_etapa_en_test.sql:188: NOTICE:  PASA  1.5 anon y authenticated no tienen UPDATE ni DELETE sobre test, ni UPDATE sobre la columna
+
+psql:supabase/tests/0011_etapa_en_test.sql:191: NOTICE:  PASA  1.6 la función del trigger no la ejecutan anon ni authenticated
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:201: NOTICE:  PASA  2.1 A guarda con guardar_test una evaluación de primario de N1 (1.º)
+
+psql:supabase/tests/0011_etapa_en_test.sql:205: NOTICE:  PASA  2.2 A guarda con guardar_test una evaluación de N2 (2.º)
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:209: NOTICE:  PASA  2.3 la evaluación de N1 guardó "primero"
+
+psql:supabase/tests/0011_etapa_en_test.sql:211: NOTICE:  PASA  2.4 la de N2 guardó "segundo": cada evaluación lleva la etapa de su niño
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:216: NOTICE:  PASA  2.5 un INSERT de service_role que manda etapa "tercero" no da error
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:219: NOTICE:  PASA  2.6 la base ignoró "tercero" y guardó la etapa de N1, "primero"
+
+psql:supabase/tests/0011_etapa_en_test.sql:223: NOTICE:  PASA  2.7 un INSERT que manda una etapa inválida tampoco la guarda (el trigger corre antes del check)
+
+psql:supabase/tests/0011_etapa_en_test.sql:226: NOTICE:  PASA  2.8 esa evaluación también quedó en "primero"
+
+psql:supabase/tests/0011_etapa_en_test.sql:228: NOTICE:  PASA  2.9 la de D (insertada en la preparación) también tiene "primero"
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:236: NOTICE:  PASA  3.1 el tutor pasa a N1 a 2.º (tutor_cambiar_etapa, como el servidor)
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:239: NOTICE:  PASA  3.2 N1 está en "segundo"
+
+psql:supabase/tests/0011_etapa_en_test.sql:241: NOTICE:  PASA  3.3 la evaluación tomada en 1.º sigue con "primero"
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:247: NOTICE:  PASA  3.4 A guarda otra evaluación de N1, ya en 2.º
+
+psql:supabase/tests/0011_etapa_en_test.sql:250: NOTICE:  PASA  3.5 A lee las dos con la RLS de siempre: la vieja con "primero" y la nueva con "segundo"
+
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:260: NOTICE:  PASA  PA-09 4.1 N1 no puede cambiar la etapa de su evaluación
+
+psql:supabase/tests/0011_etapa_en_test.sql:262: NOTICE:  PASA  PA-09 4.2 N1 no puede borrarla para que se lea con la etapa actual
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:267: NOTICE:  PASA  PA-09 4.3 N2 no puede cambiar la etapa de una evaluación de N1
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:272: NOTICE:  PASA  PA-15 4.4 A no puede cambiar la etapa de la evaluación que tomó
+
+psql:supabase/tests/0011_etapa_en_test.sql:274: NOTICE:  PASA  PA-15 4.5 A no puede dejarla en null para que se lea con la etapa actual
+
+psql:supabase/tests/0011_etapa_en_test.sql:276: NOTICE:  PASA  PA-15 4.6 A no puede borrar la evaluación para volver a tomarla con la etapa nueva
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:280: NOTICE:  PASA  PA-15 4.7 B (vínculo activo, sin compartir) no puede cambiar la etapa de una de A
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:284: NOTICE:  PASA  PA-15 4.8 C (vínculo pendiente) no puede cambiar la etapa
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:288: NOTICE:  PASA  PA-15 4.9 D (dado de baja) no puede cambiar la etapa ni de la que tomó él
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:292: NOTICE:  PASA  PA-15 4.10 E (sin vínculo) no puede cambiar la etapa
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:297: NOTICE:  PASA  PA-01 4.11 anon no puede cambiar la etapa
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:301: NOTICE:  PASA  4.12 después de todos los intentos, las evaluaciones de N1 conservan su etapa
+
+psql:supabase/tests/0011_etapa_en_test.sql:315: NOTICE:  PASA  5.1 la evaluación anterior a la 0011 queda con etapa_escolar en null
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:318: NOTICE:  PASA  5.2 A la lee con etapa_escolar en null: el código usa la etapa actual del niño
+
+psql:supabase/tests/0011_etapa_en_test.sql:320: NOTICE:  PASA  PA-15 5.3 A no puede completarle la etapa a mano
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:323: NOTICE:  PASA  5.4 sigue en null y las demás conservan la suya
+
+ pasan | fallan 
+-------+--------
+    36 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/fallas/restaurar_f1.sql  (código 0)
+
+
+----- psql -c select pg_get_functiondef('public.es_profesional_vinculado(uuid)'::regprocedure)  (código 0)
+CREATE OR REPLACE FUNCTION public.es_profesional_vinculado(p_nino uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists (
+    select 1
+    from public.profesional_nino pn
+    where pn.profesional_id = auth.uid()
+      and pn.nino_id        = p_nino
+      and pn.estado         = 'activa'
+  );
+$function$
+
+----- psql -c select coalesce(proacl::text, '') from pg_proc where oid = 'public.es_profesional_vinculado(uuid)'::regprocedure  (código 0)
+{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+
+----- psql -f supabase/tests/0001_0004_base_y_vinculacion.sql  (código 0)
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:178: NOTICE:  PASA  PA-01 1.1 anon no lee profiles
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:180: NOTICE:  PASA  PA-01 1.2 anon no lee ninos
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:182: NOTICE:  PASA  PA-01 1.3 anon no lee profesional_nino
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:184: NOTICE:  PASA  PA-01 1.4 anon no ejecuta invitar_nino
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:186: NOTICE:  PASA  PA-01 1.5 anon no ejecuta cancelar_invitacion
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:188: NOTICE:  PASA  PA-01 1.6 anon no ejecuta desvincular
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:190: NOTICE:  PASA  PA-01 1.7 anon no ejecuta ninos_para_test
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:192: NOTICE:  PASA  PA-01 1.8 anon no ejecuta vinculos_del_profesional
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:202: NOTICE:  PASA  PA-02 2.1 N2 no lee la fila de ninos de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:204: NOTICE:  PASA  PA-02 2.2 N2 no ve los vínculos de N1 en profesional_nino
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:206: NOTICE:  PASA  PA-02 2.3 N2 no lee el perfil de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:209: NOTICE:  PASA  PA-02 2.4 N2 no ve otros perfiles: solo el suyo y el de B, que lo invitó
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:211: NOTICE:  PASA  PA-02 2.5 ninos_para_test() no le devuelve nada a N2
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:220: NOTICE:  PASA  PA-05 3.1 E no lee la fila de ninos de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:222: NOTICE:  PASA  PA-05 3.2 E no lee el perfil de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:224: NOTICE:  PASA  PA-05 3.3 E no ve el vínculo de N1 con A
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:226: NOTICE:  PASA  PA-05 3.4 ninos_para_test() no le devuelve a N1
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:235: NOTICE:  PASA  PA-09 4.1 N1 no modifica su evaluación (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:237: NOTICE:  PASA  PA-09 4.2 N1 no borra su evaluación (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:239: NOTICE:  PASA  PA-09 4.3 N1 no modifica los bloques de su evaluación
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:241: NOTICE:  PASA  PA-09 4.4 N1 no borra los bloques de su evaluación
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:250: NOTICE:  PASA  PA-15 5.1 A no modifica la evaluación que tomó (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:252: NOTICE:  PASA  PA-15 5.2 A no borra la evaluación que tomó (test)
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:254: NOTICE:  PASA  PA-15 5.3 A no modifica los bloques de su evaluación
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:256: NOTICE:  PASA  PA-15 5.4 A no borra los bloques de su evaluación
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:258: NOTICE:  PASA  PA-15 5.5 A no modifica la partida que registró
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:260: NOTICE:  PASA  PA-15 5.6 A no borra la partida que registró
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:269: NOTICE:  PASA  PA-03e 6.1 la sesión de N1 no borra su fila de ninos
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:271: NOTICE:  PASA  PA-03e 6.2 la sesión de N1 no borra su perfil
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:273: NOTICE:  PASA  PA-03e 6.3 la sesión de N1 no borra su usuario de auth.users
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:277: NOTICE:  PASA  PA-03e 6.4 A, vinculado, no borra la fila de ninos de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:279: NOTICE:  PASA  PA-03e 6.5 A, vinculado, no borra el perfil de N1
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:288: NOTICE:  PASA  PA-13 7.1 N1 no cambia su rol a profesional
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:290: NOTICE:  PASA  PA-13 7.2 N1 no cambia el nombre de N2
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:292: NOTICE:  PASA  PA-13 7.3 N1 no cambia el nombre de A, aunque ve su perfil
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:296: NOTICE:  PASA  PA-13 7.4 A, vinculado, no cambia el nombre de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:298: NOTICE:  PASA  PA-13 7.5 A, vinculado, no cambia el nombre de usuario de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:300: NOTICE:  PASA  PA-13 7.6 A no cambia el nombre de usuario de B
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:302: NOTICE:  PASA  PA-13 7.7 A no cambia el rol de N1
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:306: NOTICE:  PASA  PA-13 7.8 E no cambia el rol de A
+
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:315: NOTICE:  PASA  VÁLIDO 8.1 A, vinculado, lee la fila de ninos de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:317: NOTICE:  PASA  VÁLIDO 8.2 A, vinculado, lee el perfil de N1
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:319: NOTICE:  PASA  VÁLIDO 8.3 ninos_para_test() le devuelve a N1 con su última evaluación
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:323: NOTICE:  PASA  VÁLIDO 8.4 N1 lee su propio perfil
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:325: NOTICE:  PASA  VÁLIDO 8.5 N1 lee su fila de ninos
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:327: NOTICE:  PASA  VÁLIDO 8.6 N1 ve el perfil de A, su profesional
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:329: NOTICE:  PASA  VÁLIDO 8.7 N1 edita su propio nombre
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:332: NOTICE:  PASA  VÁLIDO 8.8 el nombre se guardó con formato y el rol no cambió
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:341: NOTICE:  PASA  VÁLIDO 9.1 A invita a N2
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:345: NOTICE:  PASA  PA-14 9.2 una cuenta de niño no puede llamar a invitar_nino
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:350: NOTICE:  PASA  PA-14 9.3 E no inserta un vínculo activo directamente en profesional_nino
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:355: NOTICE:  PASA  PA-14 9.4 A no pasa su invitación pendiente a activa con un UPDATE
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:357: NOTICE:  PASA  PA-14 9.5 A no ve en la tabla la invitación que B le mandó a N2
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:359: NOTICE:  PASA  PA-14 9.6 vinculos_del_profesional() no le muestra a A la invitación de B
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:361: NOTICE:  PASA  PA-14 9.7 A no cancela la invitación de B
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:363: NOTICE:  PASA  PA-14 9.8 A no puede invitar a un usuario que no es niño
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:367: NOTICE:  PASA  PA-14 9.9 N2 no cancela una invitación que recibió
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:371: NOTICE:  PASA  VÁLIDO 9.10 la invitación de B a N2 sigue pendiente
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:379: NOTICE:  PASA  VÁLIDO 10.1 A ve su invitación pendiente a N2 en la tabla
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:382: NOTICE:  PASA  VÁLIDO 10.2 vinculos_del_profesional() le muestra la invitación, sin el nombre del niño
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:384: NOTICE:  PASA  VÁLIDO 10.3 A cancela su invitación pendiente
+
+
+psql:supabase/tests/0001_0004_base_y_vinculacion.sql:387: NOTICE:  PASA  VÁLIDO 10.4 la invitación cancelada ya no existe y la de B sigue
+
+ pasan | fallan 
+-------+--------
+    62 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/0005_s8_contrasena_tutor.sql  (código 0)
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:151: NOTICE:  PASA  PA-01 1.1 anon no tiene EXECUTE sobre tutor_responder_invitacion
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:153: NOTICE:  PASA  PA-01 1.2 anon no tiene EXECUTE sobre tutor_desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:155: NOTICE:  PASA  PA-01 1.3 anon no tiene EXECUTE sobre tutor_cambiar_etapa
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:157: NOTICE:  PASA  PA-03a 1.4 authenticated no tiene EXECUTE sobre tutor_responder_invitacion
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:159: NOTICE:  PASA  PA-03b 1.5 authenticated no tiene EXECUTE sobre tutor_desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:161: NOTICE:  PASA  PA-03c 1.6 authenticated no tiene EXECUTE sobre tutor_cambiar_etapa
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:165: NOTICE:  PASA  1.7 service_role sí tiene EXECUTE sobre las tres
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:169: NOTICE:  PASA  PA-01 1.8 anon no puede llamar a tutor_cambiar_etapa
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:171: NOTICE:  PASA  PA-01 1.9 anon no puede llamar a tutor_responder_invitacion
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:175: NOTICE:  PASA  PA-03a 1.10 la sesión del niño no puede aceptar con tutor_responder_invitacion
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:177: NOTICE:  PASA  PA-03b 1.11 la sesión del niño no puede usar tutor_desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:179: NOTICE:  PASA  PA-03c 1.12 la sesión del niño no puede usar tutor_cambiar_etapa
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:183: NOTICE:  PASA  PA-03c 1.13 un profesional no puede usar tutor_cambiar_etapa
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:188: NOTICE:  PASA  1.14 nada cambió: la invitación A → N1 sigue pendiente y N1 sigue en sala_5
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:198: NOTICE:  PASA  PA-03a 3.1 con el p_nino_id de otro niño → no encontrada
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:201: NOTICE:  PASA  PA-03a 3.2 con un p_nino_id que es un profesional → mismo mensaje
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:204: NOTICE:  PASA  PA-03a 3.3 con un vínculo que no existe → mismo mensaje
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:207: NOTICE:  PASA  3.4 aceptar sin p_comparte_historial → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:210: NOTICE:  PASA  3.5 sin indicar si acepta → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:212: NOTICE:  PASA  3.6 aceptar A → N1 con false
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:214: NOTICE:  PASA  3.7 aceptar A → N2 con true
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:216: NOTICE:  PASA  3.8 rechazar B → N2 (sin elección de historial)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:219: NOTICE:  PASA  3.9 responder una invitación que ya no está pendiente → error
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:224: NOTICE:  PASA  3.10 A → N1 quedó activa, con fecha de vinculación y comparte_historial = false
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:227: NOTICE:  PASA  3.11 A → N2 quedó activa con comparte_historial = true
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:229: NOTICE:  PASA  3.12 rechazar borró la fila B → N2
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:232: NOTICE:  PASA  3.13 el check impide un vínculo activo sin comparte_historial
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:240: NOTICE:  PASA  PA-03a 2.1 no puede llamar a responder_invitacion (ya no existe)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:242: NOTICE:  PASA  PA-03b 2.2 no puede dar de baja su vínculo con desvincular
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:244: NOTICE:  PASA  PA-03c 2.3 no puede hacer UPDATE de ninos.etapa_escolar
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:246: NOTICE:  PASA  2.4 sí puede actualizar tutor_telefono
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:248: NOTICE:  PASA  PA-03a 2.5 no puede escribir profesional_nino directamente
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:253: NOTICE:  PASA  2.6 el teléfono se guardó, la etapa no cambió y el vínculo sigue activo
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:263: NOTICE:  PASA  PA-08 4.1 con false, A ve solo su evaluación
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:266: NOTICE:  PASA  PA-08 4.2 con false, A ve solo los bloques de su evaluación
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:269: NOTICE:  PASA  4.3 con false, ninos_para_test() muestra la última visible (la de A, 40 %)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:274: NOTICE:  PASA  PA-06 4.4 B con vínculo pendiente no ve ninguna evaluación ni bloque
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:276: NOTICE:  PASA  PA-06 4.5 B con vínculo pendiente no tiene a N1 en ninos_para_test()
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:280: NOTICE:  PASA  PA-12 4.6 el niño no ve sus evaluaciones (S10)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:285: NOTICE:  PASA  4.7 tutor_desvincular A → N1
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:289: NOTICE:  PASA  4.8 la baja dejó el vínculo inactivo y conservó comparte_historial = false
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:295: NOTICE:  PASA  PA-07 4.9 A con vínculo inactivo no ve ninguna evaluación, ni la suya
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:302: NOTICE:  PASA  4.10 al volver a invitar, comparte_historial vuelve a null
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:310: NOTICE:  PASA  4.11 con true, A ve las tres evaluaciones (incluida la de profesional_id null)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:312: NOTICE:  PASA  4.12 con true, A ve los bloques de las tres
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:315: NOTICE:  PASA  4.13 con true, ninos_para_test() muestra la más reciente de cualquiera (80 %)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:320: NOTICE:  PASA  PA-08 4.14 B activo con false ve solo la suya, y su última es la de 60 %
+
+
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:333: NOTICE:  PASA  4.15 después de la baja y una nueva vinculación (false), A vuelve a ver la suya
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:337: NOTICE:  PASA  PA-08 4.16 profesional_puede_ver_registro: suya sí, de otro no, sin autor no
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:341: NOTICE:  PASA  PA-02 4.17 otro niño (N2) no ve las evaluaciones de N1
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:350: NOTICE:  PASA  PA-03b 5.1 tutor_desvincular con el vínculo de otro niño → no encontrado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:352: NOTICE:  PASA  PA-03b 5.2 tutor_desvincular con un p_nino_id de profesional → no encontrado
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:356: NOTICE:  PASA  PA-03b 5.3 un profesional no puede dar de baja el vínculo de otro
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:360: NOTICE:  PASA  5.4 el profesional sigue pudiendo usar desvincular
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:364: NOTICE:  PASA  5.5 la baja del profesional dejó A → N2 inactiva y conservó comparte_historial
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:368: NOTICE:  PASA  5.6 tutor_desvincular de un vínculo inactivo → error
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:377: NOTICE:  PASA  6.1 con un valor inválido → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:379: NOTICE:  PASA  6.2 sin valor → error
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:381: NOTICE:  PASA  PA-03c 6.3 con un p_nino_id de profesional → no encontrado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:383: NOTICE:  PASA  PA-03c 6.4 con un p_nino_id que no existe → no encontrado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:385: NOTICE:  PASA  6.5 con un valor válido → actualiza
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:388: NOTICE:  PASA  6.6 N1 quedó en primero
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:396: NOTICE:  PASA  7.1 handle_new_user lo guarda con fecha si viene en la metadata (A)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:399: NOTICE:  PASA  7.2 handle_new_user no falla si falta (alta con Google): queda en false
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:402: NOTICE:  PASA  7.3 un profesional sin compromiso en la metadata queda en false (C)
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:405: NOTICE:  PASA  PA-13 7.4 un niño con acepta_compromiso en la metadata queda en false
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:409: NOTICE:  PASA  PA-13 7.5 un niño no puede poner acepta_compromiso en true
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:413: NOTICE:  PASA  PA-13 7.6 la aceptación no se puede revertir
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:417: NOTICE:  PASA  PA-13 7.7 invitar_nino falla sin compromiso
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:419: NOTICE:  PASA  PA-13 7.8 el cliente no puede escribir la fecha del compromiso
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:421: NOTICE:  PASA  7.9 el profesional acepta el compromiso (como en /completar-perfil)
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:425: NOTICE:  PASA  7.10 la fecha la puso la base al aceptar
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:433: NOTICE:  PASA  7.11 la fecha la pone la base aunque se mande otra
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:437: NOTICE:  PASA  7.12 con el compromiso aceptado, invitar_nino anda
+
+
+
+
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:465: NOTICE:  PASA  8.0 antes de borrar, N3 tiene datos en todas las tablas
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:471: NOTICE:  PASA  8.1 no quedan filas en profiles
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:473: NOTICE:  PASA  8.2 no quedan filas en ninos
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:475: NOTICE:  PASA  8.3 no quedan filas en profesional_nino
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:477: NOTICE:  PASA  8.4 no quedan filas en test
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:479: NOTICE:  PASA  8.5 no quedan filas en test_bloque_resultado
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:481: NOTICE:  PASA  8.6 no quedan partidas del entrenamiento
+
+psql:supabase/tests/0005_s8_contrasena_tutor.sql:483: NOTICE:  PASA  8.7 los profesionales y los demás niños siguen intactos
+
+ pasan | fallan 
+-------+--------
+    82 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/0006_denominacion_rapida.sql  (código 0)
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar_sql 
+------------
+ 
+(1 fila)
+
+ probar_sql 
+------------
+ 
+(1 fila)
+
+ probar_sql 
+------------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ probar 
+--------
+ 
+(1 fila)
+
+ n  | ok |                              escenario                               |                                esperado                                |                                                              obtenido                                                              
+----+----+----------------------------------------------------------------------+------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------
+  1 | t  | 1.1 denominación rápida sin tiempo                                   | error: Faltan el tiempo o los errores                                  | error: Faltan el tiempo o los errores de denominación rápida.
+  2 | t  | 1.2 denominación rápida con el formato viejo (sin tiempo ni errores) | error: Faltan el tiempo o los errores                                  | error: Faltan el tiempo o los errores de denominación rápida.
+  3 | t  | 1.3 denominación rápida con tiempo 0                                 | error: mayor a 0                                                       | error: El tiempo de denominación rápida debe ser mayor a 0.
+  4 | t  | 1.4 denominación rápida con errores mayores al total                 | error: deben estar entre 0 y 48                                        | error: Los errores de denominación rápida deben estar entre 0 y 48.
+  5 | t  | 1.5 denominación rápida con errores negativos                        | error: deben estar entre 0 y 48                                        | error: Los errores de denominación rápida deben estar entre 0 y 48.
+  6 | t  | 1.6 denominación rápida con correctas que no coinciden               | error: el total menos los errores                                      | error: En denominación rápida, las correctas deben ser el total menos los errores.
+  7 | t  | 1.7 denominación rápida sin detalle                                  | error: Falta el detalle                                                | error: Falta el detalle por ejercicio de denominación rápida.
+  8 | t  | 1.8 denominación rápida con detalle que no es un arreglo             | error: Falta el detalle                                                | error: Falta el detalle por ejercicio de denominación rápida.
+  9 | t  | 1.9 tiempo en otro bloque                                            | error: no lleva tiempo, errores ni detalle                             | error: El bloque discriminacion_auditiva no lleva tiempo, errores ni detalle.
+ 10 | t  | 1.10 errores en otro bloque                                          | error: no lleva tiempo, errores ni detalle                             | error: El bloque conciencia_fonologica no lleva tiempo, errores ni detalle.
+ 11 | t  | 1.11 detalle en otro bloque                                          | error: no lleva tiempo, errores ni detalle                             | error: El bloque conciencia_silabica no lleva tiempo, errores ni detalle.
+ 12 | t  | PA-09 1.12 un niño llama a guardar_test                              | error: Solo un profesional                                             | error: Solo un profesional puede guardar una evaluación.
+ 13 | t  | PA-11 1.13 profesional sin vínculo                                   | error: No tenés un vínculo activo                                      | error: No tenés un vínculo activo con este niño.
+ 14 | t  | PA-06 1.14 profesional con vínculo pendiente                         | error: No tenés un vínculo activo                                      | error: No tenés un vínculo activo con este niño.
+ 15 | t  | PA-07 1.15 profesional con vínculo dado de baja                      | error: No tenés un vínculo activo                                      | error: No tenés un vínculo activo con este niño.
+ 16 | t  | PA-01 1.16 sesión anónima                                            | error: permission denied                                               | error: permission denied for function guardar_test
+ 17 | t  | 1.17 tabla: tiempo en un bloque que no es denominación rápida        | error: test_bloque_resultado_medicion_bloque_check                     | error: new row for relation "test_bloque_resultado" violates check constraint "test_bloque_resultado_medicion_bloque_check"
+ 18 | t  | 1.18 tabla: correctas distintas de total - errores                   | error: test_bloque_resultado_errores_check                             | error: new row for relation "test_bloque_resultado" violates check constraint "test_bloque_resultado_errores_check"
+ 19 | t  | 1.19 tabla: tiempo sin errores                                       | error: test_bloque_resultado_tiempo_errores_check                      | error: new row for relation "test_bloque_resultado" violates check constraint "test_bloque_resultado_tiempo_errores_check"
+ 20 | t  | 2.1 evaluación inicial completa con denominación rápida              | funciona                                                               | funcionó
+ 21 | t  | 2.2 inicial: columnas nuevas guardadas                               | denominacion_rapida = 61234 ms, 3 errores, 2 ejercicios; el resto null | discriminacion_auditiva=//, conciencia_fonologica=//, conciencia_silabica=//, memoria_fonologica=//, denominacion_rapida=61234/3/2
+ 22 | t  | 2.3 evaluación primaria completa (9 bloques)                         | funciona                                                               | funcionó
+ 23 | t  | 2.4 detalle null explícito en otro bloque                            | funciona                                                               | funcionó
+(23 filas)
+
+psql:supabase/tests/0006_denominacion_rapida.sql:354: NOTICE:  Todos los escenarios dieron lo esperado (23 en total).
+
+----- psql -f supabase/tests/0007_perfil_sin_resultados.sql  (código 0)
+psql:supabase/tests/0007_perfil_sin_resultados.sql:156: NOTICE:  PASA  1.1 test tiene una sola política de lectura, test_select
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:160: NOTICE:  PASA  1.2 test_bloque_resultado tiene una sola política de lectura
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:163: NOTICE:  PASA  1.3 test_select usa profesional_puede_ver_registro y ya no compara nino_id con auth.uid()
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:167: NOTICE:  PASA  1.4 test_bloque_resultado_select tampoco compara con auth.uid()
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:175: NOTICE:  PASA  PA-12 2.1 el niño no ve ninguna fila de test, ni las suyas
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:178: NOTICE:  PASA  PA-12 2.2 el niño no ve sus evaluaciones ni filtrando por su id
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:181: NOTICE:  PASA  PA-12 2.3 el niño no ve ninguna fila de test_bloque_resultado
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:183: NOTICE:  PASA  PA-12 2.4 el niño no obtiene filas de ninos_para_test()
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:186: NOTICE:  PASA  PA-12 2.5 profesional_puede_ver_registro da false para el niño
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:189: NOTICE:  PASA  PA-09 2.6 el niño no puede insertar una evaluación directamente
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:197: NOTICE:  PASA  PA-02 3.1 N2 no ve las evaluaciones de N1 ni las suyas
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:199: NOTICE:  PASA  PA-02 3.2 N2 no ve ningún bloque
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:208: NOTICE:  PASA  4.1 A (comparte N1) ve las 4 de N1, incluidas la de otro, la sin autor y la de D
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:210: NOTICE:  PASA  4.2 A ve también la que tomó a N2 (sin compartir, pero es suya)
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:212: NOTICE:  PASA  4.3 A ve los bloques de las 5 evaluaciones
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:215: NOTICE:  PASA  4.4 ninos_para_test() sigue igual: la última visible de N1 es la de D (50 %)
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:219: NOTICE:  PASA  PA-08 4.5 B (no comparte) ve solo la que tomó él
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:222: NOTICE:  PASA  PA-08 4.6 B ve solo los bloques de su evaluación
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:230: NOTICE:  PASA  PA-06 5.1 C con vínculo pendiente no ve evaluaciones ni bloques
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:235: NOTICE:  PASA  PA-07 5.2 D dado de baja no ve nada, ni la que tomó él (aunque compartía)
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:239: NOTICE:  PASA  PA-05 5.3 E sin vínculo no ve evaluaciones ni bloques
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:247: NOTICE:  PASA  PA-01 6.1 anon no puede leer test
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:249: NOTICE:  PASA  PA-01 6.2 anon no puede leer test_bloque_resultado
+
+
+psql:supabase/tests/0007_perfil_sin_resultados.sql:253: NOTICE:  PASA  6.3 los datos siguen en la base (5 evaluaciones, 10 bloques)
+
+ pasan | fallan 
+-------+--------
+    24 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/0008_entrenamiento.sql  (código 0)
+psql:supabase/tests/0008_entrenamiento.sql:126: NOTICE:  PASA  1.1 la tabla heredada entrenamientos ya no existe
+
+psql:supabase/tests/0008_entrenamiento.sql:127: NOTICE:  PASA  1.2 el catálogo tiene los 14 juegos
+
+psql:supabase/tests/0008_entrenamiento.sql:129: NOTICE:  PASA  1.3 solo Nombrá rápido es de consulta
+
+psql:supabase/tests/0008_entrenamiento.sql:131: NOTICE:  PASA  1.4 la letra arranca en mayúscula
+
+psql:supabase/tests/0008_entrenamiento.sql:134: NOTICE:  PASA  1.5 las cuatro tablas tienen RLS
+
+
+psql:supabase/tests/0008_entrenamiento.sql:142: NOTICE:  PASA  2.1 al empezar, todos los juegos de inicial están en grado 1
+
+psql:supabase/tests/0008_entrenamiento.sql:144: NOTICE:  PASA  2.2 los juegos de inicial no incluyen Rompe y une
+
+psql:supabase/tests/0008_entrenamiento.sql:146: NOTICE:  PASA  2.3 guarda una práctica en grado 1 con 50 %
+
+psql:supabase/tests/0008_entrenamiento.sql:148: NOTICE:  PASA  PA-10 2.4 rechaza el grado 2 sin desbloquear
+
+psql:supabase/tests/0008_entrenamiento.sql:151: NOTICE:  PASA  2.5 una partida de 80 % en grado 1 habilita el grado 2
+
+psql:supabase/tests/0008_entrenamiento.sql:152: NOTICE:  PASA  2.6 ahora acepta el grado 2
+
+psql:supabase/tests/0008_entrenamiento.sql:154: NOTICE:  PASA  2.7 una misión con 100 % en grado 2 no desbloquea el 3
+
+psql:supabase/tests/0008_entrenamiento.sql:156: NOTICE:  PASA  2.8 Nombrá rápido no se juega en casa
+
+psql:supabase/tests/0008_entrenamiento.sql:158: NOTICE:  PASA  2.9 un juego de otro nivel se rechaza
+
+psql:supabase/tests/0008_entrenamiento.sql:160: NOTICE:  PASA  2.10 un juego que no existe se rechaza
+
+psql:supabase/tests/0008_entrenamiento.sql:162: NOTICE:  PASA  PA-09 2.11 el niño no registra partidas en consulta
+
+psql:supabase/tests/0008_entrenamiento.sql:164: NOTICE:  PASA  PA-09 2.12 el niño no registra partidas de otro niño
+
+psql:supabase/tests/0008_entrenamiento.sql:166: NOTICE:  PASA  2.13 rechaza más correctas que el total
+
+psql:supabase/tests/0008_entrenamiento.sql:168: NOTICE:  PASA  2.14 tiempo sin errores se rechaza
+
+psql:supabase/tests/0008_entrenamiento.sql:169: NOTICE:  PASA  PA-12 2.15 el niño no lee partidas, ni las suyas
+
+psql:supabase/tests/0008_entrenamiento.sql:172: NOTICE:  PASA  PA-09 2.16 el niño no inserta partidas directamente
+
+psql:supabase/tests/0008_entrenamiento.sql:174: NOTICE:  PASA  PA-02 2.17 el niño no ve el entrenamiento de otro niño
+
+
+psql:supabase/tests/0008_entrenamiento.sql:178: NOTICE:  PASA  2.18 la práctica no tiene autor y actualiza ultimo_entrenamiento
+
+
+psql:supabase/tests/0008_entrenamiento.sql:186: NOTICE:  PASA  3.1 A juega Nombrá rápido en consulta con tiempo y errores
+
+psql:supabase/tests/0008_entrenamiento.sql:188: NOTICE:  PASA  3.2 A elige el grado 3 sin desbloquear
+
+psql:supabase/tests/0008_entrenamiento.sql:190: NOTICE:  PASA  3.3 una consulta de 90 % en grado 2 habilita el 3 en casa
+
+psql:supabase/tests/0008_entrenamiento.sql:192: NOTICE:  PASA  PA-13 3.4 el profesional no registra práctica en casa
+
+
+psql:supabase/tests/0008_entrenamiento.sql:194: NOTICE:  PASA  3.5 B también juega en consulta
+
+
+psql:supabase/tests/0008_entrenamiento.sql:197: NOTICE:  PASA  PA-11 3.6 E, sin vínculo, no registra partidas
+
+psql:supabase/tests/0008_entrenamiento.sql:199: NOTICE:  PASA  PA-05 3.7 E no ve los grados de N1
+
+
+psql:supabase/tests/0008_entrenamiento.sql:201: NOTICE:  PASA  3.8 el niño ve palmas en grado 3 habilitado
+
+
+
+psql:supabase/tests/0008_entrenamiento.sql:210: NOTICE:  PASA  4.1 A (comparte) ve las 4 prácticas, sus 3 consultas y la de B
+
+
+psql:supabase/tests/0008_entrenamiento.sql:212: NOTICE:  PASA  PA-08 4.2 B (no comparte) ve las prácticas y su consulta, no las de A
+
+
+psql:supabase/tests/0008_entrenamiento.sql:214: NOTICE:  PASA  PA-05 4.3 E no ve ninguna
+
+
+psql:supabase/tests/0008_entrenamiento.sql:216: NOTICE:  PASA  PA-01 4.4 anon no lee partidas
+
+
+
+c6d0140c-c199-4548-96b5-d1aae3c7ca15
+psql:supabase/tests/0008_entrenamiento.sql:225: NOTICE:  PASA  5.1 A crea una tarea de dos juegos
+
+psql:supabase/tests/0008_entrenamiento.sql:227: NOTICE:  PASA  5.2 una misión necesita 3 juegos distintos
+
+psql:supabase/tests/0008_entrenamiento.sql:229: NOTICE:  PASA  5.3 no se asigna un juego de solo consulta
+
+psql:supabase/tests/0008_entrenamiento.sql:231: NOTICE:  PASA  5.4 no se asigna un juego de otro nivel
+
+d6c45a92-2522-4877-98df-f7b7a41a7d4b
+
+psql:supabase/tests/0008_entrenamiento.sql:235: NOTICE:  PASA  PA-11 5.5 E no asigna tareas
+
+
+psql:supabase/tests/0008_entrenamiento.sql:237: NOTICE:  PASA  PA-08 5.6 B (no comparte) no ve las tareas de A
+
+psql:supabase/tests/0008_entrenamiento.sql:238: NOTICE:  PASA  PA-08 5.7 B no cancela una tarea de A
+
+
+psql:supabase/tests/0008_entrenamiento.sql:242: NOTICE:  PASA  5.8 el niño ve sus 2 tareas y sus 5 juegos
+
+psql:supabase/tests/0008_entrenamiento.sql:244: NOTICE:  PASA  5.9 juega memotono grado 2 de la tarea (grado no desbloqueado en casa)
+
+psql:supabase/tests/0008_entrenamiento.sql:245: NOTICE:  PASA  5.10 la tarea sigue pendiente
+
+psql:supabase/tests/0008_entrenamiento.sql:247: NOTICE:  PASA  5.11 un juego que no es de la tarea se rechaza
+
+{"partida": "244560e7-98aa-4d5b-9fdf-82a5c0a36c66", "porcentaje": 83, "grado_habilitado": 2}
+psql:supabase/tests/0008_entrenamiento.sql:251: NOTICE:  PASA  5.12 con el último juego la tarea queda hecha
+
+psql:supabase/tests/0008_entrenamiento.sql:253: NOTICE:  PASA  5.13 una tarea hecha no recibe más partidas
+
+
+psql:supabase/tests/0008_entrenamiento.sql:256: NOTICE:  PASA  5.14 las partidas de la tarea tienen a A como autor
+
+
+
+psql:supabase/tests/0008_entrenamiento.sql:260: NOTICE:  PASA  5.15 A cancela la misión pendiente
+
+
+
+
+psql:supabase/tests/0008_entrenamiento.sql:270: NOTICE:  PASA  6.1 el niño cambia su letra
+
+psql:supabase/tests/0008_entrenamiento.sql:272: NOTICE:  PASA  6.2 un valor inválido se rechaza
+
+
+
+psql:supabase/tests/0008_entrenamiento.sql:276: NOTICE:  PASA  6.3 el profesional vinculado la cambia en consulta
+
+
+psql:supabase/tests/0008_entrenamiento.sql:279: NOTICE:  PASA  PA-05 6.4 E no la cambia
+
+
+psql:supabase/tests/0008_entrenamiento.sql:289: NOTICE:  PASA  7.1 al borrar la cuenta de N1 se borran sus partidas y tareas
+
+ pasan | fallan 
+-------+--------
+    55 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/0009_tareas.sql  (código 0)
+psql:supabase/tests/0009_tareas.sql:162: NOTICE:  PASA  1.1 hoy_ar() es la fecha de hoy en Argentina
+
+psql:supabase/tests/0009_tareas.sql:166: NOTICE:  PASA  1.2 las columnas nuevas no aceptan nulos
+
+psql:supabase/tests/0009_tareas.sql:168: NOTICE:  PASA  1.3 la firma de crear_tarea de la 0008 ya no existe
+
+psql:supabase/tests/0009_tareas.sql:171: NOTICE:  PASA  1.4 la tabla rechaza un límite anterior al inicio
+
+psql:supabase/tests/0009_tareas.sql:174: NOTICE:  PASA  1.5 la tabla rechaza una letra inválida
+
+
+psql:supabase/tests/0009_tareas.sql:183: NOTICE:  PASA  PA-01 2.1 anon no crea tareas
+
+psql:supabase/tests/0009_tareas.sql:185: NOTICE:  PASA  PA-01 2.2 anon no cancela tareas
+
+psql:supabase/tests/0009_tareas.sql:187: NOTICE:  PASA  PA-01 2.3 anon no llama a tareas_del_nino
+
+psql:supabase/tests/0009_tareas.sql:189: NOTICE:  PASA  PA-01 2.4 anon no llama a autores_de_tareas
+
+psql:supabase/tests/0009_tareas.sql:191: NOTICE:  PASA  PA-01 2.5 anon no lee tareas
+
+
+
+23a2e287-7eb0-4e4f-8228-3469ebc0881d
+psql:supabase/tests/0009_tareas.sql:202: NOTICE:  PASA  VÁLIDO 3.1 A crea una tarea de hoy a 7 días
+
+psql:supabase/tests/0009_tareas.sql:207: NOTICE:  PASA  VÁLIDO 3.2 guarda fechas, letra, entregas fuera de término, nombre y que no es misión
+
+psql:supabase/tests/0009_tareas.sql:210: NOTICE:  PASA  VÁLIDO 3.3 la fecha de inicio no puede ser ayer
+
+psql:supabase/tests/0009_tareas.sql:213: NOTICE:  PASA  VÁLIDO 3.4 la fecha límite no puede ser hoy
+
+psql:supabase/tests/0009_tareas.sql:216: NOTICE:  PASA  VÁLIDO 3.5 la fecha límite no puede ser anterior al inicio
+
+psql:supabase/tests/0009_tareas.sql:219: NOTICE:  PASA  VÁLIDO 3.6 la fecha límite no puede pasar los 90 días
+
+psql:supabase/tests/0009_tareas.sql:221: NOTICE:  PASA  VÁLIDO 3.7 un límite de exactamente 90 días se acepta
+
+psql:supabase/tests/0009_tareas.sql:224: NOTICE:  PASA  VÁLIDO 3.8 falta la fecha de inicio
+
+psql:supabase/tests/0009_tareas.sql:227: NOTICE:  PASA  VÁLIDO 3.9 falta la fecha límite
+
+psql:supabase/tests/0009_tareas.sql:230: NOTICE:  PASA  VÁLIDO 3.10 una letra inválida se rechaza
+
+psql:supabase/tests/0009_tareas.sql:233: NOTICE:  PASA  VÁLIDO 3.11 falta indicar si acepta entregas fuera de término
+
+psql:supabase/tests/0009_tareas.sql:236: NOTICE:  PASA  VÁLIDO 3.12 un juego repetido (aunque cambie el grado) se rechaza
+
+psql:supabase/tests/0009_tareas.sql:239: NOTICE:  PASA  VÁLIDO 3.13 más de 10 juegos se rechaza
+
+psql:supabase/tests/0009_tareas.sql:242: NOTICE:  PASA  VÁLIDO 3.14 un nombre de más de 80 caracteres se rechaza
+
+psql:supabase/tests/0009_tareas.sql:245: NOTICE:  PASA  VÁLIDO 3.15 un grado inválido se rechaza
+
+psql:supabase/tests/0009_tareas.sql:248: NOTICE:  PASA  VÁLIDO 3.16 Nombrá rápido (solo consulta) no se asigna
+
+psql:supabase/tests/0009_tareas.sql:251: NOTICE:  PASA  VÁLIDO 3.17 una misión sigue pidiendo 3 juegos distintos
+
+3bdf55b5-03ad-400c-b539-4c801d40dfbf
+psql:supabase/tests/0009_tareas.sql:254: NOTICE:  PASA  VÁLIDO 3.18 A crea una tarea que empieza mañana
+
+
+7c2c476d-bef6-4257-adb3-9a6d19808fb2
+psql:supabase/tests/0009_tareas.sql:258: NOTICE:  PASA  VÁLIDO 3.19 B también le asigna una tarea a N1
+
+
+
+psql:supabase/tests/0009_tareas.sql:268: NOTICE:  PASA  PA-11 4.1 E, sin vínculo, no crea tareas
+
+
+psql:supabase/tests/0009_tareas.sql:272: 
+NOTICE:  PASA  PA-11 4.2 P, con la invitación pendiente, no crea tareas
+
+psql:supabase/tests/0009_tareas.sql:276: NOTICE:  PASA  PA-11 4.3 D, dado de baja, no crea tareas
+
+
+psql:supabase/tests/0009_tareas.sql:280: NOTICE:  PASA  PA-11 4.4 el niño no se crea tareas
+
+psql:supabase/tests/0009_tareas.sql:283: NOTICE:  PASA  PA-09 4.5 el niño no inserta tareas directamente
+
+
+8952a58d-0d78-4049-89a3-93f0ddfd8847
+
+psql:supabase/tests/0009_tareas.sql:295: NOTICE:  PASA  PA-08 5.1 B (no comparte) no ve las tareas de A
+
+psql:supabase/tests/0009_tareas.sql:296: NOTICE:  PASA  PA-08 5.2 B no ve los juegos de una tarea de A
+
+psql:supabase/tests/0009_tareas.sql:297: NOTICE:  PASA  VÁLIDO 5.3 B ve la suya
+
+psql:supabase/tests/0009_tareas.sql:299: NOTICE:  PASA  PA-08 5.4 B no cancela una tarea de A
+
+
+psql:supabase/tests/0009_tareas.sql:303: NOTICE:  PASA  VÁLIDO 5.5 A (comparte) ve las suyas, la de B y la de D
+
+psql:supabase/tests/0009_tareas.sql:306: NOTICE:  PASA  5.6 A (comparte) ve la tarea de B pero no la cancela
+
+
+psql:supabase/tests/0009_tareas.sql:308: NOTICE:  PASA  PA-05 5.7 E, sin vínculo, no ve ninguna tarea de N1
+
+
+psql:supabase/tests/0009_tareas.sql:310: NOTICE:  PASA  PA-06 5.8 P, con la invitación pendiente, no ve las tareas
+
+
+psql:supabase/tests/0009_tareas.sql:312: NOTICE:  PASA  PA-07 5.9 D, dado de baja, no ve ni la tarea que asignó
+
+psql:supabase/tests/0009_tareas.sql:314: NOTICE:  PASA  PA-07 5.10 D, dado de baja, no cancela la tarea que asignó
+
+
+6f3e91c2-c03f-45dc-9501-6c1b947ff754
+cf876321-3e77-49d4-9534-40669a3f22e2
+ab36c759-79d9-45cc-bf2f-fdadbaf1e81c
+c3b6f5f8-92d2-4b9d-b1d9-e24e9d7cc4af
+
+psql:supabase/tests/0009_tareas.sql:333: NOTICE:  PASA  6.1 el niño no lee por la tabla una tarea que todavía no empezó
+
+psql:supabase/tests/0009_tareas.sql:334: NOTICE:  PASA  6.2 ni sus juegos
+
+psql:supabase/tests/0009_tareas.sql:336: NOTICE:  PASA  VÁLIDO 6.3 por la tabla ve la de hoy y la vencida (queda en su historial)
+
+psql:supabase/tests/0009_tareas.sql:341: NOTICE:  PASA  VÁLIDO 6.4 tareas_del_nino trae las que puede hacer hoy: T1, TB, TD, TT y TX
+
+psql:supabase/tests/0009_tareas.sql:343: NOTICE:  PASA  VÁLIDO 6.5 no trae la que empieza mañana ni la vencida y cerrada
+
+psql:supabase/tests/0009_tareas.sql:346: NOTICE:  PASA  VÁLIDO 6.6 la atrasada viene marcada y la de hoy no
+
+psql:supabase/tests/0009_tareas.sql:351: NOTICE:  PASA  VÁLIDO 6.7 trae nombre, letra, fechas y el profesional que la asignó
+
+psql:supabase/tests/0009_tareas.sql:353: NOTICE:  PASA  VÁLIDO 6.8 si el profesional borró su cuenta, el profesional viene en null
+
+psql:supabase/tests/0009_tareas.sql:357: NOTICE:  PASA  VÁLIDO 6.9 los juegos vienen en orden y sin jugar
+
+psql:supabase/tests/0009_tareas.sql:360: NOTICE:  PASA  PA-12 6.10 tareas_del_nino no expone aciertos ni porcentajes
+
+psql:supabase/tests/0009_tareas.sql:365: NOTICE:  PASA  6.11 el niño no juega una tarea que todavía no empezó
+
+psql:supabase/tests/0009_tareas.sql:367: NOTICE:  PASA  6.12 el niño no juega una tarea vencida que no acepta entregas fuera de término
+
+psql:supabase/tests/0009_tareas.sql:369: NOTICE:  PASA  VÁLIDO 6.13 juega una atrasada que acepta entregas fuera de término
+
+psql:supabase/tests/0009_tareas.sql:371: NOTICE:  PASA  VÁLIDO 6.14 jugado pasa a true en ese juego y el otro sigue en false
+
+{"partida": "9e04da3f-fee7-435e-b2e0-9ec17a65cfe4", "porcentaje": 50, "grado_habilitado": 1}
+psql:supabase/tests/0009_tareas.sql:375: NOTICE:  PASA  VÁLIDO 6.15 con el último juego la atrasada queda hecha y sale de tareas_del_nino
+
+psql:supabase/tests/0009_tareas.sql:377: NOTICE:  PASA  VÁLIDO 6.16 juega memotono de T1 en el grado que fijó A
+
+psql:supabase/tests/0009_tareas.sql:379: NOTICE:  PASA  VÁLIDO 6.17 T1 sigue disponible con memotono jugado
+
+{"partida": "6fbbfe60-d70b-4c99-953a-97c994ae722b", "porcentaje": 83, "grado_habilitado": 2}
+
+psql:supabase/tests/0009_tareas.sql:384: NOTICE:  PASA  VÁLIDO 6.18 con el último juego T1 queda hecha, con fecha y A como autor de las partidas
+
+psql:supabase/tests/0009_tareas.sql:387: NOTICE:  PASA  VÁLIDO 6.19 TT quedó hecha después de la fecha límite
+
+
+psql:supabase/tests/0009_tareas.sql:391: NOTICE:  PASA  PA-02 6.20 tareas_del_nino de N2 trae solo la suya
+
+psql:supabase/tests/0009_tareas.sql:393: NOTICE:  PASA  PA-02 6.21 N2 no lee por la tabla las tareas de N1
+
+
+psql:supabase/tests/0009_tareas.sql:397: NOTICE:  PASA  6.22 un profesional que llama a tareas_del_nino recibe un error
+
+
+
+psql:supabase/tests/0009_tareas.sql:406: NOTICE:  PASA  VÁLIDO 7.1 una tarea vencida y cerrada no se cancela
+
+psql:supabase/tests/0009_tareas.sql:408: NOTICE:  PASA  VÁLIDO 7.2 una tarea hecha no se cancela
+
+
+psql:supabase/tests/0009_tareas.sql:411: NOTICE:  PASA  VÁLIDO 7.3 A cancela una tarea programada
+
+bd5ea63b-bf77-4def-af0a-b04ebcc07631
+
+c84c0bcd-3cb9-4173-b259-f33b62583a14
+
+
+
+psql:supabase/tests/0009_tareas.sql:421: NOTICE:  PASA  VÁLIDO 7.4 al cancelar una tarea en curso, la partida jugada queda sin tarea
+
+
+psql:supabase/tests/0009_tareas.sql:429: NOTICE:  PASA  VÁLIDO 8.1 A (comparte) recibe los autores A, B y D
+
+
+psql:supabase/tests/0009_tareas.sql:432: NOTICE:  PASA  PA-08 8.2 B (no comparte) recibe solo su propio nombre
+
+
+psql:supabase/tests/0009_tareas.sql:435: NOTICE:  PASA  PA-05 8.3 E, sin vínculo, no recibe ningún autor
+
+
+psql:supabase/tests/0009_tareas.sql:438: NOTICE:  PASA  PA-07 8.4 D, dado de baja, no recibe ningún autor
+
+
+psql:supabase/tests/0009_tareas.sql:441: NOTICE:  PASA  PA-02 8.5 N2 no recibe los autores de las tareas de N1
+
+
+
+4816a8e9-d2bd-4a1c-bae1-33ac49d840d6
+psql:supabase/tests/0009_tareas.sql:456: NOTICE:  PASA  VÁLIDO 9.1 A arma una misión de 3 juegos distintos
+
+
+psql:supabase/tests/0009_tareas.sql:459: NOTICE:  PASA  VÁLIDO 9.2 tareas_del_nino la trae como misión
+
+{"partida": "7986adfb-550a-48c9-bde2-f429831f924b", "porcentaje": 100, "grado_habilitado": 1}
+{"partida": "b8fc38ac-5b32-4ba3-9e24-37f6d35f1f99", "porcentaje": 100, "grado_habilitado": 1}
+psql:supabase/tests/0009_tareas.sql:464: NOTICE:  PASA  VÁLIDO 9.3 con 2 de 3 desafíos sigue pendiente y marca los jugados
+
+{"partida": "67d7e097-e199-4346-bfc9-76b7416307a7", "porcentaje": 100, "grado_habilitado": 1}
+psql:supabase/tests/0009_tareas.sql:467: NOTICE:  PASA  VÁLIDO 9.4 el tercer desafío la marca hecha
+
+psql:supabase/tests/0009_tareas.sql:469: NOTICE:  PASA  VÁLIDO 9.5 las partidas de la misión propia (100 %) no desbloquean
+
+psql:supabase/tests/0009_tareas.sql:471: NOTICE:  PASA  VÁLIDO 9.6 una práctica de misión genérica con 100 % en un grado habilitado se guarda
+
+psql:supabase/tests/0009_tareas.sql:472: NOTICE:  PASA  VÁLIDO 9.7 y no desbloquea el grado 2
+
+
+psql:supabase/tests/0009_tareas.sql:476: NOTICE:  PASA  VÁLIDO 9.8 las partidas de la misión propia quedan agrupadas por el id de la tarea y con A como autor
+
+ pasan | fallan 
+-------+--------
+    83 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
+
+----- psql -f supabase/tests/0010_informe_tutor.sql  (código 0)
+
+psql:supabase/tests/0010_informe_tutor.sql:108: NOTICE:  PASA  0.1 service_role registra un pedido con la función
+
+
+psql:supabase/tests/0010_informe_tutor.sql:120: NOTICE:  PASA  1.1 RLS activada en informe_tutor e informe_tutor_acceso
+
+psql:supabase/tests/0010_informe_tutor.sql:123: NOTICE:  PASA  1.2 ninguna de las dos tablas tiene políticas
+
+psql:supabase/tests/0010_informe_tutor.sql:128: NOTICE:  PASA  1.3 authenticated y anon no tienen ningún permiso sobre las tablas
+
+psql:supabase/tests/0010_informe_tutor.sql:133: NOTICE:  PASA  1.4 authenticated y anon no ejecutan las funciones
+
+psql:supabase/tests/0010_informe_tutor.sql:136: NOTICE:  PASA  1.5 service_role ejecuta las dos funciones
+
+
+psql:supabase/tests/0010_informe_tutor.sql:144: NOTICE:  PASA  PA-04 2.1 el niño no lee informe_tutor, ni sus propios pedidos
+
+psql:supabase/tests/0010_informe_tutor.sql:146: NOTICE:  PASA  PA-04 2.2 el niño no lee informe_tutor_acceso
+
+psql:supabase/tests/0010_informe_tutor.sql:149: NOTICE:  PASA  PA-03d 2.3 el niño no inserta un pedido directo en la tabla
+
+psql:supabase/tests/0010_informe_tutor.sql:152: NOTICE:  PASA  PA-03d 2.4 el niño no pide el informe llamando a la función (sin contraseña)
+
+psql:supabase/tests/0010_informe_tutor.sql:154: NOTICE:  PASA  PA-04 2.5 el niño no abre el enlace llamando a la función directo
+
+psql:supabase/tests/0010_informe_tutor.sql:156: NOTICE:  PASA  2.6 el niño no actualiza un pedido
+
+psql:supabase/tests/0010_informe_tutor.sql:158: NOTICE:  PASA  2.7 el niño no borra el registro de accesos
+
+
+psql:supabase/tests/0010_informe_tutor.sql:166: NOTICE:  PASA  PA-04 3.1 el profesional vinculado no lee los pedidos del tutor
+
+psql:supabase/tests/0010_informe_tutor.sql:168: NOTICE:  PASA  3.2 el profesional vinculado no abre el enlace
+
+
+psql:supabase/tests/0010_informe_tutor.sql:172: NOTICE:  PASA  PA-04 3.3 anon no lee los pedidos
+
+psql:supabase/tests/0010_informe_tutor.sql:174: NOTICE:  PASA  PA-04 3.4 anon no abre el enlace
+
+
+psql:supabase/tests/0010_informe_tutor.sql:182: NOTICE:  PASA  PA-04 4.1 con la cuenta del niño y antes de vencer devuelve la foto
+
+psql:supabase/tests/0010_informe_tutor.sql:186: NOTICE:  PASA  4.2 el acceso quedó registrado con el usuario
+
+t
+psql:supabase/tests/0010_informe_tutor.sql:190: NOTICE:  PASA  4.3 cada apertura suma un registro
+
+psql:supabase/tests/0010_informe_tutor.sql:192: NOTICE:  PASA  PA-04 4.4 con otra cuenta: error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:194: NOTICE:  PASA  PA-04 4.5 vencido: error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:196: NOTICE:  PASA  PA-04 4.6 token inexistente: error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:198: NOTICE:  PASA  PA-04 4.7 sin usuario (sin sesión): error genérico
+
+psql:supabase/tests/0010_informe_tutor.sql:200: NOTICE:  PASA  4.8 los intentos rechazados no registran accesos
+
+psql:supabase/tests/0010_informe_tutor.sql:207: NOTICE:  PASA  5.1 segundo pedido del día de N1: se registra
+
+psql:supabase/tests/0010_informe_tutor.sql:209: NOTICE:  PASA  5.2 tercer pedido del día de N1: se registra
+
+psql:supabase/tests/0010_informe_tutor.sql:212: NOTICE:  PASA  5.3 cuarto pedido del día de N1: rechazado por el límite
+
+psql:supabase/tests/0010_informe_tutor.sql:217: NOTICE:  PASA  5.4 el pedido vencido de hace 10 días no cuenta para el límite (siguen 3 de hoy)
+
+psql:supabase/tests/0010_informe_tutor.sql:219: NOTICE:  PASA  5.5 el límite es por niño: N2 puede pedir
+
+psql:supabase/tests/0010_informe_tutor.sql:221: NOTICE:  PASA  5.6 el vencimiento por defecto es a los 7 días
+
+psql:supabase/tests/0010_informe_tutor.sql:224: NOTICE:  PASA  5.7 un niño que no existe: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:227: NOTICE:  PASA  5.8 token_hash que no es SHA-256 en hex: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:230: NOTICE:  PASA  5.9 el mismo token dos veces: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:233: NOTICE:  PASA  5.10 datos que no son un objeto JSON: rechazado
+
+
+psql:supabase/tests/0010_informe_tutor.sql:243: NOTICE:  PASA  6.1 vencimiento anterior al pedido: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:246: NOTICE:  PASA  6.2 correo sin arroba: rechazado
+
+psql:supabase/tests/0010_informe_tutor.sql:250: NOTICE:  PASA  6.3 borrar la cuenta de N1 borra sus pedidos
+
+psql:supabase/tests/0010_informe_tutor.sql:252: NOTICE:  PASA  6.4 y sus registros de acceso
+
+psql:supabase/tests/0010_informe_tutor.sql:254: NOTICE:  PASA  6.5 los pedidos de N2 siguen
+
+
+Resumen 0010: 40 pasan, 0 fallan
+
+----- psql -f supabase/tests/0011_etapa_en_test.sql  (código 0)
+psql:supabase/tests/0011_etapa_en_test.sql:167: NOTICE:  PASA  1.1 test.etapa_escolar existe, es text, acepta null y no tiene valor por defecto
+
+psql:supabase/tests/0011_etapa_en_test.sql:171: NOTICE:  PASA  1.2 la columna tiene su comentario
+
+psql:supabase/tests/0011_etapa_en_test.sql:179: NOTICE:  PASA  1.3 hay un solo trigger BEFORE INSERT activo que fija la etapa
+
+psql:supabase/tests/0011_etapa_en_test.sql:181: NOTICE:  PASA  1.4 el check rechaza una etapa que no existe
+
+psql:supabase/tests/0011_etapa_en_test.sql:188: NOTICE:  PASA  1.5 anon y authenticated no tienen UPDATE ni DELETE sobre test, ni UPDATE sobre la columna
+
+psql:supabase/tests/0011_etapa_en_test.sql:191: NOTICE:  PASA  1.6 la función del trigger no la ejecutan anon ni authenticated
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:201: NOTICE:  PASA  2.1 A guarda con guardar_test una evaluación de primario de N1 (1.º)
+
+psql:supabase/tests/0011_etapa_en_test.sql:205: NOTICE:  PASA  2.2 A guarda con guardar_test una evaluación de N2 (2.º)
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:209: NOTICE:  PASA  2.3 la evaluación de N1 guardó "primero"
+
+psql:supabase/tests/0011_etapa_en_test.sql:211: NOTICE:  PASA  2.4 la de N2 guardó "segundo": cada evaluación lleva la etapa de su niño
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:216: NOTICE:  PASA  2.5 un INSERT de service_role que manda etapa "tercero" no da error
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:219: NOTICE:  PASA  2.6 la base ignoró "tercero" y guardó la etapa de N1, "primero"
+
+psql:supabase/tests/0011_etapa_en_test.sql:223: NOTICE:  PASA  2.7 un INSERT que manda una etapa inválida tampoco la guarda (el trigger corre antes del check)
+
+psql:supabase/tests/0011_etapa_en_test.sql:226: NOTICE:  PASA  2.8 esa evaluación también quedó en "primero"
+
+psql:supabase/tests/0011_etapa_en_test.sql:228: NOTICE:  PASA  2.9 la de D (insertada en la preparación) también tiene "primero"
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:236: NOTICE:  PASA  3.1 el tutor pasa a N1 a 2.º (tutor_cambiar_etapa, como el servidor)
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:239: NOTICE:  PASA  3.2 N1 está en "segundo"
+
+psql:supabase/tests/0011_etapa_en_test.sql:241: NOTICE:  PASA  3.3 la evaluación tomada en 1.º sigue con "primero"
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:247: NOTICE:  PASA  3.4 A guarda otra evaluación de N1, ya en 2.º
+
+psql:supabase/tests/0011_etapa_en_test.sql:250: NOTICE:  PASA  3.5 A lee las dos con la RLS de siempre: la vieja con "primero" y la nueva con "segundo"
+
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:260: NOTICE:  PASA  PA-09 4.1 N1 no puede cambiar la etapa de su evaluación
+
+psql:supabase/tests/0011_etapa_en_test.sql:262: NOTICE:  PASA  PA-09 4.2 N1 no puede borrarla para que se lea con la etapa actual
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:267: NOTICE:  PASA  PA-09 4.3 N2 no puede cambiar la etapa de una evaluación de N1
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:272: NOTICE:  PASA  PA-15 4.4 A no puede cambiar la etapa de la evaluación que tomó
+
+psql:supabase/tests/0011_etapa_en_test.sql:274: NOTICE:  PASA  PA-15 4.5 A no puede dejarla en null para que se lea con la etapa actual
+
+psql:supabase/tests/0011_etapa_en_test.sql:276: NOTICE:  PASA  PA-15 4.6 A no puede borrar la evaluación para volver a tomarla con la etapa nueva
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:280: NOTICE:  PASA  PA-15 4.7 B (vínculo activo, sin compartir) no puede cambiar la etapa de una de A
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:284: NOTICE:  PASA  PA-15 4.8 C (vínculo pendiente) no puede cambiar la etapa
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:288: NOTICE:  PASA  PA-15 4.9 D (dado de baja) no puede cambiar la etapa ni de la que tomó él
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:292: NOTICE:  PASA  PA-15 4.10 E (sin vínculo) no puede cambiar la etapa
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:297: NOTICE:  PASA  PA-01 4.11 anon no puede cambiar la etapa
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:301: NOTICE:  PASA  4.12 después de todos los intentos, las evaluaciones de N1 conservan su etapa
+
+psql:supabase/tests/0011_etapa_en_test.sql:315: NOTICE:  PASA  5.1 la evaluación anterior a la 0011 queda con etapa_escolar en null
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:318: NOTICE:  PASA  5.2 A la lee con etapa_escolar en null: el código usa la etapa actual del niño
+
+psql:supabase/tests/0011_etapa_en_test.sql:320: NOTICE:  PASA  PA-15 5.3 A no puede completarle la etapa a mano
+
+
+psql:supabase/tests/0011_etapa_en_test.sql:323: NOTICE:  PASA  5.4 sigue en null y las demás conservan la suya
+
+ pasan | fallan 
+-------+--------
+    36 |      0
+(1 fila)
+
+ caso | detalle 
+------+---------
+(0 filas)
