@@ -2,6 +2,26 @@
 
 Cada migración que toca permisos trae acá sus escenarios de acceso indebido (métrica PA de la propuesta). Se corren en un Postgres local que simula Supabase. **Nunca contra Supabase.**
 
+## Un comando
+
+En cmd, desde la raíz del repo. Hace falta PostgreSQL 15 o más nuevo (ver "Requisitos"); los scripts buscan los programas en `PGBIN` o, si no está definida, en `C:\Program Files\PostgreSQL\16\bin`.
+
+```
+npm run pg:levantar
+npm run test:sql
+npm run falla -- f1
+npm run pg:apagar
+```
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run pg:levantar` | Crea (la primera vez) y levanta un Postgres descartable en `%TEMP%\lecxico-pg`, puerto 55432, con log en `%TEMP%\lecxico-pg.log`. No toca el servicio de Postgres instalado ni pide contraseña. Si ya estaba levantado, lo dice. `npm run pg:estado` muestra si está levantado. |
+| `npm run test:sql` | Borra y recrea la base `lecxico_pruebas`, aplica `00_simular_supabase.sql` y las migraciones, corre los 8 archivos de escenarios y muestra cuántos pasan y fallan en cada uno, los que fallaron y el tiempo. Con la base sana: 405 de 405. Termina con 1 si algo falla. `--detalle` muestra la salida completa de psql; `--guardar` la escribe, con el resumen, en `docs/evidencias/defensa/test-sql-AAAA-MM-DD-HHMM.txt`. |
+| `npm run falla -- f1` (o `f2`, `f3`) | Inyección de fallas de ida y vuelta (ver "Inyección de fallas"): base nueva, rompe la regla, corre los escenarios y muestra solo los que fallan, agrupados por fila de la matriz con la fila esperada primero; espera Enter, restaura la regla, comprueba que la función quedó idéntica a la de las migraciones y vuelve a correr todo (405 de 405). Termina con 0 solo si falló algún escenario de la fila esperada y, restaurada, pasan todos. `--sin-pausa` no espera Enter; `--detalle` y `--guardar` como en `test:sql` (`falla-fN-AAAA-MM-DD-HHMM.txt`). |
+| `npm run pg:apagar` | Apaga el Postgres descartable. Los datos quedan en `%TEMP%\lecxico-pg` para la próxima vez. |
+
+La conexión está fija en `scripts/sql-local.mjs` (`localhost:55432`, usuario `postgres`, base `lecxico_pruebas`): los scripts no leen `.env` ni las variables de Supabase, y quitan las variables `PG*` del entorno antes de llamar a psql. Si el servidor no está levantado, avisan: "El Postgres local no está levantado. Corré: npm run pg:levantar".
+
 | Archivo | Qué hace |
 | --- | --- |
 | `00_simular_supabase.sql` | Roles `anon`, `authenticated` y `service_role`, permisos por defecto de Supabase, esquema `auth` con `auth.users`, `auth.uid()` y `auth.jwt()`, y la tabla `entrenamientos` que existía antes de la 0001. Se corre una vez, antes de las migraciones. |
@@ -43,8 +63,14 @@ La carpeta `fallas/` tiene versiones **rotas a propósito** de tres reglas de ac
 | `fallas/f1_vinculo_activo.sql` | `es_profesional_vinculado` devuelve siempre verdadero |
 | `fallas/f2_historial_compartido.sql` | `profesional_puede_ver_registro` devuelve siempre verdadero |
 | `fallas/f3_grado_habilitado.sql` | `guardar_partida` sin el control del grado habilitado |
+| `fallas/restaurar_f1.sql` | Deshace F1: copia textual de `es_profesional_vinculado` de la 0001 (6.2), con sus mismos permisos |
+| `fallas/restaurar_f2.sql` | Deshace F2: copia textual de `profesional_puede_ver_registro` de la 0005, con sus mismos permisos |
 
-**Nunca contra Supabase y nunca con la suite normal.** Cada falla se prueba por separado, en una base descartable nueva: `00_simular_supabase.sql`, las migraciones `0001` a `0010`, el archivo de la falla y los siete archivos de escenarios. Se espera que algún escenario dé `FALLA`. Después se descarta la base (ver "Empezar de cero y apagar").
+F3 no tiene archivo de restaurar: `guardar_partida` es larga y la vigente es la de la 0009, así que se vuelve a armar la base desde las migraciones.
+
+**Nunca contra Supabase y nunca con la suite normal.** Cada falla se prueba por separado, en una base descartable nueva: `00_simular_supabase.sql`, las migraciones `0001` a `0011`, el archivo de la falla y los ocho archivos de escenarios. Se espera que algún escenario de la fila esperada dé `FALLA` (F1: PA-05, PA-06, PA-07 o PA-11; F2: PA-08; F3: PA-10). Después se restaura la regla (o se descarta la base) y tienen que pasar todos.
+
+`npm run falla -- f1` (o `f2`, `f3`) hace todo el recorrido de ida y vuelta (ver "Un comando"). Con la 0011 incluida, el 08/12 dio lo mismo que `docs/inyeccion-fallas.md` (01/12, con siete archivos): F1, 27 escenarios fallan (15 de su fila); F2, 35 (11); F3, 5 (1). Los 36 escenarios de la 0011 no fallan con ninguna de las tres.
 
 ## Requisitos
 
@@ -63,6 +89,8 @@ set PGCLIENTENCODING=UTF8
 ```
 
 ## Aplicar y probar
+
+Esta es la lista manual, como referencia: `npm run test:sql` hace lo mismo y sigue la lista de `scripts/sql-local.mjs` (constantes `SIMULACION`, `MIGRACIONES` y `ESCENARIOS`). Si se suma una migración o un archivo de escenarios, va en los dos lugares.
 
 Las migraciones van en orden. Para comprobar la idempotencia, la última se aplica dos veces.
 
@@ -120,5 +148,5 @@ Con `service_role` no hay claims (`auth.uid()` da null): así llama el servidor 
 
 1. Escribir `NNNN_sN_nombre.sql` acá, con el mismo armado (`begin`, ayudas de `pruebas`, casos, resumen, `rollback`).
 2. Cubrir como mínimo: sesión anónima, la sesión del propio niño, otro niño, profesional sin vínculo, con vínculo pendiente y dado de baja. Cada escenario de acceso indebido empieza con su código PA-xx de `docs/matriz-pa.md`, y todos los escenarios llevan su número (ver "Numeración de los escenarios").
-3. Sumar la migración y el archivo a la lista de "Aplicar y probar".
+3. Sumar la migración y el archivo a la lista de "Aplicar y probar" y a `scripts/sql-local.mjs` (en `ESCENARIOS`, con su cantidad de escenarios esperados).
 4. Correr `npm run pa:contar` y verificar que los totales coinciden con los de la corrida.

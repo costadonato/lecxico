@@ -11,7 +11,12 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "informe:ejemplo": "vitest run --mode evidencia components/informes",
-    "pa:contar": "node scripts/contar-pa.mjs"
+    "pa:contar": "node scripts/contar-pa.mjs",
+    "pg:levantar": "node scripts/pg-local.mjs levantar",
+    "pg:apagar": "node scripts/pg-local.mjs apagar",
+    "pg:estado": "node scripts/pg-local.mjs estado",
+    "test:sql": "node scripts/pruebas-sql.mjs",
+    "falla": "node scripts/falla-ida-y-vuelta.mjs"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "1.2.2",
